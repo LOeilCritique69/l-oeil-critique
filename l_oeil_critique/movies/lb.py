@@ -1,31 +1,214 @@
 #!/usr/bin/env python3
-"""
-lb.py — Génère movies.json pour L'Œil Critique à partir d'un export Letterboxd (.zip ou dossier).
-Enrichit chaque film via cache local (poster_cache.json) avec :
-  - poster_url, Director, Actors, Genres (liste), Runtime (minutes)
-Sources en cascade : OMDb (OMDB_KEY) -> TMDB (TMDB_API_KEY) -> Scraping og:image Letterboxd.
+# -*- coding: utf-8 -*-
+"""Synchronise le journal Letterboxd depuis le flux RSS vers movies.json.
+
+- Source principale : https://letterboxd.com/oni_le_chan/rss/
+- Le TMDB ID fourni par le flux est utilisé directement (aucune recherche par titre).
+- Les anciennes entrées de catalog et diary sont conservées.
+- Les entrées RSS sont fusionnées sans créer de doublons.
+
+Configuration facultative :
+  TMDB_API_KEY : clé API TMDB pour récupérer réalisateur, genres, durée et acteurs.
+  RSS_URL      : autre URL de flux RSS Letterboxd.
+
+Usage : python lb.py
+       python lb.py --rss-file flux.xml   # test avec un flux local
+       python lb.py --dry-run             # affiche les changements sans écrire movies.json
 """
 
-import csv
-import io
+import argparse
+import datetime as dt
+import html
 import json
 import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
-import zipfile
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+RSS_URL = os.environ.get("RSS_URL", "https://letterboxd.com/oni_le_chan/rss/").strip()
+TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "").strip()
+USER_AGENT = "Mozilla/5.0 (compatible; LOeilCritique/1.0; +https://letterboxd.com/)"
+OUTPUT_FILE = BASE_DIR / "movies.json"
 CACHE_FILE = BASE_DIR / "poster_cache.json"
 LEGACY_CACHE_FILE = BASE_DIR / "tmdb_cache.json"
-OUTPUT_FILE = BASE_DIR / "movies.json"
+TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500"
 
-OMDB_KEY = os.environ.get("OMDB_KEY", "").strip()
-TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "").strip()
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"
+NS = {
+    "letterboxd": "https://letterboxd.com",
+    "tmdb": "https://themoviedb.org",
+}
+
+
+class ReviewHTMLParser(HTMLParser):
+    """Extrait une critique lisible du HTML de description RSS."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.skip_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in ("script", "style"):
+            self.skip_depth += 1
+        elif tag == "img":
+            return
+        elif tag in ("p", "br", "div", "li") and self.parts:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self.skip_depth:
+            self.skip_depth -= 1
+        elif tag in ("p", "div", "li"):
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.skip_depth:
+            text = data.strip()
+            if text:
+                self.parts.append(text)
+
+
+def clean_review(raw_html):
+    if not raw_html:
+        return ""
+    parser = ReviewHTMLParser()
+    try:
+        parser.feed(raw_html)
+    except Exception:
+        return html.unescape(re.sub(r"<[^>]+>", " ", raw_html)).strip()
+    text = " ".join(parser.parts)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return html.unescape(text).strip()
+
+
+def fetch_bytes(url, timeout=20):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml, */*"})
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return response.read()
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=15) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def text_of(node, path, default=""):
+    found = node.find(path, NS)
+    return (found.text or "").strip() if found is not None else default
+
+
+def parse_rating(value):
+    try:
+        number = float(str(value).strip())
+        return round(number * 2) / 2 if number > 0 else 0.0
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def parse_pub_date(value):
+    if not value:
+        return ""
+    try:
+        from email.utils import parsedate_to_datetime
+        parsed = parsedate_to_datetime(value)
+        return parsed.date().isoformat()
+    except Exception:
+        return ""
+
+
+def parse_rss(xml_bytes):
+    # Accepte aussi un XML copié dans un fichier Markdown avec des fences ```xml.
+    if isinstance(xml_bytes, str):
+        xml_text = xml_bytes
+    else:
+        xml_text = xml_bytes.decode("utf-8-sig", errors="replace")
+    xml_text = xml_text.strip()
+    if xml_text.startswith("```"):
+        xml_text = re.sub(r"^```[^\n]*\n", "", xml_text, count=1)
+        xml_text = re.sub(r"\n```\s*$", "", xml_text)
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        raise ValueError(f"Le flux RSS reçu n'est pas un XML valide : {exc}") from exc
+
+    channel = root.find("channel")
+    if channel is None:
+        raise ValueError("Le flux RSS ne contient pas de canal <channel>.")
+
+    entries = []
+    for item in channel.findall("item"):
+        name = text_of(item, "letterboxd:filmTitle")
+        year_raw = text_of(item, "letterboxd:filmYear")
+        if not name:
+            # Le titre RSS reste un recours si le champ Letterboxd manque.
+            title = text_of(item, "title")
+            match = re.match(r"^(.*?),\s*(\d{4})\s*-", title)
+            if match:
+                name, year_raw = match.group(1).strip(), match.group(2)
+        if not name:
+            continue
+
+        year = int(year_raw) if year_raw.isdigit() else 0
+        watched_date = text_of(item, "letterboxd:watchedDate")
+        pub_date = text_of(item, "pubDate")
+        link = text_of(item, "link")
+        guid = text_of(item, "guid")
+        rating = parse_rating(text_of(item, "letterboxd:memberRating"))
+        rewatch = text_of(item, "letterboxd:rewatch").lower() in ("yes", "true", "1")
+        liked = text_of(item, "letterboxd:memberLike").lower() in ("yes", "true", "1")
+        tmdb_raw = text_of(item, "tmdb:movieId")
+        tmdb_id = int(tmdb_raw) if tmdb_raw.isdigit() else None
+        description = text_of(item, "description")
+
+        poster_match = re.search(r'<img\b[^>]*\bsrc=["\']([^"\']+)', description, re.I)
+        poster_url = poster_match.group(1).strip() if poster_match else ""
+        review = clean_review(description)
+        # Le flux ajoute parfois un avertissement spoiler au début : on le garde
+        # uniquement si une vraie critique suit, sinon cela ne constitue pas un avis.
+        if review.lower().startswith("this review may contain spoilers"):
+            review = re.sub(r"^this review may contain spoilers\s*", "", review, flags=re.I).strip()
+
+        entries.append({
+            "Name": name,
+            "Year": year,
+            "Date": watched_date,
+            "LoggedDate": parse_pub_date(pub_date),
+            "Letterboxd URI": link,
+            "Rating": rating,
+            "Rewatch": rewatch,
+            "Liked": liked,
+            "Review": review,
+            "poster_url": poster_url,
+            "tmdb_id": tmdb_id,
+            "guid": guid,
+        })
+    return entries
+
+
+def norm_key(name, year):
+    clean_name = re.sub(r"\s+", " ", str(name or "").strip().lower())
+    return f"{clean_name}|{year or ''}"
+
+
+def film_key(entry):
+    # Le CSV utilise parfois une URL courte (boxd.it) alors que le RSS donne
+    # l'URL longue /film/... : le couple titre + année reste donc la clé stable.
+    return "name:" + norm_key(entry.get("Name"), entry.get("Year"))
+
+
+def diary_key(entry):
+    # Une même fiche film peut apparaître plusieurs fois dans le journal.
+    return (film_key(entry), str(entry.get("Date") or ""), bool(entry.get("Rewatch")))
 
 
 def load_cache():
@@ -34,11 +217,12 @@ def load_cache():
         if path.exists():
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
-                for k, v in data.items():
-                    if isinstance(v, dict) and (v.get("poster_url") or v.get("poster_path")):
-                        cache[k] = v
-            except Exception:
-                pass
+                if isinstance(data, dict):
+                    for key, value in data.items():
+                        if isinstance(value, dict):
+                            cache[key] = {**cache.get(key, {}), **value}
+            except (OSError, json.JSONDecodeError):
+                print(f"[!] Cache illisible ignoré : {path.name}")
     return cache
 
 
@@ -46,288 +230,209 @@ def save_cache(cache):
     CACHE_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def norm_key(name, year):
-    clean_name = re.sub(r"\s+", " ", str(name or "").strip().lower())
-    return f"{clean_name}|{year or ''}"
-
-
-def fetch_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def parse_runtime(raw):
-    m = re.search(r"(\d+)", str(raw or ""))
-    return int(m.group(1)) if m else 0
-
-
-def split_csv_field(raw):
-    if not raw or raw == "N/A":
-        return []
-    return [x.strip() for x in str(raw).split(",") if x.strip() and x.strip() != "N/A"]
-
-
-def try_omdb(name, year):
-    if not OMDB_KEY:
-        return None
-    for with_year in ([True, False] if year else [False]):
-        params = {"apikey": OMDB_KEY, "t": name}
-        if with_year and year:
-            params["y"] = str(year)
-        url = "https://www.omdbapi.com/?" + urllib.parse.urlencode(params)
-        try:
-            data = fetch_json(url)
-            if data.get("Response") == "True":
-                poster = data.get("Poster")
-                director = data.get("Director")
-                return {
-                    "poster_url": poster if poster and poster != "N/A" else None,
-                    "Director": director if director and director != "N/A" else "",
-                    "Actors": ", ".join(split_csv_field(data.get("Actors"))[:4]),
-                    "Genres": split_csv_field(data.get("Genre")),
-                    "Runtime": parse_runtime(data.get("Runtime")),
-                }
-        except Exception:
-            pass
-    return None
-
-
-def try_tmdb(name, year):
-    if not TMDB_API_KEY:
-        return None
-    params = {"api_key": TMDB_API_KEY, "query": name, "language": "fr-FR"}
-    if year:
-        params["year"] = str(year)
-    url = "https://api.themoviedb.org/3/search/movie?" + urllib.parse.urlencode(params)
+def tmdb_metadata(tmdb_id):
+    if not TMDB_API_KEY or not tmdb_id:
+        return {}
+    params = urllib.parse.urlencode({
+        "api_key": TMDB_API_KEY,
+        "language": "fr-FR",
+        "append_to_response": "credits",
+    })
     try:
-        data = fetch_json(url)
-        results = data.get("results") or []
-        if not results and year:
-            params.pop("year", None)
-            url = "https://api.themoviedb.org/3/search/movie?" + urllib.parse.urlencode(params)
-            data = fetch_json(url)
-            results = data.get("results") or []
-        if results and results[0].get("poster_path"):
-            top = results[0]
-            movie_id = top.get("id")
-            info = {
-                "tmdb_id": movie_id,
-                "poster_path": top["poster_path"],
-                "poster_url": f"https://image.tmdb.org/t/p/w500{top['poster_path']}",
-            }
-            if movie_id:
-                try:
-                    detail_url = f"https://api.themoviedb.org/3/movie/{movie_id}?api_key={TMDB_API_KEY}&language=fr-FR&append_to_response=credits"
-                    det = fetch_json(detail_url)
-                    info["Runtime"] = int(det.get("runtime") or 0)
-                    info["Genres"] = [g["name"] for g in (det.get("genres") or []) if g.get("name")]
-                    crew = (det.get("credits") or {}).get("crew") or []
-                    directors = [c["name"] for c in crew if c.get("job") == "Director"]
-                    info["Director"] = ", ".join(directors)
-                    cast = (det.get("credits") or {}).get("cast") or []
-                    info["Actors"] = ", ".join(c["name"] for c in cast[:4] if c.get("name"))
-                except Exception:
-                    pass
-            return info
-    except Exception:
-        pass
-    return None
+        data = fetch_json(f"https://api.themoviedb.org/3/movie/{tmdb_id}?{params}")
+    except Exception as exc:
+        print(f"  [!] TMDB {tmdb_id} indisponible : {exc}")
+        return {}
 
-
-def try_letterboxd_scrape(uri):
-    if not uri or not uri.startswith("http"):
-        return None
-    req = urllib.request.Request(uri, headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            html = resp.read().decode("utf-8", errors="ignore")
-        m = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', html)
-        if not m:
-            m = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', html)
-        dir_m = re.search(r'<meta[^>]+name=["\']twitter:data1["\'][^>]+content=["\']([^"\']+)["\']', html)
-        if m:
-            img_url = m.group(1).strip()
-            if img_url.startswith("http") and "default-share" not in img_url:
-                return {
-                    "poster_url": img_url,
-                    "Director": dir_m.group(1).strip() if dir_m else "",
-                }
-    except Exception:
-        pass
-    return None
-
-
-def fetch_metadata(name, year, uri, cache, stats):
-    key = norm_key(name, year)
-    cached = cache.get(key)
-    # Si déjà en cache avec poster ET métadonnées (Director ou Genres déjà vérifiés), on réutilise
-    if cached and cached.get("poster_url") and ("Director" in cached or not OMDB_KEY):
-        return cached
-
-    info = try_omdb(name, year) or try_tmdb(name, year) or try_letterboxd_scrape(uri)
-    if info and (info.get("poster_url") or cached):
-        merged = {**(cached or {}), **{k: v for k, v in info.items() if v not in (None, "", [])}}
-        if "Director" not in merged:
-            merged["Director"] = ""
-        cache[key] = merged
-        stats["fetched"] += 1
-        print(f"  [+] {name} ({year or '—'})" + (f" · {merged['Director']}" if merged.get("Director") else ""))
-        if stats["fetched"] % 25 == 0:
-            save_cache(cache)
-        time.sleep(0.15)
-        return merged
-
-    stats["missing"] += 1
-    print(f"  [!] Introuvable : {name} ({year or '—'})")
-    time.sleep(0.1)
-    return cached or {}
-
-
-def read_csv_source(source_path, filename):
-    p = Path(source_path)
-    if p.is_file() and p.suffix.lower() == ".zip":
-        with zipfile.ZipFile(p, "r") as zf:
-            for member in zf.namelist():
-                if member.endswith(filename) and "/" not in member.strip("/"):
-                    raw = zf.read(member).decode("utf-8-sig")
-                    return list(csv.DictReader(io.StringIO(raw)))
-        return []
-    target = p / filename
-    if target.exists():
-        with target.open("r", encoding="utf-8-sig", newline="") as f:
-            return list(csv.DictReader(f))
-    return []
-
-
-def parse_rating(val):
-    try:
-        r = float(val)
-        return round(r * 2) / 2 if r > 0 else 0.0
-    except (TypeError, ValueError):
-        return 0.0
-
-
-def find_export_source():
-    if len(sys.argv) > 1:
-        return Path(sys.argv[1])
-    zips = sorted(BASE_DIR.glob("letterboxd-*.zip"), key=lambda x: x.stat().st_mtime, reverse=True)
-    if zips:
-        return zips[0]
-    return BASE_DIR
-
-
-def build_movies_json(source_path):
-    watched = read_csv_source(source_path, "watched.csv")
-    ratings = read_csv_source(source_path, "ratings.csv")
-    diary = read_csv_source(source_path, "diary.csv")
-    reviews = read_csv_source(source_path, "reviews.csv")
-
-    if not watched and not diary:
-        raise FileNotFoundError(f"Aucun export Letterboxd trouvé dans {source_path}")
-
-    cache = load_cache()
-    stats = {"fetched": 0, "missing": 0}
-    print(f"Cache chargé : {len(cache)} entrées déjà connues.")
-
-    ratings_by_uri = {}
-    ratings_by_ny = {}
-    for row in ratings:
-        uri = (row.get("Letterboxd URI") or "").strip()
-        r = parse_rating(row.get("Rating"))
-        if uri:
-            ratings_by_uri[uri] = r
-        ratings_by_ny[norm_key(row.get("Name"), row.get("Year"))] = r
-
-    latest_diary_date = {}
-    rewatch_counts = {}
-    for row in diary:
-        ny = norm_key(row.get("Name"), row.get("Year"))
-        wdate = (row.get("Watched Date") or row.get("Date") or "").strip()
-        if wdate and (ny not in latest_diary_date or wdate > latest_diary_date[ny]):
-            latest_diary_date[ny] = wdate
-        rewatch_counts[ny] = rewatch_counts.get(ny, 0) + 1
-
-    catalog = []
-    seen_keys = set()
-    for row in watched:
-        name = (row.get("Name") or "").strip()
-        if not name:
-            continue
-        year = int(row["Year"]) if str(row.get("Year") or "").isdigit() else 0
-        uri = (row.get("Letterboxd URI") or "").strip()
-        ny = norm_key(name, year)
-        if ny in seen_keys:
-            continue
-        seen_keys.add(ny)
-
-        rating = ratings_by_uri.get(uri, ratings_by_ny.get(ny, 0.0))
-        watched_date = latest_diary_date.get(ny) or (row.get("Date") or "").strip()
-        meta = fetch_metadata(name, year, uri, cache, stats)
-
-        catalog.append({
-            "Name": name,
-            "Year": year,
-            "Date": watched_date,
-            "Letterboxd URI": uri,
-            "Rating": rating,
-            "RewatchCount": rewatch_counts.get(ny, 1),
-            **meta,
-        })
-
-    reviews_by_uri = {}
-    reviews_by_ny_date = {}
-    for row in reviews:
-        rev_text = (row.get("Review") or "").strip()
-        if not rev_text:
-            continue
-        uri = (row.get("Letterboxd URI") or "").strip()
-        wdate = (row.get("Watched Date") or row.get("Date") or "").strip()
-        if uri:
-            reviews_by_uri[uri] = rev_text
-        reviews_by_ny_date[(norm_key(row.get("Name"), row.get("Year")), wdate)] = rev_text
-
-    diary_entries = []
-    for row in diary:
-        name = (row.get("Name") or "").strip()
-        if not name:
-            continue
-        year = int(row["Year"]) if str(row.get("Year") or "").isdigit() else 0
-        uri = (row.get("Letterboxd URI") or "").strip()
-        wdate = (row.get("Watched Date") or row.get("Date") or "").strip()
-        ny = norm_key(name, year)
-        rating = parse_rating(row.get("Rating"))
-        rewatch = str(row.get("Rewatch") or "").strip().lower() == "yes"
-        tags = [t.strip() for t in str(row.get("Tags") or "").split(",") if t.strip()]
-        review = reviews_by_uri.get(uri) or reviews_by_ny_date.get((ny, wdate)) or ""
-        meta = fetch_metadata(name, year, uri, cache, stats)
-
-        diary_entries.append({
-            "Name": name,
-            "Year": year,
-            "Date": wdate,
-            "LoggedDate": (row.get("Date") or "").strip(),
-            "Letterboxd URI": uri,
-            "Rating": rating,
-            "Rewatch": rewatch,
-            "Tags": tags,
-            "Review": review,
-            **meta,
-        })
-
-    save_cache(cache)
-
-    payload = {
-        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "catalog": catalog,
-        "diary": diary_entries,
+    poster_path = data.get("poster_path") or ""
+    credits = data.get("credits") or {}
+    crew = credits.get("crew") or []
+    cast = credits.get("cast") or []
+    directors = [person.get("name") for person in crew if person.get("job") == "Director" and person.get("name")]
+    return {
+        "tmdb_id": tmdb_id,
+        "poster_path": poster_path,
+        "poster_url": f"{TMDB_IMAGE_BASE}{poster_path}" if poster_path else "",
+        "Director": ", ".join(directors),
+        "Actors": ", ".join(person.get("name", "") for person in cast[:4] if person.get("name")),
+        "Genres": [genre.get("name") for genre in data.get("genres", []) if genre.get("name")],
+        "Runtime": int(data.get("runtime") or 0),
     }
-    OUTPUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(
-        f"\nOK : {len(catalog)} films dans catalog, {len(diary_entries)} entrées dans diary "
-        f"(+{stats['fetched']} enrichis, {stats['missing']} introuvables) -> {OUTPUT_FILE}"
-    )
+
+
+def get_metadata(entry, cache):
+    key = norm_key(entry.get("Name"), entry.get("Year"))
+    cached = cache.get(key, {})
+    # Les infos TMDB sont demandées par identifiant, jamais par recherche de titre.
+    needs_tmdb = entry.get("tmdb_id") and not (cached.get("Director") and cached.get("Genres") and cached.get("Runtime"))
+    fetched = tmdb_metadata(entry.get("tmdb_id")) if needs_tmdb else {}
+    merged = {**cached, **{k: v for k, v in fetched.items() if v not in (None, "", [])}}
+    if entry.get("poster_url") and not merged.get("poster_url"):
+        merged["poster_url"] = entry["poster_url"]
+    if entry.get("tmdb_id"):
+        merged["tmdb_id"] = entry["tmdb_id"]
+    if merged:
+        cache[key] = merged
+    return merged
+
+
+def load_existing():
+    if not OUTPUT_FILE.exists():
+        return {"generated_at": "", "catalog": [], "diary": []}
+    try:
+        data = json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{OUTPUT_FILE.name} est invalide : {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError("movies.json doit contenir un objet JSON.")
+    data.setdefault("catalog", [])
+    data.setdefault("diary", [])
+    if not isinstance(data["catalog"], list) or not isinstance(data["diary"], list):
+        raise ValueError("Les champs catalog et diary doivent être des listes.")
+    return data
+
+
+def merge_entries(existing, rss_entries, cache):
+    catalog = existing["catalog"]
+    diary = existing["diary"]
+
+    catalog_index = {film_key(movie): i for i, movie in enumerate(catalog) if isinstance(movie, dict)}
+    diary_index = {diary_key(entry) for entry in diary if isinstance(entry, dict)}
+
+    added_diary = 0
+    updated_catalog = 0
+    added_catalog = 0
+
+    # Le flux est généralement du plus récent au plus ancien.
+    for entry in rss_entries:
+        metadata = get_metadata(entry, cache)
+        key = film_key(entry)
+        existing_diary_entry = {
+            "Name": entry["Name"],
+            "Year": entry["Year"],
+            "Date": entry["Date"],
+            "LoggedDate": entry["LoggedDate"],
+            "Letterboxd URI": entry["Letterboxd URI"],
+            "Rating": entry["Rating"],
+            "Rewatch": entry["Rewatch"],
+            "Tags": [],
+            "Review": entry["Review"],
+            **{k: v for k, v in metadata.items() if v not in (None, "", [])},
+        }
+        if entry.get("poster_url") and not existing_diary_entry.get("poster_url"):
+            existing_diary_entry["poster_url"] = entry["poster_url"]
+
+        dkey = diary_key(existing_diary_entry)
+        if dkey not in diary_index:
+            diary.append(existing_diary_entry)
+            diary_index.add(dkey)
+            added_diary += 1
+        else:
+            # Complète une entrée existante si le flux apporte une critique ou une affiche.
+            for old in diary:
+                if diary_key(old) == dkey:
+                    if entry["Review"] and not old.get("Review"):
+                        old["Review"] = entry["Review"]
+                    if entry["Rating"]:
+                        old["Rating"] = entry["Rating"]
+                    if entry.get("poster_url") and not old.get("poster_url"):
+                        old["poster_url"] = entry["poster_url"]
+                    for field, value in metadata.items():
+                        if value not in (None, "", []) and not old.get(field):
+                            old[field] = value
+                    break
+
+        if key in catalog_index:
+            movie = catalog[catalog_index[key]]
+            # Ne remplace pas les champs édités manuellement par des valeurs vides.
+            movie["Name"] = entry["Name"]
+            movie["Year"] = entry["Year"]
+            if not movie.get("Letterboxd URI") and entry["Letterboxd URI"]:
+                movie["Letterboxd URI"] = entry["Letterboxd URI"]
+            if entry["Date"] and entry["Date"] > str(movie.get("Date") or ""):
+                movie["Date"] = entry["Date"]
+                movie["Rating"] = entry["Rating"]
+            elif not movie.get("Rating") and entry["Rating"]:
+                movie["Rating"] = entry["Rating"]
+            for field, value in metadata.items():
+                if value not in (None, "", []) and (not movie.get(field) or field in ("poster_url", "tmdb_id")):
+                    movie[field] = value
+            if entry.get("poster_url") and not movie.get("poster_url"):
+                movie["poster_url"] = entry["poster_url"]
+            updated_catalog += 1
+        else:
+            movie = {
+                "Name": entry["Name"],
+                "Year": entry["Year"],
+                "Date": entry["Date"],
+                "Letterboxd URI": entry["Letterboxd URI"],
+                "Rating": entry["Rating"],
+                "RewatchCount": 1,
+                **{k: v for k, v in metadata.items() if v not in (None, "", [])},
+            }
+            if entry.get("poster_url") and not movie.get("poster_url"):
+                movie["poster_url"] = entry["poster_url"]
+            catalog_index[key] = len(catalog)
+            catalog.append(movie)
+            added_catalog += 1
+
+    # Recalcule seulement à la hausse : le RSS ne contient pas forcément tout l'historique.
+    watch_counts = {}
+    for item in diary:
+        watch_counts[film_key(item)] = watch_counts.get(film_key(item), 0) + 1
+    for movie in catalog:
+        count = watch_counts.get(film_key(movie), 0)
+        if count:
+            movie["RewatchCount"] = max(int(movie.get("RewatchCount") or 0), count)
+
+    return added_catalog, added_diary, updated_catalog
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Synchronise Letterboxd RSS vers movies.json")
+    parser.add_argument("--rss-file", help="Lit un flux RSS XML local au lieu du flux en ligne")
+    parser.add_argument("--dry-run", action="store_true", help="N'écrit aucun fichier")
+    args = parser.parse_args()
+
+    try:
+        if args.rss_file:
+            rss_bytes = Path(args.rss_file).read_bytes()
+            source = args.rss_file
+        else:
+            print(f"Récupération du flux : {RSS_URL}")
+            rss_bytes = fetch_bytes(RSS_URL)
+            source = RSS_URL
+        entries = parse_rss(rss_bytes)
+        if not entries:
+            raise ValueError("Aucun film exploitable trouvé dans le flux RSS. movies.json n'a pas été modifié.")
+
+        existing = load_existing()
+        cache = load_cache()
+        print(f"Flux lu : {len(entries)} entrées. Base actuelle : {len(existing['catalog'])} films, {len(existing['diary'])} entrées de journal.")
+        added_catalog, added_diary, updated_catalog = merge_entries(existing, entries, cache)
+        existing["generated_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        print(f"Source : {source}")
+        print(f"Nouveaux films : {added_catalog} | Nouvelles entrées diary : {added_diary} | Films actualisés : {updated_catalog}")
+        print(f"Résultat : {len(existing['catalog'])} films dans catalog, {len(existing['diary'])} entrées dans diary.")
+
+        if args.dry_run:
+            print("Mode dry-run : aucun fichier modifié.")
+            return 0
+
+        # Écrit d'abord un fichier temporaire, puis remplace movies.json.
+        temp_file = OUTPUT_FILE.with_suffix(".json.tmp")
+        temp_file.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+        temp_file.replace(OUTPUT_FILE)
+        save_cache(cache)
+        print(f"[OK] movies.json mis à jour : {OUTPUT_FILE}")
+        return 0
+
+    except (OSError, urllib.error.URLError, ValueError, ET.ParseError) as exc:
+        print(f"[ERREUR] {exc}", file=sys.stderr)
+        print("La base movies.json existante a été laissée intacte.", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
-    build_movies_json(find_export_source())
+    raise SystemExit(main())
