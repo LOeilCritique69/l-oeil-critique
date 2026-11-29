@@ -1478,3 +1478,33 @@
 2026-11-29 22:31:55,374 [INFO] Scraping TMDb terminé (0 items)
 2026-11-29 22:31:55,374 [INFO] 0 articles retenus pour ce run
 2026-11-29 22:31:55,374 [INFO] Aucun article à écrire, arrêt
+2026-11-29 23:48:42,372 [INFO] ==== Début du script bandes-annonces ====
+2026-11-29 23:48:42,384 [INFO] Chargement du log depuis /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/scripts/bande_annonces_log.json
+2026-11-29 23:48:42,385 [INFO] 1737 identifiants chargés depuis le log
+2026-11-29 23:48:42,385 [INFO] Mode quotidien (ÉTAPE 2) — recherche des nouveautés du jour uniquement.
+2026-11-29 23:48:43,009 [INFO] Démarrage scraping CineHorizons...
+2026-11-29 23:48:44,906 [INFO] Page CineHorizons chargée: https://www.cinehorizons.net/bandes-annonces-prochains-films
+2026-11-29 23:48:45,076 [INFO] 10 blocs détectés sur la page 1
+2026-11-29 23:48:45,077 [INFO] Aucune nouveauté sur cette page, on arrête la pagination CineHorizons
+2026-11-29 23:48:45,077 [INFO] Scraping CineHorizons terminé (0 items)
+2026-11-29 23:48:45,077 [INFO] Démarrage scraping Allociné (films)...
+2026-11-29 23:48:45,618 [INFO] Page Allociné chargée: https://www.allocine.fr/video/bandes-annonces/plus-recentes/
+2026-11-29 23:48:45,667 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-11-29 23:48:45,667 [INFO] Scraping Allociné (films) terminé (0 items)
+2026-11-29 23:48:45,667 [INFO] Démarrage scraping Allociné (séries)...
+2026-11-29 23:48:46,719 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/
+2026-11-29 23:48:46,804 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-11-29 23:48:46,804 [INFO] Scraping Allociné (séries) terminé (0 items)
+2026-11-29 23:48:46,844 [INFO] Démarrage scraping TMDb...
+2026-11-29 23:48:47,151 [INFO] 20 films récupérés depuis TMDb (upcoming, page 1/4)
+2026-11-29 23:48:47,223 [INFO] 20 films récupérés depuis TMDb (upcoming, page 2/4)
+2026-11-29 23:48:47,489 [INFO] 20 films récupérés depuis TMDb (upcoming, page 3/4)
+2026-11-29 23:48:49,059 [INFO] 2 films récupérés depuis TMDb (upcoming, page 4/4)
+2026-11-29 23:48:49,244 [INFO] 20 films récupérés depuis TMDb (now_playing, page 1/10)
+2026-11-29 23:48:49,382 [INFO] 20 films récupérés depuis TMDb (now_playing, page 2/10)
+2026-11-29 23:48:49,409 [INFO] 20 films récupérés depuis TMDb (now_playing, page 3/10)
+2026-11-29 23:48:50,103 [INFO] 20 films récupérés depuis TMDb (now_playing, page 4/10)
+2026-11-29 23:48:50,415 [INFO] 20 films récupérés depuis TMDb (now_playing, page 5/10)
+2026-11-29 23:48:51,161 [INFO] Scraping TMDb terminé (0 items)
+2026-11-29 23:48:51,161 [INFO] 0 articles retenus pour ce run
+2026-11-29 23:48:51,161 [INFO] Aucun article à écrire, arrêt
