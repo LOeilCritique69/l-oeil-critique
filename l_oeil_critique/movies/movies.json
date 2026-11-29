@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T21:44:50Z",
+  "generated_at": "2026-11-29T00:16:06Z",
   "catalog": [
     {
       "Name": "300",
@@ -248,9 +248,16 @@
       "Letterboxd URI": "https://boxd.it/fA7G",
       "Rating": 4.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/a6/8b/5j/zk/dune-2021a-1200-1200-675-675-crop-000000.jpg?v=7422445327",
+      "poster_url": "https://image.tmdb.org/t/p/w500/qpyaW4xUPeIiYA5ckg5zAZFHvsb.jpg",
       "Director": "Denis Villeneuve",
-      "tmdb_id": 438631
+      "tmdb_id": 438631,
+      "poster_path": "/qpyaW4xUPeIiYA5ckg5zAZFHvsb.jpg",
+      "Actors": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac, Jason Momoa",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 155
     },
     {
       "Name": "Dune: Part Two",
@@ -259,9 +266,16 @@
       "Letterboxd URI": "https://boxd.it/pUfA",
       "Rating": 4.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/qp/uv/i4/8b/l6b9YZEokZl1nt7q0pprrur6btG-1200-1200-675-675-crop-000000.jpg?v=ed21d71137",
+      "poster_url": "https://image.tmdb.org/t/p/w500/iRNbRAIGQQr5diGnjpwJFm0dgt4.jpg",
       "Director": "Denis Villeneuve",
-      "tmdb_id": 693134
+      "tmdb_id": 693134,
+      "poster_path": "/iRNbRAIGQQr5diGnjpwJFm0dgt4.jpg",
+      "Actors": "Timothée Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 165
     },
     {
       "Name": "Gladiator",
@@ -300,9 +314,18 @@
       "Letterboxd URI": "https://boxd.it/2uds",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/z0/te/xv/y3/the-hunger-games-1200-1200-675-675-crop-000000.jpg?v=32b6960277",
+      "poster_url": "https://image.tmdb.org/t/p/w500/fWG9Jqqintc8jQj4XzWNMPjIxzf.jpg",
       "Director": "Gary Ross",
-      "tmdb_id": 70160
+      "tmdb_id": 70160,
+      "poster_path": "/fWG9Jqqintc8jQj4XzWNMPjIxzf.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Woody Harrelson, Elizabeth Banks",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure",
+        "Action",
+        "Thriller"
+      ],
+      "Runtime": 142
     },
     {
       "Name": "The Hunger Games: Catching Fire",
@@ -311,9 +334,17 @@
       "Letterboxd URI": "https://boxd.it/3sAw",
       "Rating": 4.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/1k/es/ex/gh/the-hunger-games-catching-fire-1200-1200-675-675-crop-000000.jpg?v=2a382b9b21",
+      "poster_url": "https://image.tmdb.org/t/p/w500/lHdbNb8GEuMXCwar9wENzVu5eQI.jpg",
       "Director": "Francis Lawrence",
-      "tmdb_id": 101299
+      "tmdb_id": 101299,
+      "poster_path": "/lHdbNb8GEuMXCwar9wENzVu5eQI.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth, Woody Harrelson",
+      "Genres": [
+        "Aventure",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 146
     },
     {
       "Name": "The Hunger Games: Mockingjay – Part 1",
@@ -322,9 +353,17 @@
       "Letterboxd URI": "https://boxd.it/4hka",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/9t/hl/zj/ff/the-hunger-games-mockingjay-part-1-1200-1200-675-675-crop-000000.jpg?v=855c581499",
+      "poster_url": "https://image.tmdb.org/t/p/w500/xWQfZgnjaH2fmjGSCWFYicTPwwv.jpg",
       "Director": "Francis Lawrence",
-      "tmdb_id": 131631
+      "tmdb_id": 131631,
+      "poster_path": "/xWQfZgnjaH2fmjGSCWFYicTPwwv.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth, Woody Harrelson",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure",
+        "Thriller"
+      ],
+      "Runtime": 123
     },
     {
       "Name": "The Hunger Games: Mockingjay – Part 2",
@@ -333,9 +372,17 @@
       "Letterboxd URI": "https://boxd.it/4hk0",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/nt/h0/tn/ff/the-hunger-games-mockingjay-part-2-1200-1200-675-675-crop-000000.jpg?v=2644c829fe",
+      "poster_url": "https://image.tmdb.org/t/p/w500/hsHLkjIs3RKcUAOuJbvb19Q4ZiZ.jpg",
       "Director": "Francis Lawrence",
-      "tmdb_id": 131634
+      "tmdb_id": 131634,
+      "poster_path": "/hsHLkjIs3RKcUAOuJbvb19Q4ZiZ.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Woody Harrelson, Elizabeth Banks",
+      "Genres": [
+        "Action",
+        "Aventure",
+        "Science-Fiction"
+      ],
+      "Runtime": 137
     },
     {
       "Name": "The Hunger Games: The Ballad of Songbirds & Snakes",
@@ -344,9 +391,17 @@
       "Letterboxd URI": "https://boxd.it/pZCY",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/dv/d1/ne/fv/the-hunger-games-the-ballad-of-songbirds-snakes-1200-1200-675-675-crop-000000.jpg?v=93c49acf34",
+      "poster_url": "https://image.tmdb.org/t/p/w500/q4EDvPcf956FgakWwcXiWdQEgxU.jpg",
       "Director": "Francis Lawrence",
-      "tmdb_id": 695721
+      "tmdb_id": 695721,
+      "poster_path": "/q4EDvPcf956FgakWwcXiWdQEgxU.jpg",
+      "Actors": "Tom Blyth, Rachel Zegler, Peter Dinklage, Jason Schwartzman",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 157
     },
     {
       "Name": "Now You See Me",
@@ -705,9 +760,17 @@
       "Letterboxd URI": "https://boxd.it/9vE4",
       "Rating": 4.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/pv/3f/zz/og/avengers-endgame-1200-1200-675-675-crop-000000.jpg?v=55fc50f8fa",
+      "poster_url": "https://image.tmdb.org/t/p/w500/qXekTarZKRrVfnBwhS6xevt6BGU.jpg",
       "Director": "Anthony Russo, Joe Russo",
-      "tmdb_id": 299534
+      "tmdb_id": 299534,
+      "poster_path": "/qXekTarZKRrVfnBwhS6xevt6BGU.jpg",
+      "Actors": "Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth",
+      "Genres": [
+        "Aventure",
+        "Science-Fiction",
+        "Action"
+      ],
+      "Runtime": 181
     },
     {
       "Name": "Guardians of the Galaxy",
@@ -1736,9 +1799,17 @@
       "Letterboxd URI": "https://boxd.it/D9A",
       "Rating": 4.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/6o/y9/c3/oy/crazy-stupid-love-1200-1200-675-675-crop-000000.jpg?v=7eb1269411",
+      "poster_url": "https://image.tmdb.org/t/p/w500/wYQ8LLOGoxqVtRTdKPmi1J59FWo.jpg",
       "Director": "Glenn Ficarra, John Requa",
-      "tmdb_id": 50646
+      "tmdb_id": 50646,
+      "poster_path": "/wYQ8LLOGoxqVtRTdKPmi1J59FWo.jpg",
+      "Actors": "Steve Carell, Ryan Gosling, Julianne Moore, Emma Stone",
+      "Genres": [
+        "Comédie",
+        "Drame",
+        "Romance"
+      ],
+      "Runtime": 118
     },
     {
       "Name": "Kung Fu Panda",
@@ -2667,9 +2738,16 @@
       "Letterboxd URI": "https://boxd.it/1WPW",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/7w/5r/ju/sn/yes-man-1200-1200-675-675-crop-000000.jpg?v=346712adfe",
+      "poster_url": "https://image.tmdb.org/t/p/w500/bLT6DdHf1LWSVIViBufpkSUOnEy.jpg",
       "Director": "Peyton Reed",
-      "tmdb_id": 10201
+      "tmdb_id": 10201,
+      "poster_path": "/bLT6DdHf1LWSVIViBufpkSUOnEy.jpg",
+      "Actors": "Jim Carrey, Zooey Deschanel, Bradley Cooper, John Michael Higgins",
+      "Genres": [
+        "Comédie",
+        "Romance"
+      ],
+      "Runtime": 104
     },
     {
       "Name": "Dark Shadows",
@@ -3248,9 +3326,19 @@
       "Letterboxd URI": "https://boxd.it/2TFm",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/aj/e5/e2/ki/warm-bodies-1200-1200-675-675-crop-000000.jpg?v=47daf9f065",
+      "poster_url": "https://image.tmdb.org/t/p/w500/yJw1f2xD1evLDzvVO2jnYdSRzWt.jpg",
       "Director": "Jonathan Levine",
-      "tmdb_id": 82654
+      "tmdb_id": 82654,
+      "poster_path": "/yJw1f2xD1evLDzvVO2jnYdSRzWt.jpg",
+      "Actors": "Nicholas Hoult, Teresa Palmer, Lio Tipton, John Malkovich",
+      "Genres": [
+        "Horreur",
+        "Comédie",
+        "Romance",
+        "Science-Fiction",
+        "Action"
+      ],
+      "Runtime": 97
     },
     {
       "Name": "Maleficent",
@@ -5619,9 +5707,17 @@
       "Letterboxd URI": "https://boxd.it/ACJE",
       "Rating": 4.0,
       "RewatchCount": 3,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/8/7/2/8/7/1/tmdb/jenQoCLJ4FEfFGZS13op91jlxjy-1200-1200-675-675-crop-000000.jpg?v=131b9e91eb",
+      "poster_url": "https://image.tmdb.org/t/p/w500/6OEtkkzoyusZDm2uMJojlWZSLR9.jpg",
       "Director": "Destin Daniel Cretton",
-      "tmdb_id": 969681
+      "tmdb_id": 969681,
+      "poster_path": "/6OEtkkzoyusZDm2uMJojlWZSLR9.jpg",
+      "Actors": "Tom Holland, Sadie Sink, Tramell Tillman, Zendaya",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 150
     },
     {
       "Name": "Enola Holmes 3",
@@ -5640,9 +5736,17 @@
       "Letterboxd URI": "https://boxd.it/MePC",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/4/9/6/7/6/tmdb/UaPBEvOJs9b2D2XYVTrHg0ti3F-1200-1200-675-675-crop-000000.jpg?v=344a8fc2b7",
+      "poster_url": "https://image.tmdb.org/t/p/w500/tlPgDzwIE7VYYIIAGCTUOnN4wI1.jpg",
       "Director": "Patrick Hughes",
-      "tmdb_id": 1265609
+      "tmdb_id": 1265609,
+      "poster_path": "/tlPgDzwIE7VYYIIAGCTUOnN4wI1.jpg",
+      "Actors": "Alan Ritchson, Stephan James, Blake Richardson, Dennis Quaid",
+      "Genres": [
+        "Action",
+        "Science-Fiction",
+        "Thriller"
+      ],
+      "Runtime": 110
     },
     {
       "Name": "The Mortuary Assistant",
@@ -5661,9 +5765,16 @@
       "Letterboxd URI": "https://boxd.it/UZks",
       "Rating": 1.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/3/5/8/2/1/2/tmdb/w8z3ThhLehGPJuAShostzeKxJvK-1200-1200-675-675-crop-000000.jpg?v=3a54efebca",
+      "poster_url": "https://image.tmdb.org/t/p/w500/9IKCSvhoKUM6LwD279FxuIvr8OL.jpg",
       "Director": "Jeff Wadlow",
-      "tmdb_id": 1481343
+      "tmdb_id": 1481343,
+      "poster_path": "/9IKCSvhoKUM6LwD279FxuIvr8OL.jpg",
+      "Actors": "Kathryn Newton, Lana Condor, Nico Hiraga, Gavin Casalegno",
+      "Genres": [
+        "Horreur",
+        "Thriller"
+      ],
+      "Runtime": 106
     },
     {
       "Name": "Megan Is Missing",
@@ -5672,9 +5783,17 @@
       "Letterboxd URI": "https://boxd.it/sKJG",
       "Rating": 0.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/yf/05/1d/n6/megan%20is%20missing-1200-1200-675-675-crop-000000.jpg?v=0d15108b2c",
+      "poster_url": "https://image.tmdb.org/t/p/w500/lDmIqn0HJDjQJZDZaofuyaAnw2X.jpg",
       "Director": "Michael Goi",
-      "tmdb_id": 63197
+      "tmdb_id": 63197,
+      "poster_path": "/lDmIqn0HJDjQJZDZaofuyaAnw2X.jpg",
+      "Actors": "Amber Perkins, Rachel Quinn, Dean Waite, Jael Elizabeth Steinmeyer",
+      "Genres": [
+        "Drame",
+        "Horreur",
+        "Thriller"
+      ],
+      "Runtime": 86
     },
     {
       "Name": "The End of Oak Street",
@@ -5683,9 +5802,17 @@
       "Letterboxd URI": "https://boxd.it/FF9a",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/9/9/2/9/6/2/tmdb/mJDCrEFKHUqoZe4xyI8CE47pw7P-1200-1200-675-675-crop-000000.jpg?v=8ab201f560",
+      "poster_url": "https://image.tmdb.org/t/p/w500/yZINaQysj32K2DS2EW4Iy1bK4Bm.jpg",
       "Director": "David Robert Mitchell",
-      "tmdb_id": 1101383
+      "tmdb_id": 1101383,
+      "poster_path": "/yZINaQysj32K2DS2EW4Iy1bK4Bm.jpg",
+      "Actors": "Anne Hathaway, Ewan McGregor, Maisy Stella, Christian Convery",
+      "Genres": [
+        "Science-Fiction",
+        "Mystère",
+        "Thriller"
+      ],
+      "Runtime": 100
     },
     {
       "Name": "Cinderella",
@@ -5694,9 +5821,18 @@
       "Letterboxd URI": "https://boxd.it/1Uki",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/pc/0x/wa/4z/cinderella-1200-1200-675-675-crop-000000.jpg?v=62f842d23e",
+      "poster_url": "https://image.tmdb.org/t/p/w500/nqSJwBdvG89uHRpDDdaAy5YhogZ.jpg",
       "Director": "Hamilton Luske, Clyde Geronimi et al",
-      "tmdb_id": 11224
+      "tmdb_id": 11224,
+      "poster_path": "/nqSJwBdvG89uHRpDDdaAy5YhogZ.jpg",
+      "Actors": "Ilene Woods, Eleanor Audley, Verna Felton, Claire Du Brey",
+      "Genres": [
+        "Familial",
+        "Fantastique",
+        "Animation",
+        "Romance"
+      ],
+      "Runtime": 74
     },
     {
       "Name": "Alice in Wonderland",
@@ -5705,9 +5841,18 @@
       "Letterboxd URI": "https://boxd.it/1Sz6",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/d6/uf/mw/39/alice-in-wonderland-1951-1200-1200-675-675-crop-000000.jpg?v=c11fa8c6e8",
+      "poster_url": "https://image.tmdb.org/t/p/w500/91DUnlKB6U77lqBZC0KnBHVVz6S.jpg",
       "Director": "Clyde Geronimi, Wilfred Jackson et al",
-      "tmdb_id": 12092
+      "tmdb_id": 12092,
+      "poster_path": "/91DUnlKB6U77lqBZC0KnBHVVz6S.jpg",
+      "Actors": "Kathryn Beaumont, Ed Wynn, Richard Haydn, Sterling Holloway",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Fantastique",
+        "Aventure"
+      ],
+      "Runtime": 75
     },
     {
       "Name": "Fjord",
@@ -5716,9 +5861,15 @@
       "Letterboxd URI": "https://boxd.it/RVja",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/xm/jb/0o/nc/1on8a6DEzhBTjHOKyLWGyaG58jF-1200-1200-675-675-crop-000000.jpg?v=114b932ef6",
+      "poster_url": "https://image.tmdb.org/t/p/w500/3btHoXx6lJtDJEybsCLhkqhNCb9.jpg",
       "Director": "Cristian Mungiu",
-      "tmdb_id": 1401459
+      "tmdb_id": 1401459,
+      "poster_path": "/3btHoXx6lJtDJEybsCLhkqhNCb9.jpg",
+      "Actors": "Sebastian Stan, Renate Reinsve, Lisa Carlehed, Ellen Dorrit Petersen",
+      "Genres": [
+        "Drame"
+      ],
+      "Runtime": 146
     },
     {
       "Name": "Vacation",
@@ -5727,9 +5878,16 @@
       "Letterboxd URI": "https://boxd.it/9n9M",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/qi/zg/ge/2y/vacation-2015-1200-1200-675-675-crop-000000.jpg?v=0d12257668",
+      "poster_url": "https://image.tmdb.org/t/p/w500/ybTZa6kNZtuWHwLJzpouHt6ffml.jpg",
       "Director": "John Francis Daley, Jonathan Goldstein",
-      "tmdb_id": 296099
+      "tmdb_id": 296099,
+      "poster_path": "/ybTZa6kNZtuWHwLJzpouHt6ffml.jpg",
+      "Actors": "Ed Helms, Christina Applegate, Skyler Gisondo, Steele Stebbins",
+      "Genres": [
+        "Comédie",
+        "Aventure"
+      ],
+      "Runtime": 100
     },
     {
       "Name": "Peter Pan",
@@ -5738,9 +5896,18 @@
       "Letterboxd URI": "https://boxd.it/1VCC",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/zj/47/4v/5b/peter-pan-1200-1200-675-675-crop-000000.jpg?v=39ca7e0849",
+      "poster_url": "https://image.tmdb.org/t/p/w500/xPBT1dwAPOP4k560y3CQ1LeAhHV.jpg",
       "Director": "Clyde Geronimi, Wilfred Jackson et al",
-      "tmdb_id": 10693
+      "tmdb_id": 10693,
+      "poster_path": "/xPBT1dwAPOP4k560y3CQ1LeAhHV.jpg",
+      "Actors": "Bobby Driscoll, Kathryn Beaumont, Hans Conried, Bill Thompson",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Aventure",
+        "Fantastique"
+      ],
+      "Runtime": 76
     },
     {
       "Name": "The Grand Budapest Hotel",
@@ -5749,9 +5916,16 @@
       "Letterboxd URI": "https://boxd.it/3ZqO",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/iz/zi/e3/3y/45AFDE44-4A07-4ADC-92B3-702BABCBBC05-1200-1200-675-675-crop-000000.jpg?v=26cded064b",
+      "poster_url": "https://image.tmdb.org/t/p/w500/qcWTuWPu6x6t2MKt0MTfbResJiV.jpg",
       "Director": "Wes Anderson",
-      "tmdb_id": 120467
+      "tmdb_id": 120467,
+      "poster_path": "/qcWTuWPu6x6t2MKt0MTfbResJiV.jpg",
+      "Actors": "Ralph Fiennes, F. Murray Abraham, Tony Revolori, Adrien Brody",
+      "Genres": [
+        "Comédie",
+        "Drame"
+      ],
+      "Runtime": 100
     },
     {
       "Name": "Grand Theft Auto VI: An Extended Look",
@@ -5760,9 +5934,18 @@
       "Letterboxd URI": "https://boxd.it/15y3G",
       "Rating": 0.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/6/0/9/8/9/0/tmdb/oDp9Yvvi2mRHXxPh6E2wi9ybhtK-1200-1200-675-675-crop-000000.jpg?v=265b55b5d8",
+      "poster_url": "https://image.tmdb.org/t/p/w500/wf0Gi6Mf9Yl00uSM1TD4zEMYkgV.jpg",
       "Director": "",
-      "tmdb_id": 1744462
+      "tmdb_id": 1744462,
+      "poster_path": "/wf0Gi6Mf9Yl00uSM1TD4zEMYkgV.jpg",
+      "Actors": "Manni L. Perez, Dylan Rourke, Jaime Lincoln Smith, Ed Trucco",
+      "Genres": [
+        "Animation",
+        "Action",
+        "Aventure",
+        "Crime"
+      ],
+      "Runtime": 27
     },
     {
       "Name": "Lady and the Tramp",
@@ -5771,9 +5954,19 @@
       "Letterboxd URI": "https://boxd.it/1Wv8",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/hd/0g/rz/xa/-1200-1200-675-675-crop-000000.jpg?v=9b88aba340",
+      "poster_url": "https://image.tmdb.org/t/p/w500/e4Tbz6Mr10FTYLfhwtC1Ilj3b0F.jpg",
       "Director": "Hamilton Luske, Clyde Geronimi et al",
-      "tmdb_id": 10340
+      "tmdb_id": 10340,
+      "poster_path": "/e4Tbz6Mr10FTYLfhwtC1Ilj3b0F.jpg",
+      "Actors": "Barbara Luddy, Larry Roberts, Peggy Lee, Bill Thompson",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Romance",
+        "Aventure",
+        "Comédie"
+      ],
+      "Runtime": 75
     },
     {
       "Name": "Sleeping Beauty",
@@ -5782,9 +5975,18 @@
       "Letterboxd URI": "https://boxd.it/1V9A",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/j6/8h/l5/6y/sleeping-beauty-1200-1200-675-675-crop-000000.jpg?v=1250f409d7",
+      "poster_url": "https://image.tmdb.org/t/p/w500/5GaczvmuUCxhwPNx896lo2OCIFh.jpg",
       "Director": "Clyde Geronimi",
-      "tmdb_id": 10882
+      "tmdb_id": 10882,
+      "poster_path": "/5GaczvmuUCxhwPNx896lo2OCIFh.jpg",
+      "Actors": "Mary Costa, Bill Shirley, Eleanor Audley, Verna Felton",
+      "Genres": [
+        "Fantastique",
+        "Animation",
+        "Romance",
+        "Familial"
+      ],
+      "Runtime": 75
     },
     {
       "Name": "99 Francs",
@@ -5793,9 +5995,16 @@
       "Letterboxd URI": "https://boxd.it/1ZNY",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/nm/3y/ry/mt/99%20francs-1200-1200-675-675-crop-000000.jpg?v=7d77d38622",
+      "poster_url": "https://image.tmdb.org/t/p/w500/d67iCuJxENCeJ6GZU5typgaNAkb.jpg",
       "Director": "Jan Kounen",
-      "tmdb_id": 8827
+      "tmdb_id": 8827,
+      "poster_path": "/d67iCuJxENCeJ6GZU5typgaNAkb.jpg",
+      "Actors": "Jean Dujardin, Jocelyn Quivrin, Patrick Mille, Vahina Giocante",
+      "Genres": [
+        "Drame",
+        "Comédie"
+      ],
+      "Runtime": 99
     },
     {
       "Name": "Resident Evil",
@@ -5804,9 +6013,17 @@
       "Letterboxd URI": "https://boxd.it/SEXE",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/c7/2d/gq/lu/resi-1200-1200-675-675-crop-000000.jpg?v=8d3221cbed",
+      "poster_url": "https://image.tmdb.org/t/p/w500/pICoWjcKSet6sA3yzxOkP8ChwYI.jpg",
       "Director": "Zach Cregger",
-      "tmdb_id": 1423191
+      "tmdb_id": 1423191,
+      "poster_path": "/pICoWjcKSet6sA3yzxOkP8ChwYI.jpg",
+      "Actors": "Austin Abrams, Paul Walter Hauser, Kali Reis, Zach Cherry",
+      "Genres": [
+        "Horreur",
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 94
     },
     {
       "Name": "A Woman's Life",
@@ -5815,9 +6032,16 @@
       "Letterboxd URI": "https://boxd.it/LVDW",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/4/2/3/0/0/tmdb/5wpgAfHPn5tQyMh9p7WDf62604J-1200-1200-675-675-crop-000000.jpg?v=a6ac8d2400",
+      "poster_url": "https://image.tmdb.org/t/p/w500/9xAYLvWZGASDKJZjt5XgvD7ugsn.jpg",
       "Director": "Charline Bourgeois-Tacquet",
-      "tmdb_id": 1258181
+      "tmdb_id": 1258181,
+      "poster_path": "/9xAYLvWZGASDKJZjt5XgvD7ugsn.jpg",
+      "Actors": "Léa Drucker, Mélanie Thierry, Charles Berling, Laurent Capelluto",
+      "Genres": [
+        "Drame",
+        "Comédie"
+      ],
+      "Runtime": 98
     },
     {
       "Name": "Primetime",
@@ -5826,9 +6050,17 @@
       "Letterboxd URI": "https://boxd.it/QX5s",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/2/6/2/0/1/9/tmdb/mbnopFljGL3UIkSC22uQap4y5ah-1200-1200-675-675-crop-000000.jpg?v=d9a7b9f810",
+      "poster_url": "https://image.tmdb.org/t/p/w500/8W69bkus937B2OzJapRmw2uY42s.jpg",
       "Director": "Lance Oppenheim",
-      "tmdb_id": 1375441
+      "tmdb_id": 1375441,
+      "poster_path": "/8W69bkus937B2OzJapRmw2uY42s.jpg",
+      "Actors": "Robert Pattinson, Merritt Wever, Skyler Gisondo, Matthew Maher",
+      "Genres": [
+        "Thriller",
+        "Drame",
+        "Crime"
+      ],
+      "Runtime": 110
     },
     {
       "Name": "The King and the Mockingbird",
@@ -5837,9 +6069,17 @@
       "Letterboxd URI": "https://boxd.it/1At0",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/62/cb/y5/dp/king%20and%20mockingbird-1200-1200-675-675-crop-000000.jpg?v=e8db2ff043",
+      "poster_url": "https://image.tmdb.org/t/p/w500/8LlM0gtrwmzmf9z9RvhWvOOl2WE.jpg",
       "Director": "Paul Grimault",
-      "tmdb_id": 22504
+      "tmdb_id": 22504,
+      "poster_path": "/8LlM0gtrwmzmf9z9RvhWvOOl2WE.jpg",
+      "Actors": "Jean Martin, Renaud Marx, Agnès Viala, Pascal Mazzotti",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Fantastique"
+      ],
+      "Runtime": 82
     },
     {
       "Name": "Big Fish",
@@ -5848,9 +6088,17 @@
       "Letterboxd URI": "https://boxd.it/2a3M",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/wn/va/4u/ye/big-fish-1200-1200-675-675-crop-000000.jpg?v=a7707eeaa2",
+      "poster_url": "https://image.tmdb.org/t/p/w500/SF6pWtcdu1GEQxzeeYBEP1yEcK.jpg",
       "Director": "Tim Burton",
-      "tmdb_id": 587
+      "tmdb_id": 587,
+      "poster_path": "/SF6pWtcdu1GEQxzeeYBEP1yEcK.jpg",
+      "Actors": "Ewan McGregor, Albert Finney, Billy Crudup, Jessica Lange",
+      "Genres": [
+        "Aventure",
+        "Fantastique",
+        "Drame"
+      ],
+      "Runtime": 125
     },
     {
       "Name": "Kraken",
@@ -5859,9 +6107,15 @@
       "Letterboxd URI": "https://boxd.it/YB1Y",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/4/4/4/2/0/3/tmdb/jKlt1kxBAbCpPv8qOBXOdE1UAPy-1200-1200-675-675-crop-000000.jpg?v=dd1dc98354",
+      "poster_url": "https://image.tmdb.org/t/p/w500/mQZaeZAiDBredbH19WHZx8sLZbo.jpg",
       "Director": "Théo Jourdain Rhodes, Mohamed Chabane",
-      "tmdb_id": 1571766
+      "tmdb_id": 1571766,
+      "poster_path": "/mQZaeZAiDBredbH19WHZx8sLZbo.jpg",
+      "Actors": "Manon Bresch, Alassane Diong, Guillaume Gouix, Gazo",
+      "Genres": [
+        "Horreur"
+      ],
+      "Runtime": 95
     },
     {
       "Name": "Verity",
@@ -5870,9 +6124,16 @@
       "Letterboxd URI": "https://boxd.it/MYia",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/6/7/1/5/1/tmdb/3BoHXmGAfC2qO4wnCpMYV0BzpHD-1200-1200-675-675-crop-000000.jpg?v=3b09345979",
+      "poster_url": "https://image.tmdb.org/t/p/w500/1ob7dZ1rvAgHOpVJGjJ2voibOp.jpg",
       "Director": "Michael Showalter",
-      "tmdb_id": 1283515
+      "tmdb_id": 1283515,
+      "poster_path": "/1ob7dZ1rvAgHOpVJGjJ2voibOp.jpg",
+      "Actors": "Dakota Johnson, Anne Hathaway, Josh Hartnett, Brady Wagner",
+      "Genres": [
+        "Mystère",
+        "Thriller"
+      ],
+      "Runtime": 117
     },
     {
       "Name": "Ted",
@@ -5881,9 +6142,16 @@
       "Letterboxd URI": "https://boxd.it/2pgc",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/w1/us/v3/0d/ted-1200-1200-675-675-crop-000000.jpg?v=5b074989f6",
+      "poster_url": "https://image.tmdb.org/t/p/w500/zdZKj5nqe3tEwuzEYbxAgMESFe7.jpg",
       "Director": "Seth MacFarlane",
-      "tmdb_id": 72105
+      "tmdb_id": 72105,
+      "poster_path": "/zdZKj5nqe3tEwuzEYbxAgMESFe7.jpg",
+      "Actors": "Mark Wahlberg, Mila Kunis, Seth MacFarlane, Joel McHale",
+      "Genres": [
+        "Comédie",
+        "Fantastique"
+      ],
+      "Runtime": 107
     },
     {
       "Name": "Ted 2",
@@ -5892,9 +6160,16 @@
       "Letterboxd URI": "https://boxd.it/6oCY",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/oc/eg/uv/22/ted-2-1200-1200-675-675-crop-000000.jpg?v=596f36ceba",
+      "poster_url": "https://image.tmdb.org/t/p/w500/9P2Lpeg1HIfCKjMJT485c9MKTGj.jpg",
       "Director": "Seth MacFarlane",
-      "tmdb_id": 214756
+      "tmdb_id": 214756,
+      "poster_path": "/9P2Lpeg1HIfCKjMJT485c9MKTGj.jpg",
+      "Actors": "Mark Wahlberg, Seth MacFarlane, Amanda Seyfried, Jessica Barth",
+      "Genres": [
+        "Comédie",
+        "Fantastique"
+      ],
+      "Runtime": 115
     },
     {
       "Name": "Memento",
@@ -5903,9 +6178,16 @@
       "Letterboxd URI": "https://boxd.it/2bcK",
       "Rating": 4.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/za/7s/m0/sh/memento-1200-1200-675-675-crop-000000.jpg?v=d37b27369d",
+      "poster_url": "https://image.tmdb.org/t/p/w500/nK3cJaUWx1iaQ9Cs08JPtZqVzQ6.jpg",
       "Director": "Christopher Nolan",
-      "tmdb_id": 77
+      "tmdb_id": 77,
+      "poster_path": "/nK3cJaUWx1iaQ9Cs08JPtZqVzQ6.jpg",
+      "Actors": "Guy Pearce, Carrie-Anne Moss, Joe Pantoliano, Mark Boone Junior",
+      "Genres": [
+        "Mystère",
+        "Thriller"
+      ],
+      "Runtime": 116
     },
     {
       "Name": "Other Mommy",
@@ -5914,9 +6196,15 @@
       "Letterboxd URI": "https://boxd.it/RTwc",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/2o/3d/bn/sl/smZ8BT4Vzw4iCEppTLCnN8jNYtn-1200-1200-675-675-crop-000000.jpg?v=3661b62b2c",
+      "poster_url": "https://image.tmdb.org/t/p/w500/a6AztQlJvKy2tEOc10M7WXIF5gX.jpg",
       "Director": "Rob Savage",
-      "tmdb_id": 1400837
+      "tmdb_id": 1400837,
+      "poster_path": "/a6AztQlJvKy2tEOc10M7WXIF5gX.jpg",
+      "Actors": "Jessica Chastain, Jay Duplass, Arabella Olivia Clark, Karen Allen",
+      "Genres": [
+        "Horreur"
+      ],
+      "Runtime": 93
     },
     {
       "Name": "A Monster in Paris",
@@ -5925,9 +6213,18 @@
       "Letterboxd URI": "https://boxd.it/2Ghc",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/xv/my/ks/fy/uLg9t6c34soxT4UAebbL3Cnlbl5-1200-1200-675-675-crop-000000.jpg?v=b95de54b4d",
+      "poster_url": "https://image.tmdb.org/t/p/w500/iTb2Io2UaZCYVwzxwTYBVveN44l.jpg",
       "Director": "Bibo Bergeron",
-      "tmdb_id": 77459
+      "tmdb_id": 77459,
+      "poster_path": "/iTb2Io2UaZCYVwzxwTYBVveN44l.jpg",
+      "Actors": "Vanessa Paradis, Matthieu Chedid, Gad Elmaleh, François Cluzet",
+      "Genres": [
+        "Aventure",
+        "Animation",
+        "Familial",
+        "Fantastique"
+      ],
+      "Runtime": 82
     },
     {
       "Name": "Dragon Ball Z: Battle of Gods",
@@ -5936,9 +6233,17 @@
       "Letterboxd URI": "https://boxd.it/4a0C",
       "Rating": 4.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/ob/ow/68/x5/7fVH3iPculxmygNnm1W3FAQFAo7-1200-1200-675-675-crop-000000.jpg?v=551e250848",
+      "poster_url": "https://image.tmdb.org/t/p/w500/dlY37gsVWFKsbMQt7LF9vFfsAsC.jpg",
       "Director": "Masahiro Hosoda",
-      "tmdb_id": 126963
+      "tmdb_id": 126963,
+      "poster_path": "/dlY37gsVWFKsbMQt7LF9vFfsAsC.jpg",
+      "Actors": "Masako Nozawa, Kōichi Yamadera, Masakazu Morita, Ryō Horikawa",
+      "Genres": [
+        "Animation",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 121
     },
     {
       "Name": "Dragon Ball Super: Super Hero",
@@ -5967,9 +6272,15 @@
       "Letterboxd URI": "https://boxd.it/m5DK",
       "Rating": 0.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/film-poster/5/2/6/4/9/0/526490-the-fish-and-i-0-230-0-345-crop.jpg?v=5d9f5e2dbc",
+      "poster_url": "https://image.tmdb.org/t/p/w500/AlkgBR4iMNsybDakeavNvIHY0jn.jpg",
       "Director": "Babak Habibifar",
-      "tmdb_id": 598927
+      "tmdb_id": 598927,
+      "poster_path": "/AlkgBR4iMNsybDakeavNvIHY0jn.jpg",
+      "Actors": "Babak Habibifar",
+      "Genres": [
+        "Drame"
+      ],
+      "Runtime": 6
     },
     {
       "Name": "Digger",
@@ -5978,9 +6289,16 @@
       "Letterboxd URI": "https://boxd.it/LwDC",
       "Rating": 4.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/9e/bq/fx/ti/digger-1200-1200-675-675-crop-000000.jpg?v=96e129a6f2",
+      "poster_url": "https://image.tmdb.org/t/p/w500/gPCCGMQCrrMNM3mR3vqIdbdJxJ5.jpg",
       "Director": "Alejandro G. Iñárritu",
-      "tmdb_id": 1248832
+      "tmdb_id": 1248832,
+      "poster_path": "/gPCCGMQCrrMNM3mR3vqIdbdJxJ5.jpg",
+      "Actors": "Tom Cruise, Riz Ahmed, John Goodman, Sandra Hüller",
+      "Genres": [
+        "Comédie",
+        "Drame"
+      ],
+      "Runtime": 129
     },
     {
       "Name": "Species",
@@ -5989,9 +6307,16 @@
       "Letterboxd URI": "https://boxd.it/Ut0g",
       "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/z9/lk/ao/kd/4TRFG17QZgD0XHtMRk4yttPMiUr-1200-1200-675-675-crop-000000.jpg?v=4e25f91260",
+      "poster_url": "https://image.tmdb.org/t/p/w500/fDvZvNmLIwUcKKQ4Cfb6TmQJM7M.jpg",
       "Director": "Marion Le Corroller",
-      "tmdb_id": 1468846
+      "tmdb_id": 1468846,
+      "poster_path": "/fDvZvNmLIwUcKKQ4Cfb6TmQJM7M.jpg",
+      "Actors": "Mara Taquin, Karin Viard, Kim Higelin, Sami Outalbali",
+      "Genres": [
+        "Science-Fiction",
+        "Horreur"
+      ],
+      "Runtime": 99
     },
     {
       "Name": "Vertiginous",
@@ -6000,9 +6325,17 @@
       "Letterboxd URI": "https://boxd.it/12eRK",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/5/3/1/0/1/4/tmdb/kaaurV9I7JfcAKFNM3ppRHEkMvw-1200-1200-675-675-crop-000000.jpg?v=dc1de3ba4f",
+      "poster_url": "https://image.tmdb.org/t/p/w500/qO8nc3cSjzGduaC0deh8gBRKK9Z.jpg",
       "Director": "Quentin Dupieux",
-      "tmdb_id": 1668499
+      "tmdb_id": 1668499,
+      "poster_path": "/qO8nc3cSjzGduaC0deh8gBRKK9Z.jpg",
+      "Actors": "Alain Chabat, Jonathan Cohen, Anaïs Demoustier, Jean-Marie Winling",
+      "Genres": [
+        "Animation",
+        "Comédie",
+        "Science-Fiction"
+      ],
+      "Runtime": 67
     },
     {
       "Name": "Cronos",
@@ -6011,9 +6344,17 @@
       "Letterboxd URI": "https://boxd.it/1TjS",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/e0/al/mk/kv/chronos-1200-1200-675-675-crop-000000.jpg?v=053787376f",
+      "poster_url": "https://image.tmdb.org/t/p/w500/m9IO7OnHjY9ULtS5g0xAlvcm40s.jpg",
       "Director": "Guillermo del Toro",
-      "tmdb_id": 11655
+      "tmdb_id": 11655,
+      "poster_path": "/m9IO7OnHjY9ULtS5g0xAlvcm40s.jpg",
+      "Actors": "Federico Luppi, Ron Perlman, Claudio Brook, Margarita Isabel",
+      "Genres": [
+        "Drame",
+        "Horreur",
+        "Thriller"
+      ],
+      "Runtime": 94
     },
     {
       "Name": "Guillermo del Toro's Pinocchio",
@@ -6022,9 +6363,17 @@
       "Letterboxd URI": "https://boxd.it/kjMW",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/81/rv/l7/1o/gdt-pinnochio-1200-1200-675-675-crop-000000.jpg?v=fbd76d1861",
+      "poster_url": "https://image.tmdb.org/t/p/w500/ftnEmnoHI5Znlzg0TwGcSMoXJt1.jpg",
       "Director": "Mark Gustafson, Guillermo del Toro",
-      "tmdb_id": 555604
+      "tmdb_id": 555604,
+      "poster_path": "/ftnEmnoHI5Znlzg0TwGcSMoXJt1.jpg",
+      "Actors": "Ewan McGregor, David Bradley, Gregory Mann, Burn Gorman",
+      "Genres": [
+        "Animation",
+        "Fantastique",
+        "Aventure"
+      ],
+      "Runtime": 121
     },
     {
       "Name": "Godzilla Minus Zero",
@@ -6033,9 +6382,17 @@
       "Letterboxd URI": "https://boxd.it/R9dS",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/2/6/6/6/8/4/tmdb/me4VDyWuOVzeEoT4sAFiNwkmmw8-1200-1200-675-675-crop-000000.jpg?v=070fff48e5",
+      "poster_url": "https://image.tmdb.org/t/p/w500/cZrs6whBv4JpPxsNJ2ZefhgUUEF.jpg",
       "Director": "Takashi Yamazaki",
-      "tmdb_id": 1381071
+      "tmdb_id": 1381071,
+      "poster_path": "/cZrs6whBv4JpPxsNJ2ZefhgUUEF.jpg",
+      "Actors": "Ryunosuke Kamiki, Minami Hamabe, Hidetaka Yoshioka, Min Tanaka",
+      "Genres": [
+        "Science-Fiction",
+        "Horreur",
+        "Action"
+      ],
+      "Runtime": 135
     },
     {
       "Name": "Lesbian Space Princess",
@@ -6044,9 +6401,18 @@
       "Letterboxd URI": "https://boxd.it/PgP6",
       "Rating": 1.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/3g/yl/m1/p9/LSP_BountyHunterPromo_Kiki-1200-1200-675-675-crop-000000.jpg?v=8cea3d65a8",
+      "poster_url": "https://image.tmdb.org/t/p/w500/bmf6spk0WZ10lz4eAK95P1zRB4F.jpg",
       "Director": "Leela Varghese, Emma Hough Hobbs",
-      "tmdb_id": 1333141
+      "tmdb_id": 1333141,
+      "poster_path": "/bmf6spk0WZ10lz4eAK95P1zRB4F.jpg",
+      "Actors": "Shabana Azeez, Gemma Chua-Tran, Richard Roxburgh, Bernie Van Tiel",
+      "Genres": [
+        "Animation",
+        "Comédie",
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 86
     },
     {
       "Name": "The Hunger Games: Sunrise on the Reaping",
@@ -6055,8 +6421,17 @@
       "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-hunger-games-sunrise-on-the-reaping/",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/film-poster/1/1/8/2/6/9/2/1182692-the-hunger-games-sunrise-on-the-reaping-0-600-0-900-crop.jpg?v=91001efc76",
-      "tmdb_id": 1300968
+      "poster_url": "https://image.tmdb.org/t/p/w500/2crlvf4VsSQORysk1A8o2jBUduI.jpg",
+      "tmdb_id": 1300968,
+      "poster_path": "/2crlvf4VsSQORysk1A8o2jBUduI.jpg",
+      "Director": "Francis Lawrence",
+      "Actors": "Joseph Zada, Ralph Fiennes, Jesse Plemons, Glenn Close",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 159
     },
     {
       "Name": "Star Wars",
@@ -6065,8 +6440,17 @@
       "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/star-wars/",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/film-poster/2/7/0/6/2706-star-wars-0-600-0-900-crop.jpg?v=f1f1271bf5",
-      "tmdb_id": 11
+      "poster_url": "https://image.tmdb.org/t/p/w500/qelTNHrBSYjPvwdzsDBPVsqnNzc.jpg",
+      "tmdb_id": 11,
+      "poster_path": "/qelTNHrBSYjPvwdzsDBPVsqnNzc.jpg",
+      "Director": "George Lucas",
+      "Actors": "Mark Hamill, Harrison Ford, Carrie Fisher, Peter Cushing",
+      "Genres": [
+        "Aventure",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 121
     },
     {
       "Name": "The Suicide Shop",
@@ -6075,8 +6459,17 @@
       "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-suicide-shop/",
       "Rating": 3.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/film-poster/9/3/6/5/8/93658-the-suicide-shop-0-600-0-900-crop.jpg?v=932d7d7f77",
-      "tmdb_id": 118293
+      "poster_url": "https://image.tmdb.org/t/p/w500/q7q70eh9mM3fNSP3s51yBAKYQd3.jpg",
+      "tmdb_id": 118293,
+      "poster_path": "/q7q70eh9mM3fNSP3s51yBAKYQd3.jpg",
+      "Director": "Patrice Leconte",
+      "Actors": "Bernard Alane, Isabelle Spade, Kacey Mottet Klein, Isabelle Giami",
+      "Genres": [
+        "Comédie",
+        "Animation",
+        "Musique"
+      ],
+      "Runtime": 85
     }
   ],
   "diary": [
@@ -9225,7 +9618,15 @@
       "Review": "C'est Génération Zero IRL",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/4/9/6/7/6/tmdb/UaPBEvOJs9b2D2XYVTrHg0ti3F-1200-1200-675-675-crop-000000.jpg?v=344a8fc2b7",
       "Director": "Patrick Hughes",
-      "tmdb_id": 1265609
+      "tmdb_id": 1265609,
+      "poster_path": "/tlPgDzwIE7VYYIIAGCTUOnN4wI1.jpg",
+      "Actors": "Alan Ritchson, Stephan James, Blake Richardson, Dennis Quaid",
+      "Genres": [
+        "Action",
+        "Science-Fiction",
+        "Thriller"
+      ],
+      "Runtime": 110
     },
     {
       "Name": "The Devil's Mouth",
@@ -9239,7 +9640,14 @@
       "Review": "nul a chier",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/3/5/8/2/1/2/tmdb/w8z3ThhLehGPJuAShostzeKxJvK-1200-1200-675-675-crop-000000.jpg?v=3a54efebca",
       "Director": "Jeff Wadlow",
-      "tmdb_id": 1481343
+      "tmdb_id": 1481343,
+      "poster_path": "/9IKCSvhoKUM6LwD279FxuIvr8OL.jpg",
+      "Actors": "Kathryn Newton, Lana Condor, Nico Hiraga, Gavin Casalegno",
+      "Genres": [
+        "Horreur",
+        "Thriller"
+      ],
+      "Runtime": 106
     },
     {
       "Name": "Megan Is Missing",
@@ -9253,7 +9661,15 @@
       "Review": "je le jure que je ne veux plus jamais revoir ce film du diable.\r\nLes 22 dernières minutes sont horribles a voir et le coté \"vrai\" est si faux mais si réaliste car on vit dans un monde qui, malheureusement, se reconnait dans ce film. le film veut nous tromper sur ce coté \"vrai\" et sexualise tellement les jeunes filles en donnant comme prétexte que c'est normal de, par exemple, coucher avec un gars de 17 ans alors que tu en a 10.. \r\nLe réalisateur a voulu se cacher derrière ça en disant que c'est un programme \"éducatif\". ça n'éduque pas, et ça donne une ambiance si morbide et anxiogène (alors que je ne me sens pas concerné). Le but du film n'est pas réussi de mon coté, c'est juste une preuve de ce qu'est capable la folie humaine.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/yf/05/1d/n6/megan%20is%20missing-1200-1200-675-675-crop-000000.jpg?v=0d15108b2c",
       "Director": "Michael Goi",
-      "tmdb_id": 63197
+      "tmdb_id": 63197,
+      "poster_path": "/lDmIqn0HJDjQJZDZaofuyaAnw2X.jpg",
+      "Actors": "Amber Perkins, Rachel Quinn, Dean Waite, Jael Elizabeth Steinmeyer",
+      "Genres": [
+        "Drame",
+        "Horreur",
+        "Thriller"
+      ],
+      "Runtime": 86
     },
     {
       "Name": "The End of Oak Street",
@@ -9267,7 +9683,15 @@
       "Review": "je ne t'ai pas aimé UNE FOIS Starbuck.",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/9/9/2/9/6/2/tmdb/mJDCrEFKHUqoZe4xyI8CE47pw7P-1200-1200-675-675-crop-000000.jpg?v=8ab201f560",
       "Director": "David Robert Mitchell",
-      "tmdb_id": 1101383
+      "tmdb_id": 1101383,
+      "poster_path": "/yZINaQysj32K2DS2EW4Iy1bK4Bm.jpg",
+      "Actors": "Anne Hathaway, Ewan McGregor, Maisy Stella, Christian Convery",
+      "Genres": [
+        "Science-Fiction",
+        "Mystère",
+        "Thriller"
+      ],
+      "Runtime": 100
     },
     {
       "Name": "Cinderella",
@@ -9281,7 +9705,16 @@
       "Review": "GENRE LA PERSONNE NE PARLE DU FAIT QUE LE DUC EMBRASSE LES CHAUSSURES DE CENDRILLON ???",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/pc/0x/wa/4z/cinderella-1200-1200-675-675-crop-000000.jpg?v=62f842d23e",
       "Director": "Hamilton Luske, Clyde Geronimi et al",
-      "tmdb_id": 11224
+      "tmdb_id": 11224,
+      "poster_path": "/nqSJwBdvG89uHRpDDdaAy5YhogZ.jpg",
+      "Actors": "Ilene Woods, Eleanor Audley, Verna Felton, Claire Du Brey",
+      "Genres": [
+        "Familial",
+        "Fantastique",
+        "Animation",
+        "Romance"
+      ],
+      "Runtime": 74
     },
     {
       "Name": "Alice in Wonderland",
@@ -9295,7 +9728,16 @@
       "Review": "IL EST DINGUE LE PLOT TWIST (je le pense sincèrement)",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/d6/uf/mw/39/alice-in-wonderland-1951-1200-1200-675-675-crop-000000.jpg?v=c11fa8c6e8",
       "Director": "Clyde Geronimi, Wilfred Jackson et al",
-      "tmdb_id": 12092
+      "tmdb_id": 12092,
+      "poster_path": "/91DUnlKB6U77lqBZC0KnBHVVz6S.jpg",
+      "Actors": "Kathryn Beaumont, Ed Wynn, Richard Haydn, Sterling Holloway",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Fantastique",
+        "Aventure"
+      ],
+      "Runtime": 75
     },
     {
       "Name": "Fjord",
@@ -9309,7 +9751,13 @@
       "Review": "Long mais t'es dans le mal après",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/xm/jb/0o/nc/1on8a6DEzhBTjHOKyLWGyaG58jF-1200-1200-675-675-crop-000000.jpg?v=114b932ef6",
       "Director": "Cristian Mungiu",
-      "tmdb_id": 1401459
+      "tmdb_id": 1401459,
+      "poster_path": "/3btHoXx6lJtDJEybsCLhkqhNCb9.jpg",
+      "Actors": "Sebastian Stan, Renate Reinsve, Lisa Carlehed, Ellen Dorrit Petersen",
+      "Genres": [
+        "Drame"
+      ],
+      "Runtime": 146
     },
     {
       "Name": "Yes Man",
@@ -9323,7 +9771,14 @@
       "Review": "Watched on Friday August 21, 2026.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/7w/5r/ju/sn/yes-man-1200-1200-675-675-crop-000000.jpg?v=346712adfe",
       "Director": "Peyton Reed",
-      "tmdb_id": 10201
+      "tmdb_id": 10201,
+      "poster_path": "/bLT6DdHf1LWSVIViBufpkSUOnEy.jpg",
+      "Actors": "Jim Carrey, Zooey Deschanel, Bradley Cooper, John Michael Higgins",
+      "Genres": [
+        "Comédie",
+        "Romance"
+      ],
+      "Runtime": 104
     },
     {
       "Name": "Crazy, Stupid, Love.",
@@ -9337,7 +9792,15 @@
       "Review": "Watched on Friday August 21, 2026.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/6o/y9/c3/oy/crazy-stupid-love-1200-1200-675-675-crop-000000.jpg?v=7eb1269411",
       "Director": "Glenn Ficarra, John Requa",
-      "tmdb_id": 50646
+      "tmdb_id": 50646,
+      "poster_path": "/wYQ8LLOGoxqVtRTdKPmi1J59FWo.jpg",
+      "Actors": "Steve Carell, Ryan Gosling, Julianne Moore, Emma Stone",
+      "Genres": [
+        "Comédie",
+        "Drame",
+        "Romance"
+      ],
+      "Runtime": 118
     },
     {
       "Name": "Vacation",
@@ -9351,7 +9814,14 @@
       "Review": "Watched on Friday August 21, 2026.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/qi/zg/ge/2y/vacation-2015-1200-1200-675-675-crop-000000.jpg?v=0d12257668",
       "Director": "John Francis Daley, Jonathan Goldstein",
-      "tmdb_id": 296099
+      "tmdb_id": 296099,
+      "poster_path": "/ybTZa6kNZtuWHwLJzpouHt6ffml.jpg",
+      "Actors": "Ed Helms, Christina Applegate, Skyler Gisondo, Steele Stebbins",
+      "Genres": [
+        "Comédie",
+        "Aventure"
+      ],
+      "Runtime": 100
     },
     {
       "Name": "Peter Pan",
@@ -9365,7 +9835,16 @@
       "Review": "TU T'ENVOLES TU T'ENVOLES TU T'ENVOOOOOOOOOOOOOOOOOOOLES !!!!",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/zj/47/4v/5b/peter-pan-1200-1200-675-675-crop-000000.jpg?v=39ca7e0849",
       "Director": "Clyde Geronimi, Wilfred Jackson et al",
-      "tmdb_id": 10693
+      "tmdb_id": 10693,
+      "poster_path": "/xPBT1dwAPOP4k560y3CQ1LeAhHV.jpg",
+      "Actors": "Bobby Driscoll, Kathryn Beaumont, Hans Conried, Bill Thompson",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Aventure",
+        "Fantastique"
+      ],
+      "Runtime": 76
     },
     {
       "Name": "The Grand Budapest Hotel",
@@ -9379,7 +9858,14 @@
       "Review": "un rêve lucide",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/iz/zi/e3/3y/45AFDE44-4A07-4ADC-92B3-702BABCBBC05-1200-1200-675-675-crop-000000.jpg?v=26cded064b",
       "Director": "Wes Anderson",
-      "tmdb_id": 120467
+      "tmdb_id": 120467,
+      "poster_path": "/qcWTuWPu6x6t2MKt0MTfbResJiV.jpg",
+      "Actors": "Ralph Fiennes, F. Murray Abraham, Tony Revolori, Adrien Brody",
+      "Genres": [
+        "Comédie",
+        "Drame"
+      ],
+      "Runtime": 100
     },
     {
       "Name": "Spider-Man: Brand New Day",
@@ -9393,7 +9879,15 @@
       "Review": "3éme FOIS BAHAHAHAHA JE SUIS LE PLUS GRAND FAN DE SPIDER-MAN ET EN PLUS LE FILM EST EXCELLENT !!!",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/8/7/2/8/7/1/tmdb/jenQoCLJ4FEfFGZS13op91jlxjy-1200-1200-675-675-crop-000000.jpg?v=131b9e91eb",
       "Director": "Destin Daniel Cretton",
-      "tmdb_id": 969681
+      "tmdb_id": 969681,
+      "poster_path": "/6OEtkkzoyusZDm2uMJojlWZSLR9.jpg",
+      "Actors": "Tom Holland, Sadie Sink, Tramell Tillman, Zendaya",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 150
     },
     {
       "Name": "Warm Bodies",
@@ -9407,7 +9901,17 @@
       "Review": "Je suis zombifié",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/aj/e5/e2/ki/warm-bodies-1200-1200-675-675-crop-000000.jpg?v=47daf9f065",
       "Director": "Jonathan Levine",
-      "tmdb_id": 82654
+      "tmdb_id": 82654,
+      "poster_path": "/yJw1f2xD1evLDzvVO2jnYdSRzWt.jpg",
+      "Actors": "Nicholas Hoult, Teresa Palmer, Lio Tipton, John Malkovich",
+      "Genres": [
+        "Horreur",
+        "Comédie",
+        "Romance",
+        "Science-Fiction",
+        "Action"
+      ],
+      "Runtime": 97
     },
     {
       "Name": "Grand Theft Auto VI: An Extended Look",
@@ -9421,7 +9925,16 @@
       "Review": "sans note.\r\n\r\nJe le jure que je ne veux pas faire le mec différent mais c'était bof, non ?",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/6/0/9/8/9/0/tmdb/oDp9Yvvi2mRHXxPh6E2wi9ybhtK-1200-1200-675-675-crop-000000.jpg?v=265b55b5d8",
       "Director": "",
-      "tmdb_id": 1744462
+      "tmdb_id": 1744462,
+      "poster_path": "/wf0Gi6Mf9Yl00uSM1TD4zEMYkgV.jpg",
+      "Actors": "Manni L. Perez, Dylan Rourke, Jaime Lincoln Smith, Ed Trucco",
+      "Genres": [
+        "Animation",
+        "Action",
+        "Aventure",
+        "Crime"
+      ],
+      "Runtime": 27
     },
     {
       "Name": "Lady and the Tramp",
@@ -9435,7 +9948,17 @@
       "Review": "franchement c'est basique mais ça réchauffe le cœur par ses musiques et intrigues. Le film apporte une vraie bonne vibe et c'est chaleureux.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/hd/0g/rz/xa/-1200-1200-675-675-crop-000000.jpg?v=9b88aba340",
       "Director": "Hamilton Luske, Clyde Geronimi et al",
-      "tmdb_id": 10340
+      "tmdb_id": 10340,
+      "poster_path": "/e4Tbz6Mr10FTYLfhwtC1Ilj3b0F.jpg",
+      "Actors": "Barbara Luddy, Larry Roberts, Peggy Lee, Bill Thompson",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Romance",
+        "Aventure",
+        "Comédie"
+      ],
+      "Runtime": 75
     },
     {
       "Name": "Sleeping Beauty",
@@ -9449,7 +9972,16 @@
       "Review": "Watched on Wednesday September 2, 2026.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/j6/8h/l5/6y/sleeping-beauty-1200-1200-675-675-crop-000000.jpg?v=1250f409d7",
       "Director": "Clyde Geronimi",
-      "tmdb_id": 10882
+      "tmdb_id": 10882,
+      "poster_path": "/5GaczvmuUCxhwPNx896lo2OCIFh.jpg",
+      "Actors": "Mary Costa, Bill Shirley, Eleanor Audley, Verna Felton",
+      "Genres": [
+        "Fantastique",
+        "Animation",
+        "Romance",
+        "Familial"
+      ],
+      "Runtime": 75
     },
     {
       "Name": "99 Francs",
@@ -9463,7 +9995,14 @@
       "Review": "Watched on Monday September 14, 2026.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/nm/3y/ry/mt/99%20francs-1200-1200-675-675-crop-000000.jpg?v=7d77d38622",
       "Director": "Jan Kounen",
-      "tmdb_id": 8827
+      "tmdb_id": 8827,
+      "poster_path": "/d67iCuJxENCeJ6GZU5typgaNAkb.jpg",
+      "Actors": "Jean Dujardin, Jocelyn Quivrin, Patrick Mille, Vahina Giocante",
+      "Genres": [
+        "Drame",
+        "Comédie"
+      ],
+      "Runtime": 99
     },
     {
       "Name": "Resident Evil",
@@ -9477,7 +10016,15 @@
       "Review": "Les idées sont excellentes, la mise en scène sur le thème horrifique est vraiment réussie, l'acteur principal COLLE trop bien à l'univers.\r\n\r\nLes plans à la première personne sont VRAIMENT incrrr, j'étais à fond dedans.\r\n\r\nJuste quelques petits détails chiants, comme la STUPIDITÉ du personnage, j'en pouvais plus. Les choix pour survivre sont catastrophiques, mais c'est ok la team.\r\n\r\nSinon, très beau film visuellement, ça fonctionne et l'ambiance est réussie. Et pour les fameuses références aux jeux, j'en ai eu deux, je crois. Mais en dehors de ça, le film se détache vraiment bien du côté \"adaptation\". Il suit sa propre histoire et j'aime ça. J'avais oublié que je regardais un film Resident Evil, mais pourtant tout est dans le thème. (Je m'exprime sûrement mal, mais vous avez capté.)",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/c7/2d/gq/lu/resi-1200-1200-675-675-crop-000000.jpg?v=8d3221cbed",
       "Director": "Zach Cregger",
-      "tmdb_id": 1423191
+      "tmdb_id": 1423191,
+      "poster_path": "/pICoWjcKSet6sA3yzxOkP8ChwYI.jpg",
+      "Actors": "Austin Abrams, Paul Walter Hauser, Kali Reis, Zach Cherry",
+      "Genres": [
+        "Horreur",
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 94
     },
     {
       "Name": "A Woman's Life",
@@ -9491,7 +10038,14 @@
       "Review": "Laissez moi deux ans et je fais un meilleur film visuellement, émotionnellement et scénaristiquement.\r\n\r\nLe film ne dégage rien de fort a mon gout. Le système de chapitre est trop utilisé et \"inutile\" a la narration. Les personnages ne sont pas aussi attachant. Seule Léa Drucker sublime l'écran et apporte de l'émotion.\r\n\r\nLes idées de réalisation sont inexistantes, je ne vois pas vers quelle direction le réalisateur a voulu se diriger. \r\n\r\nCependant, je mets quand même 2 étoiles parce que je me suis senti concerné dans certaines scènes et c'est rare.",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/4/2/3/0/0/tmdb/5wpgAfHPn5tQyMh9p7WDf62604J-1200-1200-675-675-crop-000000.jpg?v=a6ac8d2400",
       "Director": "Charline Bourgeois-Tacquet",
-      "tmdb_id": 1258181
+      "tmdb_id": 1258181,
+      "poster_path": "/9xAYLvWZGASDKJZjt5XgvD7ugsn.jpg",
+      "Actors": "Léa Drucker, Mélanie Thierry, Charles Berling, Laurent Capelluto",
+      "Genres": [
+        "Drame",
+        "Comédie"
+      ],
+      "Runtime": 98
     },
     {
       "Name": "Avengers: Endgame",
@@ -9505,7 +10059,15 @@
       "Review": "revu au ciné mais sous la version \"Endgame Encore\" et quel bonheur de revoir ce film au cinéma.. ça m'a fait du bien.\r\n\r\nLes scenes en plus sont clairement interessantes mais j'y suis allé PRINCIPALEMENT pour le film en lui-meme. Les scenes en plus étaient du bonus.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/pv/3f/zz/og/avengers-endgame-1200-1200-675-675-crop-000000.jpg?v=55fc50f8fa",
       "Director": "Anthony Russo, Joe Russo",
-      "tmdb_id": 299534
+      "tmdb_id": 299534,
+      "poster_path": "/qXekTarZKRrVfnBwhS6xevt6BGU.jpg",
+      "Actors": "Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth",
+      "Genres": [
+        "Aventure",
+        "Science-Fiction",
+        "Action"
+      ],
+      "Runtime": 181
     },
     {
       "Name": "Primetime",
@@ -9519,7 +10081,15 @@
       "Review": "Le film a des sujets tellement IMPORTANT et surtout dans notre ère et c'est très bien traité. TRES GROS point fort sur l'aspect de réalisation (4/3) et la mise en scène goatesque sur l'intimité (les gros plans avec changement de lumières sur les idées des personnages).\r\n\r\nJ'ai trouvé l'acting exceptionnellement incroyable, A24 a encore produit quelque chose de bon ! \r\n\r\nMais vas-y, il y a des moments de lenteur au début qui m'ont endormi. Le coté \"obsession\" de la télévision et battre la série Lost est rapidement perdue ou peut-être que c'est devenu une obsession générale sans le mentionner. Mais pour ça je pense avoir compris pourquoi, je pense que c'est parce que les traumatismes/convictions du personnage principal sont devenues trop importantes. Mais bon ça reste quand même dommage..\r\n\r\n\r\n Mais sinon, je recommande vraiment le film. Je pense que la note peut augmenté au fil du temps. Je tenterai de le revoir en streaming pour décider définitivement  !",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/2/6/2/0/1/9/tmdb/mbnopFljGL3UIkSC22uQap4y5ah-1200-1200-675-675-crop-000000.jpg?v=d9a7b9f810",
       "Director": "Lance Oppenheim",
-      "tmdb_id": 1375441
+      "tmdb_id": 1375441,
+      "poster_path": "/8W69bkus937B2OzJapRmw2uY42s.jpg",
+      "Actors": "Robert Pattinson, Merritt Wever, Skyler Gisondo, Matthew Maher",
+      "Genres": [
+        "Thriller",
+        "Drame",
+        "Crime"
+      ],
+      "Runtime": 110
     },
     {
       "Name": "The King and the Mockingbird",
@@ -9533,7 +10103,15 @@
       "Review": "Je ne pense pas être la cible pour ce genre de film, mais ça reste quand même une bonne qualité et la blague sur le nom du roi est excellente !",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/62/cb/y5/dp/king%20and%20mockingbird-1200-1200-675-675-crop-000000.jpg?v=e8db2ff043",
       "Director": "Paul Grimault",
-      "tmdb_id": 22504
+      "tmdb_id": 22504,
+      "poster_path": "/8LlM0gtrwmzmf9z9RvhWvOOl2WE.jpg",
+      "Actors": "Jean Martin, Renaud Marx, Agnès Viala, Pascal Mazzotti",
+      "Genres": [
+        "Animation",
+        "Familial",
+        "Fantastique"
+      ],
+      "Runtime": 82
     },
     {
       "Name": "Big Fish",
@@ -9547,7 +10125,15 @@
       "Review": "Bien bien",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/wn/va/4u/ye/big-fish-1200-1200-675-675-crop-000000.jpg?v=a7707eeaa2",
       "Director": "Tim Burton",
-      "tmdb_id": 587
+      "tmdb_id": 587,
+      "poster_path": "/SF6pWtcdu1GEQxzeeYBEP1yEcK.jpg",
+      "Actors": "Ewan McGregor, Albert Finney, Billy Crudup, Jessica Lange",
+      "Genres": [
+        "Aventure",
+        "Fantastique",
+        "Drame"
+      ],
+      "Runtime": 125
     },
     {
       "Name": "Kraken",
@@ -9561,7 +10147,13 @@
       "Review": "Je pense sincèrement avoir sursauté AU MOINS 10 fois 🤣🤣\r\n\r\nLe film a une ambiance horrifique, accompagnée d'un suspense qui te fait ressentir l'équivalent de 5 arrêts cardiaques.\r\n\r\nLa réalisation est au top, avec un jeu de lumière vraiment intéressant qui évolue en fonction de l'histoire. Les sons en fond pour jouer sur le suspense et les screamers sont vraiment réussis. Je pense que je vais me souvenir à vie de la scène avec la porte qui claque et la lumière qui rentre à chaque fois que la porte se claque, le tout accompagné d'une musique dominante et forte.\r\n\r\nCertains plans sont cependant à revoir. Les scènes d'action ou de combat sont un peu dures à cerner. La caméra ne sait pas trop où regarder ni à quoi donner de l'attention. Les plans de l'immeuble sont réutilisés et pas forcément adaptés aux situations. Quand je dis ça, je pense notamment à la scène avec le passage d'un étage à un autre par une fenêtre : on nous introduit un plan sur l'immeuble, mais on ne repère pas les personnages à la fenêtre...\r\n\r\nLes acteurs sont vraiment attachants, je me suis vite attaché à leur univers et à leurs problèmes.\r\n\r\nManon Bresch est excellente, grosse découverte, et je pense vouloir m'intéresser davantage à ce qu'elle a fait.\r\n\r\nGazo, if I speak sur lui 🤣 Nah, franchement, il apporte une ambiance assez drôle et unique grâce à sa personnalité. Apparemment, il est vraiment comme ça IRL (source : ma sœur, donc je ne sais pas si je dois me fier à elle) et sa scène avec son pote, avec sa musique en fond, c'était exceptionnelle.\r\n\r\nMais je pense très fort que le film ne fait pas si peur que ça si je l'avais regardé chez moi. Celui-ci joue énormément sur les sons forts du cinéma pour donner cette impression de peur. OK, l'ambiance est présente et ajoute quelque chose à l'horreur, mais sinon, quand j'y repense, il y a plusieurs scènes qui ne font pas si peur que ça si tu n'es pas au cinéma.\r\n\r\nLa note va sûrement augmenter à 3,5/5 prochainement.",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/4/4/4/2/0/3/tmdb/jKlt1kxBAbCpPv8qOBXOdE1UAPy-1200-1200-675-675-crop-000000.jpg?v=dd1dc98354",
       "Director": "Théo Jourdain Rhodes, Mohamed Chabane",
-      "tmdb_id": 1571766
+      "tmdb_id": 1571766,
+      "poster_path": "/mQZaeZAiDBredbH19WHZx8sLZbo.jpg",
+      "Actors": "Manon Bresch, Alassane Diong, Guillaume Gouix, Gazo",
+      "Genres": [
+        "Horreur"
+      ],
+      "Runtime": 95
     },
     {
       "Name": "Verity",
@@ -9575,7 +10167,14 @@
       "Review": "En vrai bon film mais très prévisible et vraiment long sur la fin. J'avais l'impression de voir la femme de ménage 2.0 (j'ai bien aimé la femme de ménage).\r\n\r\nLes révélations et l'intrigue sont prévisible mais reste bien réalisées. Les actrices et l'acteur sont correct (je m'attendais a + venant de mes deux femmes).\r\n\r\nEn bref, ça reste très classique comme histoire et oubliable.",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/6/7/1/5/1/tmdb/3BoHXmGAfC2qO4wnCpMYV0BzpHD-1200-1200-675-675-crop-000000.jpg?v=3b09345979",
       "Director": "Michael Showalter",
-      "tmdb_id": 1283515
+      "tmdb_id": 1283515,
+      "poster_path": "/1ob7dZ1rvAgHOpVJGjJ2voibOp.jpg",
+      "Actors": "Dakota Johnson, Anne Hathaway, Josh Hartnett, Brady Wagner",
+      "Genres": [
+        "Mystère",
+        "Thriller"
+      ],
+      "Runtime": 117
     },
     {
       "Name": "Ted",
@@ -9589,7 +10188,14 @@
       "Review": "\"J'entends le petit gros courir, ça doit être hilarant\" oui ça l'est, merci TED !",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/w1/us/v3/0d/ted-1200-1200-675-675-crop-000000.jpg?v=5b074989f6",
       "Director": "Seth MacFarlane",
-      "tmdb_id": 72105
+      "tmdb_id": 72105,
+      "poster_path": "/zdZKj5nqe3tEwuzEYbxAgMESFe7.jpg",
+      "Actors": "Mark Wahlberg, Mila Kunis, Seth MacFarlane, Joel McHale",
+      "Genres": [
+        "Comédie",
+        "Fantastique"
+      ],
+      "Runtime": 107
     },
     {
       "Name": "Ted 2",
@@ -9603,7 +10209,14 @@
       "Review": "Moins bien mais GRRRRMONDAY 👄",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/oc/eg/uv/22/ted-2-1200-1200-675-675-crop-000000.jpg?v=596f36ceba",
       "Director": "Seth MacFarlane",
-      "tmdb_id": 214756
+      "tmdb_id": 214756,
+      "poster_path": "/9P2Lpeg1HIfCKjMJT485c9MKTGj.jpg",
+      "Actors": "Mark Wahlberg, Seth MacFarlane, Amanda Seyfried, Jessica Barth",
+      "Genres": [
+        "Comédie",
+        "Fantastique"
+      ],
+      "Runtime": 115
     },
     {
       "Name": "Memento",
@@ -9617,7 +10230,14 @@
       "Review": "Je l'ai vu en classe, donc je ne sais pas si les conditions étaient adaptées..\r\n\r\nLe film est vraiment excellent sur sa réalisation : le moyen de raconter l'histoire de part la mise en scène temporelle. J'aime beaucoup cette idée de recevoir l'histoire a l'envers, ça ajoute du charme. Peut-être une évolution du concept n'aurait pas été de refus, surtout que les 40 dernieres minutes c'est bourré de révélation grâce ces temporalités.\r\n\r\nGuy Pearce est excellent aussi, jouer aussi bien dans une histoire si complexe a interpreter et qui se fait ressentir surtout pas les gestes de l'acteur et les expressions du temps qui passe a l'envers. \r\nJ'aime beaucoup le fait que Natalie (Carrie-Anne Moss) soit un des plot twist qui enclenchera les révélations du film. C'est marquant et pas si évident a deviner. Evidemment les autres révélations sont vraiment excellentes mais parce que l'idée de raconter a l'envers est encore génial !\r\n\r\nChristopher Nolan a ce talent pour jouer avec nous sur le moyen de raconter son histoire par des complications si simple, c'est contradictoire ce que je dis mais Memento est un film très simple sur le papier mais de part la mise en scène il excelle. \r\n\r\nJ'ai retrouvé beaucoup de similitude sur la manière de raconter avec Oppenheimer (le coté noir et blanc, les temporalités inversées).\r\nJ'ai senti que c'est vraiment une certaine \"patte\" qu'il aime reprendre dans ses films.\r\n\r\nLes défauts principaux du film c'est la répétition du concept, ça n'évolue pas vraiment. J'aurais aimé avoir une évolution de son probleme (bon ou mauvais).\r\nLa musique est pas si marquante, ça aurait été sympa d'avoir un son précis pour une temporalité différente.\r\n\r\nAu final, j'ai vraiment aimé Memento. C'est le genre de film qui te fait réfléchir à ce que tu regardes et qui arrive à te surprendre grâce à sa manière de raconter l'histoire. Même si j'aurais aimé que le concept évolue davantage et que la musique soit plus marquante, ça reste une expérience que j'ai trouvée vraiment intéressante. Christopher Nolan arrive à rendre une histoire assez simple sur le papier beaucoup plus complexe et captivante à l'écran. C'est clairement un film qui donne envie d'être revu pour remarquer les détails qu'on a pu manquer la première fois.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/za/7s/m0/sh/memento-1200-1200-675-675-crop-000000.jpg?v=d37b27369d",
       "Director": "Christopher Nolan",
-      "tmdb_id": 77
+      "tmdb_id": 77,
+      "poster_path": "/nK3cJaUWx1iaQ9Cs08JPtZqVzQ6.jpg",
+      "Actors": "Guy Pearce, Carrie-Anne Moss, Joe Pantoliano, Mark Boone Junior",
+      "Genres": [
+        "Mystère",
+        "Thriller"
+      ],
+      "Runtime": 116
     },
     {
       "Name": "Other Mommy",
@@ -9631,7 +10251,13 @@
       "Review": "en vrai un peu déçu du film..\r\n\r\nLa perf de la jeune fille est EXCEPTIONNELLE, celle de la mère aussi pour les différentes versions.\r\n\r\nL'horreur est présent mais c'était vraiment bof, la réalisation est si longue pour amener aux jumpscares que ça en devient évident. La fin veut faire passer pour un \"plot twist\" et ça ne fonctionne pas vraiment. C'était même évident a deviner.\r\n\r\nLa manière de montrer que la famille va mal du point de vue de la fille est pas mal. Quand elle apprend la vérité sur elle c'est intéressant de voir sa famille se détruire et qu'ensuite elle va se rallier a la seule raison de vivre : le monstre. Et puis encore l'acting de la fille, vraiment je suis chokbar ! \r\n\r\nLes transitions de séquence sont une bonne idée, ça tourne sur la gauche avec une bonne fluidité sur le plan qui suit.\r\nEnsuite les transitions sur les reflets sont excellentes, j'ai été surpris de la manière et de l'idée.\r\n\r\nBon, en bref c'est pas un film que je vais retenir a cause de son histoire pas si pertinente et sa réalisation pas marquante mais intéressante sur quelques points. Et les gens ont vraiment maxès sur la scène de la voiture avec les boules de jeu",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/2o/3d/bn/sl/smZ8BT4Vzw4iCEppTLCnN8jNYtn-1200-1200-675-675-crop-000000.jpg?v=3661b62b2c",
       "Director": "Rob Savage",
-      "tmdb_id": 1400837
+      "tmdb_id": 1400837,
+      "poster_path": "/a6AztQlJvKy2tEOc10M7WXIF5gX.jpg",
+      "Actors": "Jessica Chastain, Jay Duplass, Arabella Olivia Clark, Karen Allen",
+      "Genres": [
+        "Horreur"
+      ],
+      "Runtime": 93
     },
     {
       "Name": "A Monster in Paris",
@@ -9645,7 +10271,16 @@
       "Review": "ah...",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/xv/my/ks/fy/uLg9t6c34soxT4UAebbL3Cnlbl5-1200-1200-675-675-crop-000000.jpg?v=b95de54b4d",
       "Director": "Bibo Bergeron",
-      "tmdb_id": 77459
+      "tmdb_id": 77459,
+      "poster_path": "/iTb2Io2UaZCYVwzxwTYBVveN44l.jpg",
+      "Actors": "Vanessa Paradis, Matthieu Chedid, Gad Elmaleh, François Cluzet",
+      "Genres": [
+        "Aventure",
+        "Animation",
+        "Familial",
+        "Fantastique"
+      ],
+      "Runtime": 82
     },
     {
       "Name": "Dragon Ball Z: Battle of Gods",
@@ -9659,7 +10294,15 @@
       "Review": "Merci pour tout",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/ob/ow/68/x5/7fVH3iPculxmygNnm1W3FAQFAo7-1200-1200-675-675-crop-000000.jpg?v=551e250848",
       "Director": "Masahiro Hosoda",
-      "tmdb_id": 126963
+      "tmdb_id": 126963,
+      "poster_path": "/dlY37gsVWFKsbMQt7LF9vFfsAsC.jpg",
+      "Actors": "Masako Nozawa, Kōichi Yamadera, Masakazu Morita, Ryō Horikawa",
+      "Genres": [
+        "Animation",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 121
     },
     {
       "Name": "The Fish and I",
@@ -9673,7 +10316,13 @@
       "Review": "WOW",
       "poster_url": "https://a.ltrbxd.com/resized/film-poster/5/2/6/4/9/0/526490-the-fish-and-i-0-230-0-345-crop.jpg?v=5d9f5e2dbc",
       "Director": "Babak Habibifar",
-      "tmdb_id": 598927
+      "tmdb_id": 598927,
+      "poster_path": "/AlkgBR4iMNsybDakeavNvIHY0jn.jpg",
+      "Actors": "Babak Habibifar",
+      "Genres": [
+        "Drame"
+      ],
+      "Runtime": 6
     },
     {
       "Name": "Digger",
@@ -9687,7 +10336,14 @@
       "Review": "\"J'ai un cancer dans mon trou du cul, c'est à cause des chinois\"\r\n\r\nMerci monsieur le président Compson pour cette magnifique conclusion",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/9e/bq/fx/ti/digger-1200-1200-675-675-crop-000000.jpg?v=96e129a6f2",
       "Director": "Alejandro G. Iñárritu",
-      "tmdb_id": 1248832
+      "tmdb_id": 1248832,
+      "poster_path": "/gPCCGMQCrrMNM3mR3vqIdbdJxJ5.jpg",
+      "Actors": "Tom Cruise, Riz Ahmed, John Goodman, Sandra Hüller",
+      "Genres": [
+        "Comédie",
+        "Drame"
+      ],
+      "Runtime": 129
     },
     {
       "Name": "Species",
@@ -9701,7 +10357,14 @@
       "Review": "J'ai beaucoup aimé les méthodes de mise en scène, c'est riche en plan (différent type de plan et l'originalité de les mettre en place) et c'est vraiment bien rythmé, MAIS BORDEL c'est décevant quand meme..\r\n\r\nLe genre horreur n'est pas présent comme je le souhaitais, le film est beaucoup plus axé sur le gore (c'est du bon gore, j'étais vraiment mal a l'aise devant les scènes car c'était quand même bien réalisé). La tension horrifique est pas bien géré sur tout le long du film.. J'ai l'impression que les idées en générale sont bonnes mais que l'histoire du film n'a pas suivi.. \r\n\r\nLa fin est décevante de par son manque de \"cruauté\" et je pense que la réalisatrice n'a peut-être pas eu cette \"audace\" pour vraiment aller jusqu'au bout de l'idée d'engendrer des vrais meurtres et une bataille dans l'hôpital. Ca aurait été vraiment intéressant d'avoir ce parallèle entre l'hôpital vous sauve et d'un coup l'hôpital vous tue. Ce genre d'horreur avec le thème des malades aurait été incrr.\r\n\r\nBref, je pense que c'est un bon film, mais avec des limites scénaristiques et des conséquences pas si dramatique sur un genre qui l'exige.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/z9/lk/ao/kd/4TRFG17QZgD0XHtMRk4yttPMiUr-1200-1200-675-675-crop-000000.jpg?v=4e25f91260",
       "Director": "Marion Le Corroller",
-      "tmdb_id": 1468846
+      "tmdb_id": 1468846,
+      "poster_path": "/fDvZvNmLIwUcKKQ4Cfb6TmQJM7M.jpg",
+      "Actors": "Mara Taquin, Karin Viard, Kim Higelin, Sami Outalbali",
+      "Genres": [
+        "Science-Fiction",
+        "Horreur"
+      ],
+      "Runtime": 99
     },
     {
       "Name": "The Hunger Games",
@@ -9715,7 +10378,16 @@
       "Review": "Je l'ai revu, et je me fais toute la saga pour me préparer au nouveau film.\r\n\r\nça reste très solide comme premier film et les enjeux sont bien représenté/développé. Les plans d'action sont mauvais, beaucoup trop de cut par moment. Apres je ne peux pas dire grand chose en soit, juste j'aime bien ce film dans sa globalité.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/z0/te/xv/y3/the-hunger-games-1200-1200-675-675-crop-000000.jpg?v=32b6960277",
       "Director": "Gary Ross",
-      "tmdb_id": 70160
+      "tmdb_id": 70160,
+      "poster_path": "/fWG9Jqqintc8jQj4XzWNMPjIxzf.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Woody Harrelson, Elizabeth Banks",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure",
+        "Action",
+        "Thriller"
+      ],
+      "Runtime": 142
     },
     {
       "Name": "The Hunger Games: Catching Fire",
@@ -9729,7 +10401,15 @@
       "Review": "KATNIS JE T'AIME ENFTTT ❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄❤️👄",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/1k/es/ex/gh/the-hunger-games-catching-fire-1200-1200-675-675-crop-000000.jpg?v=2a382b9b21",
       "Director": "Francis Lawrence",
-      "tmdb_id": 101299
+      "tmdb_id": 101299,
+      "poster_path": "/lHdbNb8GEuMXCwar9wENzVu5eQI.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth, Woody Harrelson",
+      "Genres": [
+        "Aventure",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 146
     },
     {
       "Name": "The Hunger Games: Mockingjay – Part 1",
@@ -9743,7 +10423,15 @@
       "Review": "Fire is catching.. Vous avez capté ? vu que bah le mec s'appelle Snow et qu'elle adresse ça a Snow, le feu et la neige bahahaha trop drôle j'en peux plus je suis un mec drôle en vrai, non ?\r\n\r\nBon sinon le film est vraiment bon, quelques points de répétitions sur les districts détruits, okay ça donne plus de révélation sur la vision Katniss de faire la guerre et d'appeler a la révolte mais ça reste vraiment plusieurs fois des scènes pas si importantes parfois. J'arriverai pas a dire d'autres défauts mais le film ne mérite pas une meilleure note que celle-là (ce qui est deja très bien)\r\n\r\nLes plans sont largement amélioré mais je trouve ça normal vu que c'est un film beaucoup plus posé, stratégique et clairement sur une morale.\r\nJ'aime beaucoup le coté de Peeta qui se détruit de plus en plus a cause de Snow et que ça perturbe Katniss au fur et a mesure du film. \r\n\r\nPuis vient Hanging to the tree, clairement LA musique de la saga. J'aime vraiment ce que ça symbolise et le fait de les districts tenter de détruire le Capitole, c'est beau !\r\n\r\nJ'ai vraiment hâte de redécouvrir la Partie 2 !",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/9t/hl/zj/ff/the-hunger-games-mockingjay-part-1-1200-1200-675-675-crop-000000.jpg?v=855c581499",
       "Director": "Francis Lawrence",
-      "tmdb_id": 131631
+      "tmdb_id": 131631,
+      "poster_path": "/xWQfZgnjaH2fmjGSCWFYicTPwwv.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth, Woody Harrelson",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure",
+        "Thriller"
+      ],
+      "Runtime": 123
     },
     {
       "Name": "The Hunger Games: Mockingjay – Part 2",
@@ -9757,7 +10445,15 @@
       "Review": "Moins bon que la partie 1 mais ça reste un bon film et une bonne conclusion !\r\n\r\nJe me suis rappelé de la mort de Prim 30 secondes avant qu’elle arrive, fallait voir comment j’étais chokbar d’avoir oublié ça…\r\n\r\nSinon, le film est un peu lent au début, mais ça repart assez vite et on retrouve les mêmes enjeux que dans la première partie, que ce soit sur la société, le temps qui passe ou l’importance d’agir au bon moment.\r\n\r\nLe fait que Coin soit la \"méchante\" des événements et que Katniss comprend que c'est un cercle vicieux si Coin reprend la main c'est évident en vrai, je le savais déjà mais je le jure que ça se voit a des kilomètres.\r\n\r\nSnow et Haymitch sont clairement mes personnages préférés dans cette partie de la saga. Hâte de découvrir leurs préquels !",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/nt/h0/tn/ff/the-hunger-games-mockingjay-part-2-1200-1200-675-675-crop-000000.jpg?v=2644c829fe",
       "Director": "Francis Lawrence",
-      "tmdb_id": 131634
+      "tmdb_id": 131634,
+      "poster_path": "/hsHLkjIs3RKcUAOuJbvb19Q4ZiZ.jpg",
+      "Actors": "Jennifer Lawrence, Josh Hutcherson, Woody Harrelson, Elizabeth Banks",
+      "Genres": [
+        "Action",
+        "Aventure",
+        "Science-Fiction"
+      ],
+      "Runtime": 137
     },
     {
       "Name": "Vertiginous",
@@ -9771,7 +10467,15 @@
       "Review": "BAHHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHAAHAHAHAAHAHAHA",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/5/3/1/0/1/4/tmdb/kaaurV9I7JfcAKFNM3ppRHEkMvw-1200-1200-675-675-crop-000000.jpg?v=dc1de3ba4f",
       "Director": "Quentin Dupieux",
-      "tmdb_id": 1668499
+      "tmdb_id": 1668499,
+      "poster_path": "/qO8nc3cSjzGduaC0deh8gBRKK9Z.jpg",
+      "Actors": "Alain Chabat, Jonathan Cohen, Anaïs Demoustier, Jean-Marie Winling",
+      "Genres": [
+        "Animation",
+        "Comédie",
+        "Science-Fiction"
+      ],
+      "Runtime": 67
     },
     {
       "Name": "The Hunger Games: The Ballad of Songbirds & Snakes",
@@ -9785,7 +10489,15 @@
       "Review": "La durée est un peu abusé mais punaise TOUT LE LORE que ça ajoute j'aime trop enft",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/dv/d1/ne/fv/the-hunger-games-the-ballad-of-songbirds-snakes-1200-1200-675-675-crop-000000.jpg?v=93c49acf34",
       "Director": "Francis Lawrence",
-      "tmdb_id": 695721
+      "tmdb_id": 695721,
+      "poster_path": "/q4EDvPcf956FgakWwcXiWdQEgxU.jpg",
+      "Actors": "Tom Blyth, Rachel Zegler, Peter Dinklage, Jason Schwartzman",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 157
     },
     {
       "Name": "Cronos",
@@ -9799,7 +10511,15 @@
       "Review": "\"je te tuerai une seconde fois\" bro n'a pas compris le principe de l'immortalité",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/e0/al/mk/kv/chronos-1200-1200-675-675-crop-000000.jpg?v=053787376f",
       "Director": "Guillermo del Toro",
-      "tmdb_id": 11655
+      "tmdb_id": 11655,
+      "poster_path": "/m9IO7OnHjY9ULtS5g0xAlvcm40s.jpg",
+      "Actors": "Federico Luppi, Ron Perlman, Claudio Brook, Margarita Isabel",
+      "Genres": [
+        "Drame",
+        "Horreur",
+        "Thriller"
+      ],
+      "Runtime": 94
     },
     {
       "Name": "Guillermo del Toro's Pinocchio",
@@ -9813,7 +10533,15 @@
       "Review": "Le film atteint un niveau de moralité humaine qui ne sera jamais égalé",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/81/rv/l7/1o/gdt-pinnochio-1200-1200-675-675-crop-000000.jpg?v=fbd76d1861",
       "Director": "Mark Gustafson, Guillermo del Toro",
-      "tmdb_id": 555604
+      "tmdb_id": 555604,
+      "poster_path": "/ftnEmnoHI5Znlzg0TwGcSMoXJt1.jpg",
+      "Actors": "Ewan McGregor, David Bradley, Gregory Mann, Burn Gorman",
+      "Genres": [
+        "Animation",
+        "Fantastique",
+        "Aventure"
+      ],
+      "Runtime": 121
     },
     {
       "Name": "Godzilla Minus Zero",
@@ -9827,7 +10555,15 @@
       "Review": "3 étoiles pour les effets spéciaux, les musiques et les scènes d'actions",
       "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/2/6/6/6/8/4/tmdb/me4VDyWuOVzeEoT4sAFiNwkmmw8-1200-1200-675-675-crop-000000.jpg?v=070fff48e5",
       "Director": "Takashi Yamazaki",
-      "tmdb_id": 1381071
+      "tmdb_id": 1381071,
+      "poster_path": "/cZrs6whBv4JpPxsNJ2ZefhgUUEF.jpg",
+      "Actors": "Ryunosuke Kamiki, Minami Hamabe, Hidetaka Yoshioka, Min Tanaka",
+      "Genres": [
+        "Science-Fiction",
+        "Horreur",
+        "Action"
+      ],
+      "Runtime": 135
     },
     {
       "Name": "Dune",
@@ -9841,7 +10577,14 @@
       "Review": "Je l'ai revu au ciné et punaise c'était si bon omg, les ost sont folles, les acteurs sont excellents, LA PHOTOGRAPHIE DU FILM EST IMMENSE et l'histoire est vachement intéressante sur la prise de pouvoir et les gouvernements/peuples. \r\nA demain pour Dune 2.\r\n\r\n(Et merci pour les 10min de scènes exclusives de Dune 3 au passage, je suis énormément hype)",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/a6/8b/5j/zk/dune-2021a-1200-1200-675-675-crop-000000.jpg?v=7422445327",
       "Director": "Denis Villeneuve",
-      "tmdb_id": 438631
+      "tmdb_id": 438631,
+      "poster_path": "/qpyaW4xUPeIiYA5ckg5zAZFHvsb.jpg",
+      "Actors": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac, Jason Momoa",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 155
     },
     {
       "Name": "Dune: Part Two",
@@ -9855,7 +10598,14 @@
       "Review": "C'EST IMMENSE",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/qp/uv/i4/8b/l6b9YZEokZl1nt7q0pprrur6btG-1200-1200-675-675-crop-000000.jpg?v=ed21d71137",
       "Director": "Denis Villeneuve",
-      "tmdb_id": 693134
+      "tmdb_id": 693134,
+      "poster_path": "/iRNbRAIGQQr5diGnjpwJFm0dgt4.jpg",
+      "Actors": "Timothée Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 165
     },
     {
       "Name": "Lesbian Space Princess",
@@ -9869,7 +10619,16 @@
       "Review": "Pour commencer, je n'ai qu'une seule question : C'est combien le bodycount des reines de Clitopolis ?\r\n\r\nEnsuite, le film en lui-même critique assez bien notre époque sur les genres et les tentations, que ce soit avec le vaisseau ou le fait que Saira soit rejetée par tout le monde. \r\n\r\nOn se dit qu'a la fin, elle va être accepté, mais elle se fait juste encore manipulé par l'autre pétasse. \r\nJe vois juste, dans ce film, deux messages distinct :\r\n- Faut avoir confiance en soi.\r\n- N'essayez pas de plaire aux autres.\r\n\r\nPuis sinon, coté artistique, c'est bien recherché. J'aime les plans, la mise en scène, l'animation qui correspond a la D.A du projet.\r\n\r\nPour les défauts, c'est juste un épisode de Dora qui a pété les plombs (pour moi), genre en dehors du coté artistique, le film ne m'a pas touché. \r\nJ'ai simplement rigolé aux réactions du vaisseau au fur et a mesure de l'aventure. \r\n\r\nDéçu de mon 600éme film, mais bon c'est la vie.",
       "poster_url": "https://a.ltrbxd.com/resized/sm/upload/3g/yl/m1/p9/LSP_BountyHunterPromo_Kiki-1200-1200-675-675-crop-000000.jpg?v=8cea3d65a8",
       "Director": "Leela Varghese, Emma Hough Hobbs",
-      "tmdb_id": 1333141
+      "tmdb_id": 1333141,
+      "poster_path": "/bmf6spk0WZ10lz4eAK95P1zRB4F.jpg",
+      "Actors": "Shabana Azeez, Gemma Chua-Tran, Richard Roxburgh, Bernie Van Tiel",
+      "Genres": [
+        "Animation",
+        "Comédie",
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 86
     },
     {
       "Name": "The Hunger Games: Sunrise on the Reaping",
@@ -9882,7 +10641,16 @@
       "Tags": [],
       "Review": ".\n\nHaymitch mon goat enft, depuis le début de Hunger Games (avec Katniss), c'était mon personnage préféré et JE NE REGRETTE PAS PUTAIN !\n\nC'est tellement un film purgatoire, genre tous les malheurs lui tombent dessus et ça commence très vite avec la mort de la gamine... pour ensuite qu'elle se fasse remplacer (Snow je t'aime, mais tu es trop vicieux) et ensuite, c'est un enchaînement de merde SUR LE PERSONNAGE UNIQUEMENT. Genre, je me suis dit durant tout le film qu'il allait y avoir une happy ending car c'etait pas possible de voir une boucherie #j'étaispaspretsurtout.\n\nLe bro a eu 16 ans, est choisi pour les Hunger Games, voit tous ses proches mourir un par un dans des souffrances inimaginables et tout ça en quelques jours... Enft je suis sorti du ciné, je le jure que j'ai eu un pincement au coeur car on a tous critiqué au moins une fois le fait que Haymitch etait un gros alcoolique.. Pardon, continue de boire mon goat..Je ne te critiquerai plus jamais sur toi, tes envies, tes pensées, tes choix..\n\nJe ne mets pas la note extrêmement haute comme tous les fans, car je reste quand même déçu de certaines choses. Comme par exemple les plans sombres (peut-être que c'était mon cinéma, mais j'ai pas aimé les plans dans la nuit). Ensuite, les scènes de mort... Aucune émotion dans toutes les morts, mis à part l'acteur de Haymitch qui était excellent, le reste, c'était dur à encaisser.\nSnow est vraiment imposant mais bon, j'aurais aimé en savoir + sur son addiction a Lucy Gray. Elle n'est mentionnée qu'une fois et en meme temps c'est pas si interessant de nous le dire dans le film. Genre montrer un peu plus de Snow aussi ça aurait cool.\n\nPeut-etre que la note descendra jusqu'à 3 étoiles mais pas moins. Le film reste bon et suit parfaitement la lignée des précédents.",
       "poster_url": "https://a.ltrbxd.com/resized/film-poster/1/1/8/2/6/9/2/1182692-the-hunger-games-sunrise-on-the-reaping-0-600-0-900-crop.jpg?v=91001efc76",
-      "tmdb_id": 1300968
+      "tmdb_id": 1300968,
+      "poster_path": "/2crlvf4VsSQORysk1A8o2jBUduI.jpg",
+      "Director": "Francis Lawrence",
+      "Actors": "Joseph Zada, Ralph Fiennes, Jesse Plemons, Glenn Close",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 159
     },
     {
       "Name": "Star Wars",
@@ -9895,7 +10663,16 @@
       "Tags": [],
       "Review": "TU TU TUUU TUUU (rp R2D2)",
       "poster_url": "https://a.ltrbxd.com/resized/film-poster/2/7/0/6/2706-star-wars-0-600-0-900-crop.jpg?v=f1f1271bf5",
-      "tmdb_id": 11
+      "tmdb_id": 11,
+      "poster_path": "/qelTNHrBSYjPvwdzsDBPVsqnNzc.jpg",
+      "Director": "George Lucas",
+      "Actors": "Mark Hamill, Harrison Ford, Carrie Fisher, Peter Cushing",
+      "Genres": [
+        "Aventure",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 121
     },
     {
       "Name": "The Suicide Shop",
@@ -9908,7 +10685,16 @@
       "Tags": [],
       "Review": "cool",
       "poster_url": "https://a.ltrbxd.com/resized/film-poster/9/3/6/5/8/93658-the-suicide-shop-0-600-0-900-crop.jpg?v=932d7d7f77",
-      "tmdb_id": 118293
+      "tmdb_id": 118293,
+      "poster_path": "/q7q70eh9mM3fNSP3s51yBAKYQd3.jpg",
+      "Director": "Patrice Leconte",
+      "Actors": "Bernard Alane, Isabelle Spade, Kacey Mottet Klein, Isabelle Giami",
+      "Genres": [
+        "Comédie",
+        "Animation",
+        "Musique"
+      ],
+      "Runtime": 85
     }
   ]
 }
