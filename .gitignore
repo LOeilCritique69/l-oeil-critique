@@ -5,3 +5,6 @@ __pycache__/
 *.py[cod]
 *.pyo
 site-packages/
+
+# Local Netlify folder
+.netlify
