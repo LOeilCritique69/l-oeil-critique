@@ -96,14 +96,28 @@
     "Director": "Shawn Levy"
   },
   "dune|2021": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/a6/8b/5j/zk/dune-2021a-1200-1200-675-675-crop-000000.jpg?v=7422445327",
+    "poster_url": "https://image.tmdb.org/t/p/w500/qpyaW4xUPeIiYA5ckg5zAZFHvsb.jpg",
     "Director": "Denis Villeneuve",
-    "tmdb_id": 438631
+    "tmdb_id": 438631,
+    "poster_path": "/qpyaW4xUPeIiYA5ckg5zAZFHvsb.jpg",
+    "Actors": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac, Jason Momoa",
+    "Genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "Runtime": 155
   },
   "dune: part two|2024": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/qp/uv/i4/8b/l6b9YZEokZl1nt7q0pprrur6btG-1200-1200-675-675-crop-000000.jpg?v=ed21d71137",
+    "poster_url": "https://image.tmdb.org/t/p/w500/iRNbRAIGQQr5diGnjpwJFm0dgt4.jpg",
     "Director": "Denis Villeneuve",
-    "tmdb_id": 693134
+    "tmdb_id": 693134,
+    "poster_path": "/iRNbRAIGQQr5diGnjpwJFm0dgt4.jpg",
+    "Actors": "Timothée Chalamet, Zendaya, Rebecca Ferguson, Javier Bardem",
+    "Genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "Runtime": 165
   },
   "gladiator|2000": {
     "poster_url": "https://a.ltrbxd.com/resized/sm/upload/mz/f2/14/6l/gladiator-1200-1200-675-675-crop-000000.jpg?v=8c7e0ad2bc",
@@ -118,29 +132,70 @@
     "Director": "Tommy Wirkola"
   },
   "the hunger games|2012": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/z0/te/xv/y3/the-hunger-games-1200-1200-675-675-crop-000000.jpg?v=32b6960277",
+    "poster_url": "https://image.tmdb.org/t/p/w500/fWG9Jqqintc8jQj4XzWNMPjIxzf.jpg",
     "Director": "Gary Ross",
-    "tmdb_id": 70160
+    "tmdb_id": 70160,
+    "poster_path": "/fWG9Jqqintc8jQj4XzWNMPjIxzf.jpg",
+    "Actors": "Jennifer Lawrence, Josh Hutcherson, Woody Harrelson, Elizabeth Banks",
+    "Genres": [
+      "Science-Fiction",
+      "Aventure",
+      "Action",
+      "Thriller"
+    ],
+    "Runtime": 142
   },
   "the hunger games: catching fire|2013": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/1k/es/ex/gh/the-hunger-games-catching-fire-1200-1200-675-675-crop-000000.jpg?v=2a382b9b21",
+    "poster_url": "https://image.tmdb.org/t/p/w500/lHdbNb8GEuMXCwar9wENzVu5eQI.jpg",
     "Director": "Francis Lawrence",
-    "tmdb_id": 101299
+    "tmdb_id": 101299,
+    "poster_path": "/lHdbNb8GEuMXCwar9wENzVu5eQI.jpg",
+    "Actors": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth, Woody Harrelson",
+    "Genres": [
+      "Aventure",
+      "Action",
+      "Science-Fiction"
+    ],
+    "Runtime": 146
   },
   "the hunger games: mockingjay – part 1|2014": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/9t/hl/zj/ff/the-hunger-games-mockingjay-part-1-1200-1200-675-675-crop-000000.jpg?v=855c581499",
+    "poster_url": "https://image.tmdb.org/t/p/w500/xWQfZgnjaH2fmjGSCWFYicTPwwv.jpg",
     "Director": "Francis Lawrence",
-    "tmdb_id": 131631
+    "tmdb_id": 131631,
+    "poster_path": "/xWQfZgnjaH2fmjGSCWFYicTPwwv.jpg",
+    "Actors": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth, Woody Harrelson",
+    "Genres": [
+      "Science-Fiction",
+      "Aventure",
+      "Thriller"
+    ],
+    "Runtime": 123
   },
   "the hunger games: mockingjay – part 2|2015": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/nt/h0/tn/ff/the-hunger-games-mockingjay-part-2-1200-1200-675-675-crop-000000.jpg?v=2644c829fe",
+    "poster_url": "https://image.tmdb.org/t/p/w500/hsHLkjIs3RKcUAOuJbvb19Q4ZiZ.jpg",
     "Director": "Francis Lawrence",
-    "tmdb_id": 131634
+    "tmdb_id": 131634,
+    "poster_path": "/hsHLkjIs3RKcUAOuJbvb19Q4ZiZ.jpg",
+    "Actors": "Jennifer Lawrence, Josh Hutcherson, Woody Harrelson, Elizabeth Banks",
+    "Genres": [
+      "Action",
+      "Aventure",
+      "Science-Fiction"
+    ],
+    "Runtime": 137
   },
   "the hunger games: the ballad of songbirds & snakes|2023": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/dv/d1/ne/fv/the-hunger-games-the-ballad-of-songbirds-snakes-1200-1200-675-675-crop-000000.jpg?v=93c49acf34",
+    "poster_url": "https://image.tmdb.org/t/p/w500/q4EDvPcf956FgakWwcXiWdQEgxU.jpg",
     "Director": "Francis Lawrence",
-    "tmdb_id": 695721
+    "tmdb_id": 695721,
+    "poster_path": "/q4EDvPcf956FgakWwcXiWdQEgxU.jpg",
+    "Actors": "Tom Blyth, Rachel Zegler, Peter Dinklage, Jason Schwartzman",
+    "Genres": [
+      "Science-Fiction",
+      "Action",
+      "Aventure"
+    ],
+    "Runtime": 157
   },
   "now you see me|2013": {
     "poster_url": "https://a.ltrbxd.com/resized/sm/upload/1e/fs/rb/zd/now-you-see-me-1200-1200-675-675-crop-000000.jpg?v=01bf194003",
@@ -283,9 +338,17 @@
     "Director": "Anthony Russo, Joe Russo"
   },
   "avengers: endgame|2019": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/pv/3f/zz/og/avengers-endgame-1200-1200-675-675-crop-000000.jpg?v=55fc50f8fa",
+    "poster_url": "https://image.tmdb.org/t/p/w500/qXekTarZKRrVfnBwhS6xevt6BGU.jpg",
     "Director": "Anthony Russo, Joe Russo",
-    "tmdb_id": 299534
+    "tmdb_id": 299534,
+    "poster_path": "/qXekTarZKRrVfnBwhS6xevt6BGU.jpg",
+    "Actors": "Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth",
+    "Genres": [
+      "Aventure",
+      "Science-Fiction",
+      "Action"
+    ],
+    "Runtime": 181
   },
   "guardians of the galaxy|2014": {
     "poster_url": "https://a.ltrbxd.com/resized/sm/upload/xl/kd/f5/wk/guardians-of-the-galaxy-1200-1200-675-675-crop-000000.jpg?v=1837002666",
@@ -696,9 +759,17 @@
     "Director": "Chris Buck, Jennifer Lee"
   },
   "crazy, stupid, love.|2011": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/6o/y9/c3/oy/crazy-stupid-love-1200-1200-675-675-crop-000000.jpg?v=7eb1269411",
+    "poster_url": "https://image.tmdb.org/t/p/w500/wYQ8LLOGoxqVtRTdKPmi1J59FWo.jpg",
     "Director": "Glenn Ficarra, John Requa",
-    "tmdb_id": 50646
+    "tmdb_id": 50646,
+    "poster_path": "/wYQ8LLOGoxqVtRTdKPmi1J59FWo.jpg",
+    "Actors": "Steve Carell, Ryan Gosling, Julianne Moore, Emma Stone",
+    "Genres": [
+      "Comédie",
+      "Drame",
+      "Romance"
+    ],
+    "Runtime": 118
   },
   "kung fu panda|2008": {
     "poster_url": "https://a.ltrbxd.com/resized/sm/upload/q8/hk/5s/lu/kung-fu-panda-110-1200-1200-675-675-crop-000000.jpg?v=8d62e7df56",
@@ -1069,9 +1140,16 @@
     "Director": "Tom Shadyac"
   },
   "yes man|2008": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/7w/5r/ju/sn/yes-man-1200-1200-675-675-crop-000000.jpg?v=346712adfe",
+    "poster_url": "https://image.tmdb.org/t/p/w500/bLT6DdHf1LWSVIViBufpkSUOnEy.jpg",
     "Director": "Peyton Reed",
-    "tmdb_id": 10201
+    "tmdb_id": 10201,
+    "poster_path": "/bLT6DdHf1LWSVIViBufpkSUOnEy.jpg",
+    "Actors": "Jim Carrey, Zooey Deschanel, Bradley Cooper, John Michael Higgins",
+    "Genres": [
+      "Comédie",
+      "Romance"
+    ],
+    "Runtime": 104
   },
   "dark shadows|2012": {
     "poster_url": "https://a.ltrbxd.com/resized/sm/upload/38/46/6k/31/dark-shadows-1200-1200-675-675-crop-000000.jpg?v=16ed0bd6a2",
@@ -1302,9 +1380,19 @@
     "Director": "Jon Turteltaub"
   },
   "warm bodies|2013": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/aj/e5/e2/ki/warm-bodies-1200-1200-675-675-crop-000000.jpg?v=47daf9f065",
+    "poster_url": "https://image.tmdb.org/t/p/w500/yJw1f2xD1evLDzvVO2jnYdSRzWt.jpg",
     "Director": "Jonathan Levine",
-    "tmdb_id": 82654
+    "tmdb_id": 82654,
+    "poster_path": "/yJw1f2xD1evLDzvVO2jnYdSRzWt.jpg",
+    "Actors": "Nicholas Hoult, Teresa Palmer, Lio Tipton, John Malkovich",
+    "Genres": [
+      "Horreur",
+      "Comédie",
+      "Romance",
+      "Science-Fiction",
+      "Action"
+    ],
+    "Runtime": 97
   },
   "maleficent|2014": {
     "poster_url": "https://a.ltrbxd.com/resized/sm/upload/q0/65/mb/us/maleficent-1200-1200-675-675-crop-000000.jpg?v=882616fab0",
@@ -2251,152 +2339,369 @@
     "Director": "Harry Bradbeer"
   },
   "spider-man: brand new day|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/8/7/2/8/7/1/tmdb/jenQoCLJ4FEfFGZS13op91jlxjy-1200-1200-675-675-crop-000000.jpg?v=131b9e91eb",
+    "poster_url": "https://image.tmdb.org/t/p/w500/6OEtkkzoyusZDm2uMJojlWZSLR9.jpg",
     "Director": "Destin Daniel Cretton",
-    "tmdb_id": 969681
+    "tmdb_id": 969681,
+    "poster_path": "/6OEtkkzoyusZDm2uMJojlWZSLR9.jpg",
+    "Actors": "Tom Holland, Sadie Sink, Tramell Tillman, Zendaya",
+    "Genres": [
+      "Science-Fiction",
+      "Action",
+      "Aventure"
+    ],
+    "Runtime": 150
   },
   "enola holmes 3|2026": {
     "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/0/8/6/8/7/2/tmdb/gjJeZeNvwHRB5nNMTdxQ6NjLpF6-1200-1200-675-675-crop-000000.jpg?v=9a183536b5",
     "Director": "Philip Barantini"
   },
   "war machine|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/4/9/6/7/6/tmdb/UaPBEvOJs9b2D2XYVTrHg0ti3F-1200-1200-675-675-crop-000000.jpg?v=344a8fc2b7",
+    "poster_url": "https://image.tmdb.org/t/p/w500/tlPgDzwIE7VYYIIAGCTUOnN4wI1.jpg",
     "Director": "Patrick Hughes",
-    "tmdb_id": 1265609
+    "tmdb_id": 1265609,
+    "poster_path": "/tlPgDzwIE7VYYIIAGCTUOnN4wI1.jpg",
+    "Actors": "Alan Ritchson, Stephan James, Blake Richardson, Dennis Quaid",
+    "Genres": [
+      "Action",
+      "Science-Fiction",
+      "Thriller"
+    ],
+    "Runtime": 110
   },
   "the mortuary assistant|2026": {
     "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/3/4/7/0/1/1/tmdb/nVwfrUSAR1fMerxvlxj1oc4XNtR-1200-1200-675-675-crop-000000.jpg?v=cb8a2c59c8",
     "Director": "Jeremiah Kipp"
   },
   "the devil's mouth|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/3/5/8/2/1/2/tmdb/w8z3ThhLehGPJuAShostzeKxJvK-1200-1200-675-675-crop-000000.jpg?v=3a54efebca",
+    "poster_url": "https://image.tmdb.org/t/p/w500/9IKCSvhoKUM6LwD279FxuIvr8OL.jpg",
     "Director": "Jeff Wadlow",
-    "tmdb_id": 1481343
+    "tmdb_id": 1481343,
+    "poster_path": "/9IKCSvhoKUM6LwD279FxuIvr8OL.jpg",
+    "Actors": "Kathryn Newton, Lana Condor, Nico Hiraga, Gavin Casalegno",
+    "Genres": [
+      "Horreur",
+      "Thriller"
+    ],
+    "Runtime": 106
   },
   "megan is missing|2011": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/yf/05/1d/n6/megan%20is%20missing-1200-1200-675-675-crop-000000.jpg?v=0d15108b2c",
+    "poster_url": "https://image.tmdb.org/t/p/w500/lDmIqn0HJDjQJZDZaofuyaAnw2X.jpg",
     "Director": "Michael Goi",
-    "tmdb_id": 63197
+    "tmdb_id": 63197,
+    "poster_path": "/lDmIqn0HJDjQJZDZaofuyaAnw2X.jpg",
+    "Actors": "Amber Perkins, Rachel Quinn, Dean Waite, Jael Elizabeth Steinmeyer",
+    "Genres": [
+      "Drame",
+      "Horreur",
+      "Thriller"
+    ],
+    "Runtime": 86
   },
   "the end of oak street|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/9/9/2/9/6/2/tmdb/mJDCrEFKHUqoZe4xyI8CE47pw7P-1200-1200-675-675-crop-000000.jpg?v=8ab201f560",
+    "poster_url": "https://image.tmdb.org/t/p/w500/yZINaQysj32K2DS2EW4Iy1bK4Bm.jpg",
     "Director": "David Robert Mitchell",
-    "tmdb_id": 1101383
+    "tmdb_id": 1101383,
+    "poster_path": "/yZINaQysj32K2DS2EW4Iy1bK4Bm.jpg",
+    "Actors": "Anne Hathaway, Ewan McGregor, Maisy Stella, Christian Convery",
+    "Genres": [
+      "Science-Fiction",
+      "Mystère",
+      "Thriller"
+    ],
+    "Runtime": 100
   },
   "cinderella|1950": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/pc/0x/wa/4z/cinderella-1200-1200-675-675-crop-000000.jpg?v=62f842d23e",
-    "Director": "Hamilton Luske, Clyde Geronimi et al",
-    "tmdb_id": 11224
+    "poster_url": "https://image.tmdb.org/t/p/w500/nqSJwBdvG89uHRpDDdaAy5YhogZ.jpg",
+    "Director": "Clyde Geronimi, Wilfred Jackson, Hamilton Luske",
+    "tmdb_id": 11224,
+    "poster_path": "/nqSJwBdvG89uHRpDDdaAy5YhogZ.jpg",
+    "Actors": "Ilene Woods, Eleanor Audley, Verna Felton, Claire Du Brey",
+    "Genres": [
+      "Familial",
+      "Fantastique",
+      "Animation",
+      "Romance"
+    ],
+    "Runtime": 74
   },
   "alice in wonderland|1951": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/d6/uf/mw/39/alice-in-wonderland-1951-1200-1200-675-675-crop-000000.jpg?v=c11fa8c6e8",
-    "Director": "Clyde Geronimi, Wilfred Jackson et al",
-    "tmdb_id": 12092
+    "poster_url": "https://image.tmdb.org/t/p/w500/91DUnlKB6U77lqBZC0KnBHVVz6S.jpg",
+    "Director": "Clyde Geronimi, Wilfred Jackson, Hamilton Luske",
+    "tmdb_id": 12092,
+    "poster_path": "/91DUnlKB6U77lqBZC0KnBHVVz6S.jpg",
+    "Actors": "Kathryn Beaumont, Ed Wynn, Richard Haydn, Sterling Holloway",
+    "Genres": [
+      "Animation",
+      "Familial",
+      "Fantastique",
+      "Aventure"
+    ],
+    "Runtime": 75
   },
   "fjord|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/xm/jb/0o/nc/1on8a6DEzhBTjHOKyLWGyaG58jF-1200-1200-675-675-crop-000000.jpg?v=114b932ef6",
+    "poster_url": "https://image.tmdb.org/t/p/w500/3btHoXx6lJtDJEybsCLhkqhNCb9.jpg",
     "Director": "Cristian Mungiu",
-    "tmdb_id": 1401459
+    "tmdb_id": 1401459,
+    "poster_path": "/3btHoXx6lJtDJEybsCLhkqhNCb9.jpg",
+    "Actors": "Sebastian Stan, Renate Reinsve, Lisa Carlehed, Ellen Dorrit Petersen",
+    "Genres": [
+      "Drame"
+    ],
+    "Runtime": 146
   },
   "vacation|2015": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/qi/zg/ge/2y/vacation-2015-1200-1200-675-675-crop-000000.jpg?v=0d12257668",
+    "poster_url": "https://image.tmdb.org/t/p/w500/ybTZa6kNZtuWHwLJzpouHt6ffml.jpg",
     "Director": "John Francis Daley, Jonathan Goldstein",
-    "tmdb_id": 296099
+    "tmdb_id": 296099,
+    "poster_path": "/ybTZa6kNZtuWHwLJzpouHt6ffml.jpg",
+    "Actors": "Ed Helms, Christina Applegate, Skyler Gisondo, Steele Stebbins",
+    "Genres": [
+      "Comédie",
+      "Aventure"
+    ],
+    "Runtime": 100
   },
   "peter pan|1953": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/zj/47/4v/5b/peter-pan-1200-1200-675-675-crop-000000.jpg?v=39ca7e0849",
-    "Director": "Clyde Geronimi, Wilfred Jackson et al",
-    "tmdb_id": 10693
+    "poster_url": "https://image.tmdb.org/t/p/w500/xPBT1dwAPOP4k560y3CQ1LeAhHV.jpg",
+    "Director": "Clyde Geronimi, Wilfred Jackson, Hamilton Luske",
+    "tmdb_id": 10693,
+    "poster_path": "/xPBT1dwAPOP4k560y3CQ1LeAhHV.jpg",
+    "Actors": "Bobby Driscoll, Kathryn Beaumont, Hans Conried, Bill Thompson",
+    "Genres": [
+      "Animation",
+      "Familial",
+      "Aventure",
+      "Fantastique"
+    ],
+    "Runtime": 76
   },
   "the grand budapest hotel|2014": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/iz/zi/e3/3y/45AFDE44-4A07-4ADC-92B3-702BABCBBC05-1200-1200-675-675-crop-000000.jpg?v=26cded064b",
+    "poster_url": "https://image.tmdb.org/t/p/w500/qcWTuWPu6x6t2MKt0MTfbResJiV.jpg",
     "Director": "Wes Anderson",
-    "tmdb_id": 120467
+    "tmdb_id": 120467,
+    "poster_path": "/qcWTuWPu6x6t2MKt0MTfbResJiV.jpg",
+    "Actors": "Ralph Fiennes, F. Murray Abraham, Tony Revolori, Adrien Brody",
+    "Genres": [
+      "Comédie",
+      "Drame"
+    ],
+    "Runtime": 100
   },
   "grand theft auto vi: an extended look|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/6/0/9/8/9/0/tmdb/oDp9Yvvi2mRHXxPh6E2wi9ybhtK-1200-1200-675-675-crop-000000.jpg?v=265b55b5d8",
+    "poster_url": "https://image.tmdb.org/t/p/w500/wf0Gi6Mf9Yl00uSM1TD4zEMYkgV.jpg",
     "Director": "",
-    "tmdb_id": 1744462
+    "tmdb_id": 1744462,
+    "poster_path": "/wf0Gi6Mf9Yl00uSM1TD4zEMYkgV.jpg",
+    "Actors": "Manni L. Perez, Dylan Rourke, Jaime Lincoln Smith, Ed Trucco",
+    "Genres": [
+      "Animation",
+      "Action",
+      "Aventure",
+      "Crime"
+    ],
+    "Runtime": 27
   },
   "lady and the tramp|1955": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/hd/0g/rz/xa/-1200-1200-675-675-crop-000000.jpg?v=9b88aba340",
-    "Director": "Hamilton Luske, Clyde Geronimi et al",
-    "tmdb_id": 10340
+    "poster_url": "https://image.tmdb.org/t/p/w500/e4Tbz6Mr10FTYLfhwtC1Ilj3b0F.jpg",
+    "Director": "Hamilton Luske, Wilfred Jackson, Clyde Geronimi",
+    "tmdb_id": 10340,
+    "poster_path": "/e4Tbz6Mr10FTYLfhwtC1Ilj3b0F.jpg",
+    "Actors": "Barbara Luddy, Larry Roberts, Peggy Lee, Bill Thompson",
+    "Genres": [
+      "Animation",
+      "Familial",
+      "Romance",
+      "Aventure",
+      "Comédie"
+    ],
+    "Runtime": 75
   },
   "sleeping beauty|1959": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/j6/8h/l5/6y/sleeping-beauty-1200-1200-675-675-crop-000000.jpg?v=1250f409d7",
+    "poster_url": "https://image.tmdb.org/t/p/w500/5GaczvmuUCxhwPNx896lo2OCIFh.jpg",
     "Director": "Clyde Geronimi",
-    "tmdb_id": 10882
+    "tmdb_id": 10882,
+    "poster_path": "/5GaczvmuUCxhwPNx896lo2OCIFh.jpg",
+    "Actors": "Mary Costa, Bill Shirley, Eleanor Audley, Verna Felton",
+    "Genres": [
+      "Fantastique",
+      "Animation",
+      "Romance",
+      "Familial"
+    ],
+    "Runtime": 75
   },
   "99 francs|2007": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/nm/3y/ry/mt/99%20francs-1200-1200-675-675-crop-000000.jpg?v=7d77d38622",
+    "poster_url": "https://image.tmdb.org/t/p/w500/d67iCuJxENCeJ6GZU5typgaNAkb.jpg",
     "Director": "Jan Kounen",
-    "tmdb_id": 8827
+    "tmdb_id": 8827,
+    "poster_path": "/d67iCuJxENCeJ6GZU5typgaNAkb.jpg",
+    "Actors": "Jean Dujardin, Jocelyn Quivrin, Patrick Mille, Vahina Giocante",
+    "Genres": [
+      "Drame",
+      "Comédie"
+    ],
+    "Runtime": 99
   },
   "resident evil|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/c7/2d/gq/lu/resi-1200-1200-675-675-crop-000000.jpg?v=8d3221cbed",
+    "poster_url": "https://image.tmdb.org/t/p/w500/pICoWjcKSet6sA3yzxOkP8ChwYI.jpg",
     "Director": "Zach Cregger",
-    "tmdb_id": 1423191
+    "tmdb_id": 1423191,
+    "poster_path": "/pICoWjcKSet6sA3yzxOkP8ChwYI.jpg",
+    "Actors": "Austin Abrams, Paul Walter Hauser, Kali Reis, Zach Cherry",
+    "Genres": [
+      "Horreur",
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "Runtime": 94
   },
   "a woman's life|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/4/2/3/0/0/tmdb/5wpgAfHPn5tQyMh9p7WDf62604J-1200-1200-675-675-crop-000000.jpg?v=a6ac8d2400",
+    "poster_url": "https://image.tmdb.org/t/p/w500/9xAYLvWZGASDKJZjt5XgvD7ugsn.jpg",
     "Director": "Charline Bourgeois-Tacquet",
-    "tmdb_id": 1258181
+    "tmdb_id": 1258181,
+    "poster_path": "/9xAYLvWZGASDKJZjt5XgvD7ugsn.jpg",
+    "Actors": "Léa Drucker, Mélanie Thierry, Charles Berling, Laurent Capelluto",
+    "Genres": [
+      "Drame",
+      "Comédie"
+    ],
+    "Runtime": 98
   },
   "primetime|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/2/6/2/0/1/9/tmdb/mbnopFljGL3UIkSC22uQap4y5ah-1200-1200-675-675-crop-000000.jpg?v=d9a7b9f810",
+    "poster_url": "https://image.tmdb.org/t/p/w500/8W69bkus937B2OzJapRmw2uY42s.jpg",
     "Director": "Lance Oppenheim",
-    "tmdb_id": 1375441
+    "tmdb_id": 1375441,
+    "poster_path": "/8W69bkus937B2OzJapRmw2uY42s.jpg",
+    "Actors": "Robert Pattinson, Merritt Wever, Skyler Gisondo, Matthew Maher",
+    "Genres": [
+      "Thriller",
+      "Drame",
+      "Crime"
+    ],
+    "Runtime": 110
   },
   "the king and the mockingbird|1980": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/62/cb/y5/dp/king%20and%20mockingbird-1200-1200-675-675-crop-000000.jpg?v=e8db2ff043",
+    "poster_url": "https://image.tmdb.org/t/p/w500/8LlM0gtrwmzmf9z9RvhWvOOl2WE.jpg",
     "Director": "Paul Grimault",
-    "tmdb_id": 22504
+    "tmdb_id": 22504,
+    "poster_path": "/8LlM0gtrwmzmf9z9RvhWvOOl2WE.jpg",
+    "Actors": "Jean Martin, Renaud Marx, Agnès Viala, Pascal Mazzotti",
+    "Genres": [
+      "Animation",
+      "Familial",
+      "Fantastique"
+    ],
+    "Runtime": 82
   },
   "big fish|2003": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/wn/va/4u/ye/big-fish-1200-1200-675-675-crop-000000.jpg?v=a7707eeaa2",
+    "poster_url": "https://image.tmdb.org/t/p/w500/SF6pWtcdu1GEQxzeeYBEP1yEcK.jpg",
     "Director": "Tim Burton",
-    "tmdb_id": 587
+    "tmdb_id": 587,
+    "poster_path": "/SF6pWtcdu1GEQxzeeYBEP1yEcK.jpg",
+    "Actors": "Ewan McGregor, Albert Finney, Billy Crudup, Jessica Lange",
+    "Genres": [
+      "Aventure",
+      "Fantastique",
+      "Drame"
+    ],
+    "Runtime": 125
   },
   "kraken|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/4/4/4/2/0/3/tmdb/jKlt1kxBAbCpPv8qOBXOdE1UAPy-1200-1200-675-675-crop-000000.jpg?v=dd1dc98354",
+    "poster_url": "https://image.tmdb.org/t/p/w500/mQZaeZAiDBredbH19WHZx8sLZbo.jpg",
     "Director": "Théo Jourdain Rhodes, Mohamed Chabane",
-    "tmdb_id": 1571766
+    "tmdb_id": 1571766,
+    "poster_path": "/mQZaeZAiDBredbH19WHZx8sLZbo.jpg",
+    "Actors": "Manon Bresch, Alassane Diong, Guillaume Gouix, Gazo",
+    "Genres": [
+      "Horreur"
+    ],
+    "Runtime": 95
   },
   "verity|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/1/6/7/1/5/1/tmdb/3BoHXmGAfC2qO4wnCpMYV0BzpHD-1200-1200-675-675-crop-000000.jpg?v=3b09345979",
+    "poster_url": "https://image.tmdb.org/t/p/w500/1ob7dZ1rvAgHOpVJGjJ2voibOp.jpg",
     "Director": "Michael Showalter",
-    "tmdb_id": 1283515
+    "tmdb_id": 1283515,
+    "poster_path": "/1ob7dZ1rvAgHOpVJGjJ2voibOp.jpg",
+    "Actors": "Dakota Johnson, Anne Hathaway, Josh Hartnett, Brady Wagner",
+    "Genres": [
+      "Mystère",
+      "Thriller"
+    ],
+    "Runtime": 117
   },
   "ted|2012": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/w1/us/v3/0d/ted-1200-1200-675-675-crop-000000.jpg?v=5b074989f6",
+    "poster_url": "https://image.tmdb.org/t/p/w500/zdZKj5nqe3tEwuzEYbxAgMESFe7.jpg",
     "Director": "Seth MacFarlane",
-    "tmdb_id": 72105
+    "tmdb_id": 72105,
+    "poster_path": "/zdZKj5nqe3tEwuzEYbxAgMESFe7.jpg",
+    "Actors": "Mark Wahlberg, Mila Kunis, Seth MacFarlane, Joel McHale",
+    "Genres": [
+      "Comédie",
+      "Fantastique"
+    ],
+    "Runtime": 107
   },
   "ted 2|2015": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/oc/eg/uv/22/ted-2-1200-1200-675-675-crop-000000.jpg?v=596f36ceba",
+    "poster_url": "https://image.tmdb.org/t/p/w500/9P2Lpeg1HIfCKjMJT485c9MKTGj.jpg",
     "Director": "Seth MacFarlane",
-    "tmdb_id": 214756
+    "tmdb_id": 214756,
+    "poster_path": "/9P2Lpeg1HIfCKjMJT485c9MKTGj.jpg",
+    "Actors": "Mark Wahlberg, Seth MacFarlane, Amanda Seyfried, Jessica Barth",
+    "Genres": [
+      "Comédie",
+      "Fantastique"
+    ],
+    "Runtime": 115
   },
   "memento|2000": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/za/7s/m0/sh/memento-1200-1200-675-675-crop-000000.jpg?v=d37b27369d",
+    "poster_url": "https://image.tmdb.org/t/p/w500/nK3cJaUWx1iaQ9Cs08JPtZqVzQ6.jpg",
     "Director": "Christopher Nolan",
-    "tmdb_id": 77
+    "tmdb_id": 77,
+    "poster_path": "/nK3cJaUWx1iaQ9Cs08JPtZqVzQ6.jpg",
+    "Actors": "Guy Pearce, Carrie-Anne Moss, Joe Pantoliano, Mark Boone Junior",
+    "Genres": [
+      "Mystère",
+      "Thriller"
+    ],
+    "Runtime": 116
   },
   "other mommy|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/2o/3d/bn/sl/smZ8BT4Vzw4iCEppTLCnN8jNYtn-1200-1200-675-675-crop-000000.jpg?v=3661b62b2c",
+    "poster_url": "https://image.tmdb.org/t/p/w500/a6AztQlJvKy2tEOc10M7WXIF5gX.jpg",
     "Director": "Rob Savage",
-    "tmdb_id": 1400837
+    "tmdb_id": 1400837,
+    "poster_path": "/a6AztQlJvKy2tEOc10M7WXIF5gX.jpg",
+    "Actors": "Jessica Chastain, Jay Duplass, Arabella Olivia Clark, Karen Allen",
+    "Genres": [
+      "Horreur"
+    ],
+    "Runtime": 93
   },
   "a monster in paris|2011": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/xv/my/ks/fy/uLg9t6c34soxT4UAebbL3Cnlbl5-1200-1200-675-675-crop-000000.jpg?v=b95de54b4d",
+    "poster_url": "https://image.tmdb.org/t/p/w500/iTb2Io2UaZCYVwzxwTYBVveN44l.jpg",
     "Director": "Bibo Bergeron",
-    "tmdb_id": 77459
+    "tmdb_id": 77459,
+    "poster_path": "/iTb2Io2UaZCYVwzxwTYBVveN44l.jpg",
+    "Actors": "Vanessa Paradis, Matthieu Chedid, Gad Elmaleh, François Cluzet",
+    "Genres": [
+      "Aventure",
+      "Animation",
+      "Familial",
+      "Fantastique"
+    ],
+    "Runtime": 82
   },
   "dragon ball z: battle of gods|2013": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/ob/ow/68/x5/7fVH3iPculxmygNnm1W3FAQFAo7-1200-1200-675-675-crop-000000.jpg?v=551e250848",
-    "Director": "Masahiro Hosoda",
-    "tmdb_id": 126963
+    "poster_url": "https://image.tmdb.org/t/p/w500/dlY37gsVWFKsbMQt7LF9vFfsAsC.jpg",
+    "Director": "細田雅弘",
+    "tmdb_id": 126963,
+    "poster_path": "/dlY37gsVWFKsbMQt7LF9vFfsAsC.jpg",
+    "Actors": "Masako Nozawa, Kōichi Yamadera, Masakazu Morita, Ryō Horikawa",
+    "Genres": [
+      "Animation",
+      "Action",
+      "Science-Fiction"
+    ],
+    "Runtime": 121
   },
   "dragon ball super: super hero|2022": {
     "poster_url": "https://a.ltrbxd.com/resized/sm/upload/ng/i0/jh/08/dragon%20ball-1200-1200-675-675-crop-000000.jpg?v=e13e40f640",
@@ -2407,55 +2712,143 @@
     "Director": "Tadayoshi Yamamuro"
   },
   "the fish and i|2014": {
-    "poster_url": "https://a.ltrbxd.com/resized/film-poster/5/2/6/4/9/0/526490-the-fish-and-i-0-230-0-345-crop.jpg?v=5d9f5e2dbc",
+    "poster_url": "https://image.tmdb.org/t/p/w500/AlkgBR4iMNsybDakeavNvIHY0jn.jpg",
     "Director": "Babak Habibifar",
-    "tmdb_id": 598927
+    "tmdb_id": 598927,
+    "poster_path": "/AlkgBR4iMNsybDakeavNvIHY0jn.jpg",
+    "Actors": "Babak Habibifar",
+    "Genres": [
+      "Drame"
+    ],
+    "Runtime": 6
   },
   "digger|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/9e/bq/fx/ti/digger-1200-1200-675-675-crop-000000.jpg?v=96e129a6f2",
+    "poster_url": "https://image.tmdb.org/t/p/w500/gPCCGMQCrrMNM3mR3vqIdbdJxJ5.jpg",
     "Director": "Alejandro G. Iñárritu",
-    "tmdb_id": 1248832
+    "tmdb_id": 1248832,
+    "poster_path": "/gPCCGMQCrrMNM3mR3vqIdbdJxJ5.jpg",
+    "Actors": "Tom Cruise, Riz Ahmed, John Goodman, Sandra Hüller",
+    "Genres": [
+      "Comédie",
+      "Drame"
+    ],
+    "Runtime": 129
   },
   "species|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/z9/lk/ao/kd/4TRFG17QZgD0XHtMRk4yttPMiUr-1200-1200-675-675-crop-000000.jpg?v=4e25f91260",
+    "poster_url": "https://image.tmdb.org/t/p/w500/fDvZvNmLIwUcKKQ4Cfb6TmQJM7M.jpg",
     "Director": "Marion Le Corroller",
-    "tmdb_id": 1468846
+    "tmdb_id": 1468846,
+    "poster_path": "/fDvZvNmLIwUcKKQ4Cfb6TmQJM7M.jpg",
+    "Actors": "Mara Taquin, Karin Viard, Kim Higelin, Sami Outalbali",
+    "Genres": [
+      "Science-Fiction",
+      "Horreur"
+    ],
+    "Runtime": 99
   },
   "vertiginous|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/5/3/1/0/1/4/tmdb/kaaurV9I7JfcAKFNM3ppRHEkMvw-1200-1200-675-675-crop-000000.jpg?v=dc1de3ba4f",
+    "poster_url": "https://image.tmdb.org/t/p/w500/qO8nc3cSjzGduaC0deh8gBRKK9Z.jpg",
     "Director": "Quentin Dupieux",
-    "tmdb_id": 1668499
+    "tmdb_id": 1668499,
+    "poster_path": "/qO8nc3cSjzGduaC0deh8gBRKK9Z.jpg",
+    "Actors": "Alain Chabat, Jonathan Cohen, Anaïs Demoustier, Jean-Marie Winling",
+    "Genres": [
+      "Animation",
+      "Comédie",
+      "Science-Fiction"
+    ],
+    "Runtime": 67
   },
   "cronos|1992": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/e0/al/mk/kv/chronos-1200-1200-675-675-crop-000000.jpg?v=053787376f",
+    "poster_url": "https://image.tmdb.org/t/p/w500/m9IO7OnHjY9ULtS5g0xAlvcm40s.jpg",
     "Director": "Guillermo del Toro",
-    "tmdb_id": 11655
+    "tmdb_id": 11655,
+    "poster_path": "/m9IO7OnHjY9ULtS5g0xAlvcm40s.jpg",
+    "Actors": "Federico Luppi, Ron Perlman, Claudio Brook, Margarita Isabel",
+    "Genres": [
+      "Drame",
+      "Horreur",
+      "Thriller"
+    ],
+    "Runtime": 94
   },
   "guillermo del toro's pinocchio|2022": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/81/rv/l7/1o/gdt-pinnochio-1200-1200-675-675-crop-000000.jpg?v=fbd76d1861",
+    "poster_url": "https://image.tmdb.org/t/p/w500/ftnEmnoHI5Znlzg0TwGcSMoXJt1.jpg",
     "Director": "Mark Gustafson, Guillermo del Toro",
-    "tmdb_id": 555604
+    "tmdb_id": 555604,
+    "poster_path": "/ftnEmnoHI5Znlzg0TwGcSMoXJt1.jpg",
+    "Actors": "Ewan McGregor, David Bradley, Gregory Mann, Burn Gorman",
+    "Genres": [
+      "Animation",
+      "Fantastique",
+      "Aventure"
+    ],
+    "Runtime": 121
   },
   "godzilla minus zero|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/alternative-backdrop/1/2/6/6/6/8/4/tmdb/me4VDyWuOVzeEoT4sAFiNwkmmw8-1200-1200-675-675-crop-000000.jpg?v=070fff48e5",
+    "poster_url": "https://image.tmdb.org/t/p/w500/cZrs6whBv4JpPxsNJ2ZefhgUUEF.jpg",
     "Director": "Takashi Yamazaki",
-    "tmdb_id": 1381071
+    "tmdb_id": 1381071,
+    "poster_path": "/cZrs6whBv4JpPxsNJ2ZefhgUUEF.jpg",
+    "Actors": "Ryunosuke Kamiki, Minami Hamabe, Hidetaka Yoshioka, Min Tanaka",
+    "Genres": [
+      "Science-Fiction",
+      "Horreur",
+      "Action"
+    ],
+    "Runtime": 135
   },
   "lesbian space princess|2025": {
-    "poster_url": "https://a.ltrbxd.com/resized/sm/upload/3g/yl/m1/p9/LSP_BountyHunterPromo_Kiki-1200-1200-675-675-crop-000000.jpg?v=8cea3d65a8",
+    "poster_url": "https://image.tmdb.org/t/p/w500/bmf6spk0WZ10lz4eAK95P1zRB4F.jpg",
     "Director": "Leela Varghese, Emma Hough Hobbs",
-    "tmdb_id": 1333141
+    "tmdb_id": 1333141,
+    "poster_path": "/bmf6spk0WZ10lz4eAK95P1zRB4F.jpg",
+    "Actors": "Shabana Azeez, Gemma Chua-Tran, Richard Roxburgh, Bernie Van Tiel",
+    "Genres": [
+      "Animation",
+      "Comédie",
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "Runtime": 86
   },
   "the hunger games: sunrise on the reaping|2026": {
-    "poster_url": "https://a.ltrbxd.com/resized/film-poster/1/1/8/2/6/9/2/1182692-the-hunger-games-sunrise-on-the-reaping-0-600-0-900-crop.jpg?v=91001efc76",
-    "tmdb_id": 1300968
+    "poster_url": "https://image.tmdb.org/t/p/w500/2crlvf4VsSQORysk1A8o2jBUduI.jpg",
+    "tmdb_id": 1300968,
+    "poster_path": "/2crlvf4VsSQORysk1A8o2jBUduI.jpg",
+    "Director": "Francis Lawrence",
+    "Actors": "Joseph Zada, Ralph Fiennes, Jesse Plemons, Glenn Close",
+    "Genres": [
+      "Science-Fiction",
+      "Action",
+      "Aventure"
+    ],
+    "Runtime": 159
   },
   "star wars|1977": {
-    "poster_url": "https://a.ltrbxd.com/resized/film-poster/2/7/0/6/2706-star-wars-0-600-0-900-crop.jpg?v=f1f1271bf5",
-    "tmdb_id": 11
+    "poster_url": "https://image.tmdb.org/t/p/w500/qelTNHrBSYjPvwdzsDBPVsqnNzc.jpg",
+    "tmdb_id": 11,
+    "poster_path": "/qelTNHrBSYjPvwdzsDBPVsqnNzc.jpg",
+    "Director": "George Lucas",
+    "Actors": "Mark Hamill, Harrison Ford, Carrie Fisher, Peter Cushing",
+    "Genres": [
+      "Aventure",
+      "Action",
+      "Science-Fiction"
+    ],
+    "Runtime": 121
   },
   "the suicide shop|2012": {
-    "poster_url": "https://a.ltrbxd.com/resized/film-poster/9/3/6/5/8/93658-the-suicide-shop-0-600-0-900-crop.jpg?v=932d7d7f77",
-    "tmdb_id": 118293
+    "poster_url": "https://image.tmdb.org/t/p/w500/q7q70eh9mM3fNSP3s51yBAKYQd3.jpg",
+    "tmdb_id": 118293,
+    "poster_path": "/q7q70eh9mM3fNSP3s51yBAKYQd3.jpg",
+    "Director": "Patrice Leconte",
+    "Actors": "Bernard Alane, Isabelle Spade, Kacey Mottet Klein, Isabelle Giami",
+    "Genres": [
+      "Comédie",
+      "Animation",
+      "Musique"
+    ],
+    "Runtime": 85
   }
 }
