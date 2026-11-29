@@ -3,7 +3,8 @@
 """Synchronise le journal Letterboxd depuis le flux RSS vers movies.json.
 
 - Source principale : https://letterboxd.com/oni_le_chan/rss/
-- Le TMDB ID fourni par le flux est utilisé directement (aucune recherche par titre).
+- Le TMDB ID fourni par le flux est utilisé directement.
+- Les films sans durée (imports CSV) sont recherchés sur TMDB et validés par le réalisateur.
 - Les anciennes entrées de catalog et diary sont conservées.
 - Les entrées RSS sont fusionnées sans créer de doublons.
 
@@ -24,6 +25,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -263,7 +265,7 @@ def tmdb_metadata(tmdb_id):
 def get_metadata(entry, cache):
     key = norm_key(entry.get("Name"), entry.get("Year"))
     cached = cache.get(key, {})
-    # Les infos TMDB sont demandées par identifiant, jamais par recherche de titre.
+    # Pour une entrée RSS, les infos TMDB sont demandées par identifiant.
     needs_tmdb = entry.get("tmdb_id") and not (cached.get("Director") and cached.get("Genres") and cached.get("Runtime"))
     fetched = tmdb_metadata(entry.get("tmdb_id")) if needs_tmdb else {}
     merged = {**cached, **{k: v for k, v in fetched.items() if v not in (None, "", [])}}
@@ -388,6 +390,121 @@ def merge_entries(existing, rss_entries, cache):
     return added_catalog, added_diary, updated_catalog
 
 
+def norm_text(value):
+    """Comparaison de titres et de noms : sans accents, casse ni ponctuation."""
+    text = unicodedata.normalize("NFKD", str(value or "")).replace("&", " and ")
+    return "".join(c for c in text.casefold() if c.isalnum())
+
+
+def director_set(value):
+    return {norm_text(name) for name in str(value or "").split(",") if norm_text(name)}
+
+
+def tmdb_search(name, year=None):
+    params = {"api_key": TMDB_API_KEY, "query": name, "language": "en-US"}
+    if year:
+        params["year"] = year
+    data = fetch_json(f"https://api.themoviedb.org/3/search/movie?{urllib.parse.urlencode(params)}")
+    return data.get("results") or []
+
+
+def find_by_title(movie, taken_ids):
+    """Retrouve un film sans identifiant TMDB (import CSV).
+
+    Avec un réalisateur connu, il doit correspondre. Sans réalisateur, il faut
+    un seul résultat au titre et à l'année identiques. Dans le doute : rien.
+    """
+    name, year = movie.get("Name"), int(movie.get("Year") or 0)
+    wanted = norm_text(name)
+    known_directors = director_set(movie.get("Director"))
+
+    def exact(result):
+        return wanted in (norm_text(result.get("title")), norm_text(result.get("original_title")))
+
+    def release_year(result):
+        value = str(result.get("release_date") or "")[:4]
+        return int(value) if value.isdigit() else 0
+
+    checked = set()
+    for search_year in ([year, None] if year else [None]):
+        results = [
+            r for r in tmdb_search(name, search_year)
+            if r.get("id") not in taken_ids
+            and (not year or abs(release_year(r) - year) <= 1)
+        ]
+        if not known_directors:
+            same = [r for r in results if exact(r) and release_year(r) == year]
+            if len(same) == 1:
+                return tmdb_metadata(same[0]["id"])
+            continue
+
+        matches = []
+        for result in sorted(results, key=lambda r: not exact(r))[:8]:
+            if result["id"] in checked:
+                continue
+            checked.add(result["id"])
+            meta = tmdb_metadata(result["id"])
+            time.sleep(0.03)
+            if known_directors & director_set(meta.get("Director")):
+                if exact(result):
+                    return meta
+                matches.append(meta)
+        if len(matches) == 1:
+            return matches[0]
+    return {}
+
+
+def backfill_runtimes(existing, cache):
+    """Complète la durée de tous les films qui n'en ont pas encore."""
+    catalog = existing["catalog"]
+    missing = [m for m in catalog if not m.get("Runtime")]
+    if not missing:
+        return
+    if not TMDB_API_KEY:
+        print(f"[!] TMDB_API_KEY absente : {len(missing)} films restent sans durée.")
+        return
+
+    print(f"Recherche des durées manquantes : {len(missing)} films...")
+    taken_ids = {m["tmdb_id"] for m in catalog if m.get("tmdb_id")}
+    unresolved = []
+
+    for movie in missing:
+        try:
+            if movie.get("tmdb_id"):
+                meta = tmdb_metadata(movie["tmdb_id"])
+            else:
+                meta = find_by_title(movie, taken_ids)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 401:
+                print("[!] Clé TMDB refusée (401) : recherche des durées arrêtée.")
+                return
+            meta = {}
+        except (OSError, ValueError) as exc:
+            print(f"  [!] {movie.get('Name')} : {exc}")
+            meta = {}
+
+        if not meta.get("Runtime"):
+            unresolved.append(f"{movie.get('Name')} ({movie.get('Year')})")
+            continue
+
+        for field, value in meta.items():
+            if value not in (None, "", []) and not movie.get(field):
+                movie[field] = value
+        taken_ids.add(movie.get("tmdb_id"))
+        key = norm_key(movie.get("Name"), movie.get("Year"))
+        cache[key] = {**cache.get(key, {}), **{k: v for k, v in meta.items() if v not in (None, "", [])}}
+        for entry in existing["diary"]:
+            if film_key(entry) == film_key(movie):
+                for field, value in meta.items():
+                    if value not in (None, "", []) and not entry.get(field):
+                        entry[field] = value
+        time.sleep(0.03)
+
+    print(f"Durées ajoutées : {len(missing) - len(unresolved)} | Introuvables : {len(unresolved)}")
+    for title in unresolved:
+        print(f"  [?] {title}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Synchronise Letterboxd RSS vers movies.json")
     parser.add_argument("--rss-file", help="Lit un flux RSS XML local au lieu du flux en ligne")
@@ -410,6 +527,7 @@ def main():
         cache = load_cache()
         print(f"Flux lu : {len(entries)} entrées. Base actuelle : {len(existing['catalog'])} films, {len(existing['diary'])} entrées de journal.")
         added_catalog, added_diary, updated_catalog = merge_entries(existing, entries, cache)
+        backfill_runtimes(existing, cache)
         existing["generated_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         print(f"Source : {source}")
