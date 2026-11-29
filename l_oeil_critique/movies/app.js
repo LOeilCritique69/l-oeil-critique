@@ -153,6 +153,7 @@
         actors: String(f.Actors || "").trim(),
         genres,
         runtime: Number(f.Runtime) || 0,
+        watchCount: Number(f.RewatchCount) || 0,
         poster,
         link: /^https?:\/\//.test(f["Letterboxd URI"] || "") ? f["Letterboxd URI"] : null,
         tmdb: f.tmdb_id || null,
@@ -764,6 +765,29 @@
     else renderAll();
   }
 
+  /* ---------- Temps de visionnage : durée × nombre de visionnages ---------- */
+  function viewingTime() {
+    const logs = new Map();
+    for (const f of diaryEntries) {
+      if (f.fromWatched) continue;
+      const k = movieKey(f.name, f.year);
+      if (!logs.has(k)) logs.set(k, []);
+      logs.get(k).push(f);
+    }
+
+    let minutes = 0, known = 0;
+    for (const f of catalogFilms) {
+      if (!f.runtime) continue;
+      const entries = (logs.get(movieKey(f.name, f.year)) || []).sort((a, b) => a.date - b.date);
+      // Si la première entrée journalisée est déjà un rewatch, un visionnage antérieur existe.
+      const earlier = entries.length && entries[0].rewatch ? 1 : 0;
+      const views = Math.max(1, f.watchCount, entries.length + earlier);
+      minutes += f.runtime * views;
+      known++;
+    }
+    return { minutes, known };
+  }
+
   function stats() {
     const rated = catalogFilms.filter(f => f.rating > 0);
     const currentYear = new Date().getFullYear();
@@ -799,12 +823,17 @@
       bestMonthText = `${bestCount} (${MONTHS_SHORT[m - 1]} ${y})`;
     }
 
-    const totalMinutes = catalogFilms.reduce((sum, f) => sum + (f.runtime || 0), 0);
-    if (totalMinutes > 0) {
-      const hours = Math.round(totalMinutes / 60);
+    const time = viewingTime();
+    if (time.minutes > 0) {
+      const partial = time.known < catalogFilms.length;
+      const item = $("stat-hours-item");
       $("stat-hours-div").hidden = false;
-      $("stat-hours-item").hidden = false;
-      $("stat-hours").textContent = `${hours} h`;
+      item.hidden = false;
+      $("stat-hours").textContent = `${partial ? "≥ " : ""}${Math.round(time.minutes / 60).toLocaleString("fr-FR")} h`;
+      item.querySelector(".stat-label").textContent = partial
+        ? `temps devant l'écran (${time.known}/${catalogFilms.length} films)`
+        : "temps devant l'écran";
+      item.title = "Durée des films, revisionnages journalisés compris";
     }
 
     $("stat-total").textContent = catalogFilms.length;
@@ -912,9 +941,14 @@
       } else {
         catalogFilms = dedupe(cleanEntries(data.catalog || []));
         const loggedDiary = cleanEntries(data.diary || []);
-        const reviewedKeys = new Set(loggedDiary.filter(d => d.review).map(d => movieKey(d.name, d.year)));
+        // Reporte sur chaque film le texte de sa critique la plus récente.
+        const reviews = new Map();
+        loggedDiary.filter(d => d.review)
+          .sort((a, b) => a.date - b.date)
+          .forEach(d => reviews.set(movieKey(d.name, d.year), d.review));
         catalogFilms.forEach(f => {
-          if (reviewedKeys.has(movieKey(f.name, f.year))) f.review = "1";
+          const text = reviews.get(movieKey(f.name, f.year));
+          if (text) f.review = text;
         });
 
         const diaryKeys = new Set(loggedDiary.map(d => movieKey(d.name, d.year)));
