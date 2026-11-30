@@ -34,6 +34,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+
+env_file = BASE_DIR / ".env"
+if env_file.exists():
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.strip().startswith("#"):
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
 RSS_URL = os.environ.get("RSS_URL", "https://letterboxd.com/oni_le_chan/rss/").strip()
 TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "").strip()
 USER_AGENT = "Mozilla/5.0 (compatible; LOeilCritique/1.0; +https://letterboxd.com/)"
@@ -391,8 +399,9 @@ def merge_entries(existing, rss_entries, cache):
 
 
 def norm_text(value):
-    """Comparaison de titres et de noms : sans accents, casse ni ponctuation."""
+    """Comparaison de titres et de noms : sans accents, casse, ponctuation ni article initial."""
     text = unicodedata.normalize("NFKD", str(value or "")).replace("&", " and ")
+    text = re.sub(r"^(?:the|le|la|les|l')\s+", "", text.strip(), flags=re.IGNORECASE)
     return "".join(c for c in text.casefold() if c.isalnum())
 
 
@@ -419,7 +428,12 @@ def find_by_title(movie, taken_ids):
     known_directors = director_set(movie.get("Director"))
 
     def exact(result):
-        return wanted in (norm_text(result.get("title")), norm_text(result.get("original_title")))
+        titles = {
+            norm_text(result.get("title")),
+            norm_text(result.get("original_title")),
+        }
+        titles.discard("")
+        return wanted in titles or any(wanted in t for t in titles if len(wanted) >= 4)
 
     def release_year(result):
         value = str(result.get("release_date") or "")[:4]
