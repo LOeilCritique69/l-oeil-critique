@@ -7612,5 +7612,20 @@
       "Musique"
     ],
     "Runtime": 85
+  },
+  "man with a movie camera|1929": {
+    "tmdb_id": 26317,
+    "poster_path": "/nQBf3F7IVHe0ZzQfTiaaM7h5Cwl.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/nQBf3F7IVHe0ZzQfTiaaM7h5Cwl.jpg",
+    "Director": "Дзига Вертов",
+    "Actors": "Mikhaïl Kaufman",
+    "Genres": [
+      "Documentaire"
+    ],
+    "Runtime": 68
+  },
+  "the great dictator|1940": {
+    "poster_url": "https://a.ltrbxd.com/resized/film-poster/5/1/2/3/8/51238-the-great-dictator-0-600-0-900-crop.jpg?v=77c9151f10",
+    "tmdb_id": 914
   }
 }
