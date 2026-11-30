@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T20:35:28Z",
+  "generated_at": "2026-11-30T20:57:44Z",
   "catalog": [
     {
       "Name": "300",
@@ -1314,7 +1314,7 @@
       "Letterboxd URI": "https://boxd.it/9vE4",
       "Rating": 4.5,
       "RewatchCount": 1,
-      "poster_url": "https://image.tmdb.org/t/p/w500/qXekTarZKRrVfnBwhS6xevt6BGU.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/bFFCguIgkZnGGiuyTHUGXrZCykg.jpg",
       "Director": "Anthony Russo, Joe Russo",
       "tmdb_id": 299534,
       "poster_path": "/qXekTarZKRrVfnBwhS6xevt6BGU.jpg",
@@ -11183,7 +11183,7 @@
       "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-hunger-games-sunrise-on-the-reaping/",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://image.tmdb.org/t/p/w500/2crlvf4VsSQORysk1A8o2jBUduI.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/y7ERc0si7ofoInHxf7D9l3s7JpQ.jpg",
       "tmdb_id": 1300968,
       "poster_path": "/2crlvf4VsSQORysk1A8o2jBUduI.jpg",
       "Director": "Francis Lawrence",
@@ -11257,8 +11257,16 @@
       "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-great-dictator/",
       "Rating": 2.0,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/film-poster/5/1/2/3/8/51238-the-great-dictator-0-600-0-900-crop.jpg?v=77c9151f10",
-      "tmdb_id": 914
+      "poster_url": "https://image.tmdb.org/t/p/w500/rt9S0Xq7tWtTgZF8P4LDJbOUIkC.jpg",
+      "tmdb_id": 914,
+      "poster_path": "/rt9S0Xq7tWtTgZF8P4LDJbOUIkC.jpg",
+      "Director": "Charlie Chaplin",
+      "Actors": "Charlie Chaplin, Paulette Goddard, Jack Oakie, Reginald Gardiner",
+      "Genres": [
+        "Comédie",
+        "Guerre"
+      ],
+      "Runtime": 126
     }
   ],
   "diary": [
@@ -17535,7 +17543,15 @@
       "Tags": [],
       "Review": ".\n\nOkay, je capte l'idée, la morale, etc., mais qu'est-ce que c'est long. L'histoire, les personnages et le message autour du film auraient largement pu être raccourcis et avoir tout autant d'impact. Certaines scènes sont drôles, d'autres sont dramatiques et ça passe bien, mais je trouve au final dommage de se moquer autant des nazis et d'Hitler pour un film aussi long, qui ne touche au fond que par une morale de comédie qui n'est plus vraiment d'actualité.\n\nLe tourner au ridicule, comme avec la scène du ballon-monde, montre bien ses choix catastrophiques et dangereuses pour le monde, et sa tentative d'être le dictateur du monde, ça fonctionne bien, mais ça ne m'a pas touché tant que ça. Les personnages ne sont pas mauvais, ils sont même intéressants, mais c'est vers les endroits dans lesquels ils sont amenés scénaristiquement qui me posent problème, ça tournait en rond un peu au milieu du film, et le discours aurait eu autant d'impact s'il avait été fait à 1h30 plutôt que de nous taquiner pendant 1h50 sur les mêmes vannes et blagues, parfois subtiles, parfois forcées comme les gardes qui viennent et repartent pour les juifs.\n\nHeureusement, le discours de fin est sûrement LE discours du siècle : c'est fort, c'est enrichissant et surtout encore d'actualité, un vrai message de libération pour le monde entier, surtout qu'il faut rappeler aux gens ce qu'il s'est passé durant cette guerre. C'est clairement la consécration de ce qu'a vécu le personnage tout au long du film, se faisant passer pour un \"idiot\" alors qu'il est la personne qui comprend le mieux le monde et ses occupants.",
       "poster_url": "https://a.ltrbxd.com/resized/film-poster/5/1/2/3/8/51238-the-great-dictator-0-600-0-900-crop.jpg?v=77c9151f10",
-      "tmdb_id": 914
+      "tmdb_id": 914,
+      "poster_path": "/rt9S0Xq7tWtTgZF8P4LDJbOUIkC.jpg",
+      "Director": "Charlie Chaplin",
+      "Actors": "Charlie Chaplin, Paulette Goddard, Jack Oakie, Reginald Gardiner",
+      "Genres": [
+        "Comédie",
+        "Guerre"
+      ],
+      "Runtime": 126
     }
   ]
 }
