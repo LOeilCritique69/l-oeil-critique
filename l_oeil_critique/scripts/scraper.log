@@ -1538,3 +1538,45 @@
 2026-11-30 07:03:05,620 [INFO] Scraping TMDb terminé (0 items)
 2026-11-30 07:03:05,620 [INFO] 0 articles retenus pour ce run
 2026-11-30 07:03:05,620 [INFO] Aucun article à écrire, arrêt
+2026-11-30 20:57:25,478 [INFO] ==== Début du script bandes-annonces ====
+2026-11-30 20:57:25,484 [INFO] Chargement du log depuis /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/scripts/bande_annonces_log.json
+2026-11-30 20:57:25,485 [INFO] 1737 identifiants chargés depuis le log
+2026-11-30 20:57:25,485 [INFO] Mode quotidien (ÉTAPE 2) — recherche des nouveautés du jour uniquement.
+2026-11-30 20:57:26,095 [INFO] Démarrage scraping CineHorizons...
+2026-11-30 20:57:27,983 [INFO] Page CineHorizons chargée: https://www.cinehorizons.net/bandes-annonces-prochains-films
+2026-11-30 20:57:28,190 [INFO] 10 blocs détectés sur la page 1
+2026-11-30 20:57:28,192 [INFO] Extraction détails CineHorizons pour Mystik
+2026-11-30 20:57:29,177 [INFO] Article ajouté CineHorizons: Mystik
+2026-11-30 20:57:29,703 [INFO] Page CineHorizons chargée: https://www.cinehorizons.net/bandes-annonces-prochains-films?page=1
+2026-11-30 20:57:29,792 [INFO] 10 blocs détectés sur la page 2
+2026-11-30 20:57:29,795 [INFO] Aucune nouveauté sur cette page, on arrête la pagination CineHorizons
+2026-11-30 20:57:29,795 [INFO] Scraping CineHorizons terminé (1 items)
+2026-11-30 20:57:29,795 [INFO] Démarrage scraping Allociné (films)...
+2026-11-30 20:57:30,229 [INFO] Page Allociné chargée: https://www.allocine.fr/video/bandes-annonces/plus-recentes/
+2026-11-30 20:57:30,285 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-11-30 20:57:30,285 [INFO] Scraping Allociné (films) terminé (0 items)
+2026-11-30 20:57:30,285 [INFO] Démarrage scraping Allociné (séries)...
+2026-11-30 20:57:31,277 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/
+2026-11-30 20:57:33,760 [INFO] Article ajouté Allociné (serie): Einstein (saison 1)
+2026-11-30 20:57:35,645 [INFO] Article ajouté Allociné (serie): Heated Rivalry (saison 1)
+2026-11-30 20:57:36,157 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/?page=2
+2026-11-30 20:57:36,253 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-11-30 20:57:36,253 [INFO] Scraping Allociné (séries) terminé (2 items)
+2026-11-30 20:57:36,322 [INFO] Démarrage scraping TMDb...
+2026-11-30 20:57:36,358 [INFO] 20 films récupérés depuis TMDb (upcoming, page 1/4)
+2026-11-30 20:57:36,435 [INFO] 20 films récupérés depuis TMDb (upcoming, page 2/4)
+2026-11-30 20:57:36,528 [INFO] 20 films récupérés depuis TMDb (upcoming, page 3/4)
+2026-11-30 20:57:38,343 [INFO] 2 films récupérés depuis TMDb (upcoming, page 4/4)
+2026-11-30 20:57:38,420 [INFO] 20 films récupérés depuis TMDb (now_playing, page 1/10)
+2026-11-30 20:57:38,486 [INFO] 20 films récupérés depuis TMDb (now_playing, page 2/10)
+2026-11-30 20:57:38,531 [INFO] 20 films récupérés depuis TMDb (now_playing, page 3/10)
+2026-11-30 20:57:38,904 [INFO] 20 films récupérés depuis TMDb (now_playing, page 4/10)
+2026-11-30 20:57:39,566 [INFO] 20 films récupérés depuis TMDb (now_playing, page 5/10)
+2026-11-30 20:57:39,736 [INFO] Article ajouté TMDb (now_playing): The Influencer
+2026-11-30 20:57:39,801 [INFO] Scraping TMDb terminé (1 items)
+2026-11-30 20:57:39,801 [INFO] 4 articles retenus pour ce run
+2026-11-30 20:57:39,896 [INFO] 2885 articles sauvegardés dans /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/bande_annonces_blocs.html
+2026-11-30 20:57:39,896 [INFO] Sauvegarde du log avec 1741 identifiants
+2026-11-30 20:57:39,897 [INFO] Poussée automatique FORCÉE vers GitHub...
+2026-11-30 20:57:39,944 [INFO] Rien à commiter, le répertoire est propre.
+2026-11-30 20:57:39,944 [INFO] ==== Fin du script bandes-annonces ====
