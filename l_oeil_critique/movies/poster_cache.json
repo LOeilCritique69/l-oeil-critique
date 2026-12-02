@@ -636,5 +636,18 @@
       "Thriller"
     ],
     "Runtime": 86
+  },
+  "dragon ball z: the history of trunks|1993": {
+    "tmdb_id": 39324,
+    "poster_path": "/gXBDrxiPFhk90vw0nejMfwcJBTy.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/gXBDrxiPFhk90vw0nejMfwcJBTy.jpg",
+    "Director": "上田芳裕",
+    "Actors": "Masako Nozawa, Mayumi Tanaka, Hiromi Tsuru, Ryō Horikawa",
+    "Genres": [
+      "Animation",
+      "Action",
+      "Science-Fiction"
+    ],
+    "Runtime": 48
   }
 }

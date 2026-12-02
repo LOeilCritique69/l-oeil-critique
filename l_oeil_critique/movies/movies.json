@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T09:49:08Z",
+  "generated_at": "2026-12-02T07:42:46Z",
   "catalog": [
     {
       "Name": "300",
@@ -11267,6 +11267,25 @@
         "Guerre"
       ],
       "Runtime": 126
+    },
+    {
+      "Name": "Dragon Ball Z: The History of Trunks",
+      "Year": 1993,
+      "Date": "2026-12-01",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/dragon-ball-z-the-history-of-trunks/",
+      "Rating": 3.0,
+      "RewatchCount": 1,
+      "tmdb_id": 39324,
+      "poster_path": "/gXBDrxiPFhk90vw0nejMfwcJBTy.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/gXBDrxiPFhk90vw0nejMfwcJBTy.jpg",
+      "Director": "上田芳裕",
+      "Actors": "Masako Nozawa, Mayumi Tanaka, Hiromi Tsuru, Ryō Horikawa",
+      "Genres": [
+        "Animation",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 48
     }
   ],
   "diary": [
@@ -17552,6 +17571,28 @@
         "Guerre"
       ],
       "Runtime": 126
+    },
+    {
+      "Name": "Dragon Ball Z: The History of Trunks",
+      "Year": 1993,
+      "Date": "2026-12-01",
+      "LoggedDate": "2026-12-02",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/dragon-ball-z-the-history-of-trunks/",
+      "Rating": 3.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "AURA",
+      "tmdb_id": 39324,
+      "poster_path": "/gXBDrxiPFhk90vw0nejMfwcJBTy.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/gXBDrxiPFhk90vw0nejMfwcJBTy.jpg",
+      "Director": "上田芳裕",
+      "Actors": "Masako Nozawa, Mayumi Tanaka, Hiromi Tsuru, Ryō Horikawa",
+      "Genres": [
+        "Animation",
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 48
     }
   ]
 }
