@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T07:42:46Z",
+  "generated_at": "2026-12-03T09:57:37Z",
   "catalog": [
     {
       "Name": "300",
@@ -11286,6 +11286,53 @@
         "Science-Fiction"
       ],
       "Runtime": 48
+    },
+    {
+      "Name": "The Notebook",
+      "Year": 2004,
+      "Date": "2026-12-02",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-notebook/",
+      "Rating": 3.0,
+      "RewatchCount": 1,
+      "tmdb_id": 11036,
+      "poster_path": "/t3TvNqHTLU1pMVdjG3lF7dSiG8s.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/t3TvNqHTLU1pMVdjG3lF7dSiG8s.jpg",
+      "Director": "Nick Cassavetes",
+      "Actors": "Ryan Gosling, Rachel McAdams, Gena Rowlands, James Garner",
+      "Genres": [
+        "Romance",
+        "Drame"
+      ],
+      "Runtime": 123
+    },
+    {
+      "Name": "Marvel's Ant-Man",
+      "Year": 2017,
+      "Date": "2026-12-02",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/marvels-ant-man/",
+      "Rating": 1.5,
+      "RewatchCount": 1,
+      "poster_url": "https://a.ltrbxd.com/resized/film-poster/7/7/3/8/2/3/773823-marvels-ant-man-0-600-0-900-crop.jpg?v=2fd2baea0a"
+    },
+    {
+      "Name": "CENDRES",
+      "Year": 2024,
+      "Date": "2026-12-02",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/cendres-2024/",
+      "Rating": 2.0,
+      "RewatchCount": 1,
+      "poster_url": "https://a.ltrbxd.com/resized/film-poster/1/0/8/7/5/3/5/1087535-cendres-0-600-0-900-crop.jpg?v=f18063c16e",
+      "tmdb_id": 1202702
+    },
+    {
+      "Name": "Room to dream",
+      "Year": 2025,
+      "Date": "2026-12-02",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/room-to-dream/",
+      "Rating": 1.0,
+      "RewatchCount": 1,
+      "poster_url": "https://a.ltrbxd.com/resized/film-poster/1/3/6/5/6/8/4/1365684-room-to-dream-0-600-0-900-crop.jpg?v=86cd70c089",
+      "tmdb_id": 1489225
     }
   ],
   "diary": [
@@ -17593,6 +17640,65 @@
         "Science-Fiction"
       ],
       "Runtime": 48
+    },
+    {
+      "Name": "The Notebook",
+      "Year": 2004,
+      "Date": "2026-12-02",
+      "LoggedDate": "2026-12-03",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-notebook/",
+      "Rating": 3.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Christine Palmer qui trompe Cyclop avec Ghost Rider c'etait pas dans mon bingo",
+      "tmdb_id": 11036,
+      "poster_path": "/t3TvNqHTLU1pMVdjG3lF7dSiG8s.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/t3TvNqHTLU1pMVdjG3lF7dSiG8s.jpg",
+      "Director": "Nick Cassavetes",
+      "Actors": "Ryan Gosling, Rachel McAdams, Gena Rowlands, James Garner",
+      "Genres": [
+        "Romance",
+        "Drame"
+      ],
+      "Runtime": 123
+    },
+    {
+      "Name": "Marvel's Ant-Man",
+      "Year": 2017,
+      "Date": "2026-12-02",
+      "LoggedDate": "2026-12-03",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/marvels-ant-man/",
+      "Rating": 1.5,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "omg",
+      "poster_url": "https://a.ltrbxd.com/resized/film-poster/7/7/3/8/2/3/773823-marvels-ant-man-0-600-0-900-crop.jpg?v=2fd2baea0a"
+    },
+    {
+      "Name": "CENDRES",
+      "Year": 2024,
+      "Date": "2026-12-02",
+      "LoggedDate": "2026-12-03",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/cendres-2024/",
+      "Rating": 2.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Watched on Wednesday December 2, 2026.",
+      "poster_url": "https://a.ltrbxd.com/resized/film-poster/1/0/8/7/5/3/5/1087535-cendres-0-600-0-900-crop.jpg?v=f18063c16e",
+      "tmdb_id": 1202702
+    },
+    {
+      "Name": "Room to dream",
+      "Year": 2025,
+      "Date": "2026-12-02",
+      "LoggedDate": "2026-12-03",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/room-to-dream/",
+      "Rating": 1.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Watched on Wednesday December 2, 2026.",
+      "poster_url": "https://a.ltrbxd.com/resized/film-poster/1/3/6/5/6/8/4/1365684-room-to-dream-0-600-0-900-crop.jpg?v=86cd70c089",
+      "tmdb_id": 1489225
     }
   ]
 }

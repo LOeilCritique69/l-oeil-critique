@@ -1683,3 +1683,49 @@
 2026-12-02 07:42:42,948 [INFO] Poussée automatique FORCÉE vers GitHub...
 2026-12-02 07:42:42,982 [INFO] Rien à commiter, le répertoire est propre.
 2026-12-02 07:42:42,982 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-03 09:57:04,272 [INFO] ==== Début du script bandes-annonces ====
+2026-12-03 09:57:04,321 [INFO] Chargement du log depuis /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/scripts/bande_annonces_log.json
+2026-12-03 09:57:04,322 [INFO] 1762 identifiants chargés depuis le log
+2026-12-03 09:57:04,322 [INFO] Mode quotidien (ÉTAPE 2) — recherche des nouveautés du jour uniquement.
+2026-12-03 09:57:05,753 [INFO] Démarrage scraping CineHorizons...
+2026-12-03 09:57:07,964 [INFO] Page CineHorizons chargée: https://www.cinehorizons.net/bandes-annonces-prochains-films
+2026-12-03 09:57:08,079 [INFO] 10 blocs détectés sur la page 1
+2026-12-03 09:57:08,080 [INFO] Extraction détails CineHorizons pour Star Wars : Strafighter
+2026-12-03 09:57:08,884 [INFO] Article ajouté CineHorizons: Star Wars : Strafighter
+2026-12-03 09:57:10,150 [INFO] Page CineHorizons chargée: https://www.cinehorizons.net/bandes-annonces-prochains-films?page=1
+2026-12-03 09:57:10,200 [INFO] 10 blocs détectés sur la page 2
+2026-12-03 09:57:10,201 [INFO] Aucune nouveauté sur cette page, on arrête la pagination CineHorizons
+2026-12-03 09:57:10,201 [INFO] Scraping CineHorizons terminé (1 items)
+2026-12-03 09:57:10,201 [INFO] Démarrage scraping Allociné (films)...
+2026-12-03 09:57:12,105 [INFO] Page Allociné chargée: https://www.allocine.fr/video/bandes-annonces/plus-recentes/
+2026-12-03 09:57:12,144 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-12-03 09:57:12,144 [INFO] Scraping Allociné (films) terminé (0 items)
+2026-12-03 09:57:12,144 [INFO] Démarrage scraping Allociné (séries)...
+2026-12-03 09:57:13,360 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/
+2026-12-03 09:57:17,276 [INFO] Article ajouté Allociné (serie): The Interrogator (saison 1)
+2026-12-03 09:57:20,276 [INFO] Article ajouté Allociné (serie): Memory Of A Killer (saison 2)
+2026-12-03 09:57:22,932 [INFO] Article ajouté Allociné (serie): Murder In A Small Town (saison 3)
+2026-12-03 09:57:25,590 [INFO] Article ajouté Allociné (serie): Loups Garous (saison 3)
+2026-12-03 09:57:28,124 [INFO] Article ajouté Allociné (serie): La Cage (saison 2)
+2026-12-03 09:57:29,233 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/?page=2
+2026-12-03 09:57:29,279 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-12-03 09:57:29,279 [INFO] Scraping Allociné (séries) terminé (5 items)
+2026-12-03 09:57:29,337 [INFO] Démarrage scraping TMDb...
+2026-12-03 09:57:29,461 [INFO] 20 films récupérés depuis TMDb (upcoming, page 1/3)
+2026-12-03 09:57:29,589 [INFO] Article ajouté TMDb (upcoming): Roma Elastica
+2026-12-03 09:57:29,631 [INFO] 20 films récupérés depuis TMDb (upcoming, page 2/3)
+2026-12-03 09:57:29,763 [INFO] Article ajouté TMDb (upcoming): Jeff Panacloc : À la poursuite de Jean-Marc
+2026-12-03 09:57:30,541 [INFO] 10 films récupérés depuis TMDb (upcoming, page 3/3)
+2026-12-03 09:57:31,201 [INFO] 20 films récupérés depuis TMDb (now_playing, page 1/10)
+2026-12-03 09:57:31,331 [INFO] Article ajouté TMDb (now_playing): Puella Magi Madoka Magica Le Film - La Nuit de Walpurgis : Ressuscitée
+2026-12-03 09:57:31,378 [INFO] 20 films récupérés depuis TMDb (now_playing, page 2/10)
+2026-12-03 09:57:31,592 [INFO] 20 films récupérés depuis TMDb (now_playing, page 3/10)
+2026-12-03 09:57:31,853 [INFO] 20 films récupérés depuis TMDb (now_playing, page 4/10)
+2026-12-03 09:57:32,400 [INFO] 20 films récupérés depuis TMDb (now_playing, page 5/10)
+2026-12-03 09:57:33,379 [INFO] Scraping TMDb terminé (3 items)
+2026-12-03 09:57:33,379 [INFO] 9 articles retenus pour ce run
+2026-12-03 09:57:33,442 [INFO] 2915 articles sauvegardés dans /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/bande_annonces_blocs.html
+2026-12-03 09:57:33,442 [INFO] Sauvegarde du log avec 1771 identifiants
+2026-12-03 09:57:33,504 [INFO] Poussée automatique FORCÉE vers GitHub...
+2026-12-03 09:57:33,649 [INFO] Rien à commiter, le répertoire est propre.
+2026-12-03 09:57:33,649 [INFO] ==== Fin du script bandes-annonces ====
