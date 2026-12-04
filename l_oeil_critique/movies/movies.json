@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T07:05:54Z",
+  "generated_at": "2026-12-04T16:43:54Z",
   "catalog": [
     {
       "Name": "300",
@@ -11352,6 +11352,24 @@
         "Science-Fiction"
       ],
       "Runtime": 29
+    },
+    {
+      "Name": "Little Fockers",
+      "Year": 2010,
+      "Date": "2026-12-04",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/little-fockers/",
+      "Rating": 3.0,
+      "RewatchCount": 1,
+      "tmdb_id": 39451,
+      "poster_path": "/7xf3dNv6fkyHrWSNTSRCMmfIQtB.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/7xf3dNv6fkyHrWSNTSRCMmfIQtB.jpg",
+      "Director": "Paul Weitz",
+      "Actors": "Ben Stiller, Robert De Niro, Teri Polo, Owen Wilson",
+      "Genres": [
+        "Comédie",
+        "Romance"
+      ],
+      "Runtime": 105
     }
   ],
   "diary": [
@@ -17740,6 +17758,27 @@
         "Science-Fiction"
       ],
       "Runtime": 29
+    },
+    {
+      "Name": "Little Fockers",
+      "Year": 2010,
+      "Date": "2026-12-04",
+      "LoggedDate": "2026-12-04",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/little-fockers/",
+      "Rating": 3.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "c'est drole",
+      "tmdb_id": 39451,
+      "poster_path": "/7xf3dNv6fkyHrWSNTSRCMmfIQtB.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/7xf3dNv6fkyHrWSNTSRCMmfIQtB.jpg",
+      "Director": "Paul Weitz",
+      "Actors": "Ben Stiller, Robert De Niro, Teri Polo, Owen Wilson",
+      "Genres": [
+        "Comédie",
+        "Romance"
+      ],
+      "Runtime": 105
     }
   ]
 }
