@@ -1809,3 +1809,38 @@
 2026-12-04 16:43:48,646 [INFO] Poussée automatique FORCÉE vers GitHub...
 2026-12-04 16:43:48,711 [INFO] Rien à commiter, le répertoire est propre.
 2026-12-04 16:43:48,711 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-04 23:40:58,762 [INFO] ==== Début du script bandes-annonces ====
+2026-12-04 23:40:58,767 [INFO] Chargement du log depuis /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/scripts/bande_annonces_log.json
+2026-12-04 23:40:58,767 [INFO] 1781 identifiants chargés depuis le log
+2026-12-04 23:40:58,767 [INFO] Mode quotidien (ÉTAPE 2) — recherche des nouveautés du jour uniquement.
+2026-12-04 23:40:59,152 [INFO] Démarrage scraping CineHorizons...
+2026-12-04 23:41:01,954 [INFO] Page CineHorizons chargée: https://www.cinehorizons.net/bandes-annonces-prochains-films
+2026-12-04 23:41:02,061 [INFO] 10 blocs détectés sur la page 1
+2026-12-04 23:41:02,062 [INFO] Aucune nouveauté sur cette page, on arrête la pagination CineHorizons
+2026-12-04 23:41:02,062 [INFO] Scraping CineHorizons terminé (0 items)
+2026-12-04 23:41:02,062 [INFO] Démarrage scraping Allociné (films)...
+2026-12-04 23:41:02,732 [INFO] Page Allociné chargée: https://www.allocine.fr/video/bandes-annonces/plus-recentes/
+2026-12-04 23:41:02,763 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-12-04 23:41:02,763 [INFO] Scraping Allociné (films) terminé (0 items)
+2026-12-04 23:41:02,763 [INFO] Démarrage scraping Allociné (séries)...
+2026-12-04 23:41:02,996 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/
+2026-12-04 23:41:07,424 [INFO] Article ajouté Allociné (serie): Kennedy (saison 1)
+2026-12-04 23:41:08,071 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/?page=2
+2026-12-04 23:41:08,110 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-12-04 23:41:08,110 [INFO] Scraping Allociné (séries) terminé (1 items)
+2026-12-04 23:41:08,154 [INFO] Démarrage scraping TMDb...
+2026-12-04 23:41:08,325 [INFO] 20 films récupérés depuis TMDb (upcoming, page 1/3)
+2026-12-04 23:41:08,591 [INFO] 20 films récupérés depuis TMDb (upcoming, page 2/3)
+2026-12-04 23:41:09,327 [INFO] 11 films récupérés depuis TMDb (upcoming, page 3/3)
+2026-12-04 23:41:10,929 [INFO] 20 films récupérés depuis TMDb (now_playing, page 1/10)
+2026-12-04 23:41:11,016 [INFO] 20 films récupérés depuis TMDb (now_playing, page 2/10)
+2026-12-04 23:41:11,570 [INFO] 20 films récupérés depuis TMDb (now_playing, page 3/10)
+2026-12-04 23:41:11,960 [INFO] 20 films récupérés depuis TMDb (now_playing, page 4/10)
+2026-12-04 23:41:12,839 [INFO] 20 films récupérés depuis TMDb (now_playing, page 5/10)
+2026-12-04 23:41:13,872 [INFO] Scraping TMDb terminé (0 items)
+2026-12-04 23:41:13,872 [INFO] 1 articles retenus pour ce run
+2026-12-04 23:41:13,924 [INFO] 2926 articles sauvegardés dans /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/bande_annonces_blocs.html
+2026-12-04 23:41:13,924 [INFO] Sauvegarde du log avec 1782 identifiants
+2026-12-04 23:41:13,925 [INFO] Poussée automatique FORCÉE vers GitHub...
+2026-12-04 23:41:13,955 [INFO] Rien à commiter, le répertoire est propre.
+2026-12-04 23:41:13,955 [INFO] ==== Fin du script bandes-annonces ====

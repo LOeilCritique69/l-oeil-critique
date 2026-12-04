@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T16:43:54Z",
+  "generated_at": "2026-12-04T23:41:19Z",
   "catalog": [
     {
       "Name": "300",
@@ -11370,6 +11370,25 @@
         "Romance"
       ],
       "Runtime": 105
+    },
+    {
+      "Name": "Corpse Bride",
+      "Year": 2005,
+      "Date": "2026-12-04",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/corpse-bride/",
+      "Rating": 3.0,
+      "RewatchCount": 1,
+      "tmdb_id": 3933,
+      "poster_path": "/7JcwGSEvPEPbp09zDk1FyNmcofA.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/7JcwGSEvPEPbp09zDk1FyNmcofA.jpg",
+      "Director": "Mike Johnson, Tim Burton",
+      "Actors": "Johnny Depp, Helena Bonham Carter, Emily Watson, Tracey Ullman",
+      "Genres": [
+        "Romance",
+        "Fantastique",
+        "Animation"
+      ],
+      "Runtime": 75
     }
   ],
   "diary": [
@@ -17779,6 +17798,28 @@
         "Romance"
       ],
       "Runtime": 105
+    },
+    {
+      "Name": "Corpse Bride",
+      "Year": 2005,
+      "Date": "2026-12-04",
+      "LoggedDate": "2026-12-05",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/corpse-bride/",
+      "Rating": 3.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "vraiment sympa",
+      "tmdb_id": 3933,
+      "poster_path": "/7JcwGSEvPEPbp09zDk1FyNmcofA.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/7JcwGSEvPEPbp09zDk1FyNmcofA.jpg",
+      "Director": "Mike Johnson, Tim Burton",
+      "Actors": "Johnny Depp, Helena Bonham Carter, Emily Watson, Tracey Ullman",
+      "Genres": [
+        "Romance",
+        "Fantastique",
+        "Animation"
+      ],
+      "Runtime": 75
     }
   ]
 }

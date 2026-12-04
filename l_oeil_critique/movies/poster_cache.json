@@ -697,5 +697,18 @@
       "Romance"
     ],
     "Runtime": 105
+  },
+  "corpse bride|2005": {
+    "tmdb_id": 3933,
+    "poster_path": "/7JcwGSEvPEPbp09zDk1FyNmcofA.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/7JcwGSEvPEPbp09zDk1FyNmcofA.jpg",
+    "Director": "Mike Johnson, Tim Burton",
+    "Actors": "Johnny Depp, Helena Bonham Carter, Emily Watson, Tracey Ullman",
+    "Genres": [
+      "Romance",
+      "Fantastique",
+      "Animation"
+    ],
+    "Runtime": 75
   }
 }
