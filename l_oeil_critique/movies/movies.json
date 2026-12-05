@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T06:45:58Z",
+  "generated_at": "2026-12-05T16:11:48Z",
   "catalog": [
     {
       "Name": "300",
@@ -11389,6 +11389,25 @@
         "Animation"
       ],
       "Runtime": 75
+    },
+    {
+      "Name": "Dragon Ball Z: Super Android 13!",
+      "Year": 1992,
+      "Date": "2026-12-05",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/dragon-ball-z-super-android-13/",
+      "Rating": 3.0,
+      "RewatchCount": 1,
+      "tmdb_id": 39104,
+      "poster_path": "/gX7dECPXIi9xhfVVwOiFktBcHHz.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/gX7dECPXIi9xhfVVwOiFktBcHHz.jpg",
+      "Director": "西尾大介",
+      "Actors": "Masako Nozawa, Ryō Horikawa, Takeshi Kusao, Toshio Furukawa",
+      "Genres": [
+        "Action",
+        "Animation",
+        "Science-Fiction"
+      ],
+      "Runtime": 45
     }
   ],
   "diary": [
@@ -17820,6 +17839,28 @@
         "Animation"
       ],
       "Runtime": 75
+    },
+    {
+      "Name": "Dragon Ball Z: Super Android 13!",
+      "Year": 1992,
+      "Date": "2026-12-05",
+      "LoggedDate": "2026-12-06",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/dragon-ball-z-super-android-13/",
+      "Rating": 3.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Génial",
+      "tmdb_id": 39104,
+      "poster_path": "/gX7dECPXIi9xhfVVwOiFktBcHHz.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/gX7dECPXIi9xhfVVwOiFktBcHHz.jpg",
+      "Director": "西尾大介",
+      "Actors": "Masako Nozawa, Ryō Horikawa, Takeshi Kusao, Toshio Furukawa",
+      "Genres": [
+        "Action",
+        "Animation",
+        "Science-Fiction"
+      ],
+      "Runtime": 45
     }
   ]
 }
