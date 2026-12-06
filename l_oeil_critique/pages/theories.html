@@ -54,6 +54,13 @@
             border-radius: 2px;
         }
         .review-card__video-badge::before { content: "▶"; color: var(--brass, #b08d3f); }
+    
+        /* Correctif cartes : la règle globale .review-card__title { margin: -1.6rem 0 0.4rem }
+           remonte le titre sous le badge « Théorie » dès qu'il tient sur 2 lignes.
+           Ici le badge passe au-dessus du titre, dans le flux normal. */
+        .lp-page .review-card__content { justify-content: flex-start; }
+        .lp-page .review-card__type { align-self: flex-start; margin-bottom: 0.6rem; }
+        .lp-page .review-card__title { margin: 0 0 0.4rem; }
     </style>
 </link></link></link></link><meta content="Théories – L'Œil Critique" property="og:title"/><meta content="Accueil/Théories" property="og:description"/><meta content="../assets/img/theories/d23-2026/cover-bilan.jpg" property="og:image"/><meta content="website" property="og:type"/><meta content="fr_FR" property="og:locale"/><meta content="summary_large_image" name="twitter:card"/><meta content="https://www.l-oeil-critique.com/pages/theories.html" property="og:url"/><link href="https://www.l-oeil-critique.com/pages/theories.html" rel="canonical"/></head>
 <body class="lp-page">
@@ -65,6 +72,21 @@
 </div>
 <section class="reviews-list" id="theories">
 <div class="reviews-list__grid">
+    <article class="review-card">
+        <a class="review-card__link" href="../articles/theories/Avengers-Doomsday-nos-predictions.html">
+            <div class="review-card__image-wrap">
+            <img alt="Avengers: Doomsday" class="review-card__image" src="../assets/img/theories/doomsday/cover.jpg"/>
+            </div>
+            <div class="review-card__content">
+            <span class="review-card__type film">Théorie</span>
+            <h3 class="review-card__title">Avengers: Doomsday : 12 théories</h3>
+            <p class="review-card__meta">Par L'oeil critique • 06/12/2026</p>
+            <p class="review-card__summary"><strong>Doom, Kang, Loki, Tobey…</strong> Mes prédictions classées de la plus solide au simple pari.</p>
+            <span class="review-card__read-more">Lire la théorie</span>
+            </div>
+        </a>
+    </article>
+
 <article class="review-card">
 <a class="review-card__link" href="../articles/theories/D23-2026-bilan-predictions.html">
 <div class="review-card__image-wrap" style="position:relative;">

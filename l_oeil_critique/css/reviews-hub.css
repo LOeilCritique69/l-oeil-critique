@@ -1,0 +1,340 @@
+/* ==========================================================================
+   L'ŒIL CRITIQUE — Page Critiques · reviews-hub.css  (« Salle noire »)
+   --------------------------------------------------------------------------
+   À charger APRÈS chef_d_oeuvre.css, uniquement dans reviews.html.
+   Redessine les trois blocs de la page : hero-duo, hub-nav, bloc Letterboxd.
+   Ne redéclare aucun token (valeurs de repli = thème « Salle noire »).
+
+   Corrige au passage :
+   - la grille du hub (3 colonnes pour 4 cartes → une carte orpheline)
+   - les eyebrows bleu/orange foncé, illisibles sur fond noir
+   - le bloc Letterboxd, centré et sans hiérarchie
+   ========================================================================== */
+
+/* ==========================================================================
+   1. HERO DUO — un film + une série
+   ========================================================================== */
+.hero-duo {
+  min-height: clamp(28rem, 62vh, 36rem);
+  border-bottom: 1px solid var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
+}
+
+.hero-duo__panel {
+  padding: clamp(1.75rem, 4vw, 3rem);
+}
+
+/* Voile : plus dense en bas pour la lisibilité, léger en haut pour l'image */
+.hero-duo__panel::before {
+  background:
+    linear-gradient(to top, rgba(13, 14, 18, 0.95) 6%, rgba(13, 14, 18, 0.35) 58%, rgba(13, 14, 18, 0.5)),
+    linear-gradient(90deg, rgba(13, 14, 18, 0.35), transparent 55%);
+  transition: opacity 0.4s ease;
+}
+
+.hero-duo__panel:hover::before { opacity: 0.88; }
+
+/* Perforations de pellicule en pied de panneau */
+.hero-duo__panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background-image: repeating-linear-gradient(90deg, var(--ink, #0d0e12) 0 8px, transparent 8px 20px);
+  opacity: 0.85;
+  z-index: 1;
+}
+
+.hero-duo__content {
+  max-width: 34rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Pastille « ticket » : mono, filet laiton, plus de pilule colorée */
+.hero-duo__badge {
+  margin-bottom: 1rem;
+  padding: 0.3rem 0.7rem;
+  background: rgba(13, 14, 18, 0.7) !important;
+  border: 1px solid var(--brass, #d4a949);
+  border-radius: 2px;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--brass-light, #ecc875);
+}
+
+.hero-duo__panel--film .hero-duo__badge::before,
+.hero-duo__panel--series .hero-duo__badge::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  vertical-align: 0.08em;
+}
+
+.hero-duo__panel--film .hero-duo__badge::before { background: var(--badge-film, #7fb3ff); }
+.hero-duo__panel--series .hero-duo__badge::before { background: var(--badge-serie, #ff9f7f); }
+
+.hero-duo__title {
+  margin-bottom: 0.8rem;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  text-transform: none;
+  color: var(--paper, #f2ede2);
+}
+
+.hero-duo__summary {
+  margin-bottom: 1.5rem;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--paper-soft, #8d93a0);
+  opacity: 1;
+}
+
+.hero-duo__summary strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  color: var(--paper, #f2ede2);
+}
+
+/* ==========================================================================
+   2. HUB DE NAVIGATION — Films · Séries · Jeux vidéo · Tier lists
+   ========================================================================== */
+.hub-nav {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2rem);
+}
+
+.hub-nav__intro {
+  max-width: 44rem;
+  margin: 0 auto 2.5rem;
+}
+
+.hub-nav__title {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--paper, #f2ede2);
+}
+
+.hub-nav__subtitle {
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--paper-soft, #8d93a0);
+}
+
+/* 4 cartes : 4 colonnes en large, 2×2 en moyen, 1 colonne en mobile */
+.hub-nav__grid {
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  max-width: none;
+  gap: 1.1rem;
+  counter-reset: hub;
+}
+
+.hub-nav__card {
+  counter-increment: hub;
+  min-height: 230px;
+  padding: 1.6rem 1.5rem 1.4rem;
+  background: var(--ink-2, #16181f);
+  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  border-radius: var(--radius-lg, 8px);
+}
+
+/* Repère « PL.01 » façon plan de tournage, en filigrane */
+.hub-nav__card::after {
+  content: "PL." counter(hub, decimal-leading-zero);
+  position: absolute;
+  top: 1.2rem;
+  right: 1.3rem;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--paper-faint, rgba(242, 237, 226, 0.35));
+}
+
+.hub-nav__card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brass, #d4a949);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+
+.hub-nav__eyebrow {
+  margin-bottom: 0.6rem;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  opacity: 1;
+}
+
+/* Eyebrows : versions claires, lisibles sur fond noir */
+.hub-nav__card--films .hub-nav__eyebrow { color: var(--badge-film, #7fb3ff); }
+.hub-nav__card--series .hub-nav__eyebrow { color: var(--badge-serie, #ff9f7f); }
+.hub-nav__card--games .hub-nav__eyebrow { color: var(--brass-light, #ecc875); }
+.hub-nav__card--tierlist .hub-nav__eyebrow { color: var(--velvet-light, #e07a80); }
+
+.hub-nav__card-title {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+  color: var(--paper, #f2ede2);
+}
+
+.hub-nav__cta {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--brass-light, #ecc875);
+}
+
+/* ==========================================================================
+   3. BLOC « REVIEWS & SUIVI DE VISIONNAGE » (+ Letterboxd)
+   ========================================================================== */
+.reviews-list#reviews {
+  max-width: 1240px;
+  padding: 0 clamp(1rem, 4vw, 2rem) clamp(3rem, 6vw, 5rem);
+}
+
+.reviews-unified-block { max-width: none; }
+
+/* Texte à gauche, accès Letterboxd à droite */
+.reviews-unified-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title title"
+    "text  cta"
+    "brand brand";
+  gap: 1.25rem 3rem;
+  align-items: center;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  text-align: left;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(212, 169, 73, 0.09), transparent 45%),
+    var(--ink-2, #16181f);
+  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  border-left: 3px solid var(--brass, #d4a949);
+  border-radius: var(--radius-lg, 8px);
+}
+
+.reviews-unified-title {
+  grid-area: title;
+  margin: 0;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--paper, #f2ede2);
+}
+
+.reviews-unified-text {
+  grid-area: text;
+  max-width: 62ch;
+}
+
+.reviews-unified-text p {
+  margin-bottom: 0.8rem;
+  font-size: 0.97rem;
+  line-height: 1.65;
+  color: var(--paper-soft, #8d93a0);
+}
+
+.reviews-unified-text p:last-child { margin-bottom: 0; }
+
+/* Accès Letterboxd : tuile encadrée plutôt qu'une icône flottante */
+.reviews-unified-cta {
+  grid-area: cta;
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+  padding: 1.1rem;
+  background: var(--ink-3, #1f222b);
+  border: 1px solid var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
+  border-radius: var(--radius-lg, 8px);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.reviews-unified-cta::after {
+  content: "Mes films ↗";
+  display: block;
+  margin-top: 0.7rem;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--brass-light, #ecc875);
+}
+
+.reviews-unified-cta:hover {
+  transform: translateY(-3px);
+  border-color: var(--brass, #d4a949);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+}
+
+.reviews-unified-icon {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  border-radius: 18px;
+}
+
+.reviews-unified-brand {
+  grid-area: brand;
+  margin: 0.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--paper-faint, rgba(242, 237, 226, 0.4));
+}
+
+/* ==========================================================================
+   4. RESPONSIVE & ACCESSIBILITÉ
+   ========================================================================== */
+@media (max-width: 900px) {
+  .hero-duo { min-height: auto; }
+  .hero-duo__panel { min-height: 24rem; }
+  .hub-nav__card { min-height: 190px; }
+
+  .reviews-unified-content {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "title"
+      "text"
+      "cta"
+      "brand";
+    gap: 1.1rem;
+  }
+
+  .reviews-unified-cta { justify-self: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-nav__card,
+  .reviews-unified-cta,
+  .hero-duo__panel::before { transition: none; }
+
+  .hub-nav__card:hover,
+  .reviews-unified-cta:hover { transform: none; }
+}

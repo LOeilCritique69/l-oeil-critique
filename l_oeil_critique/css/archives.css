@@ -1,0 +1,209 @@
+/* ==========================================================================
+   L'ŒIL CRITIQUE — Page Archives · archives.css  (« Salle noire »)
+   --------------------------------------------------------------------------
+   À charger APRÈS chef_d_oeuvre.css, uniquement dans news/Accueil.html.
+   Remplace l'ancien <style> inline, qui :
+   - redéclarait --ink (#2e3440) et écrasait le token global du site ;
+   - posait un fond clair (#ece7df) avec des cartes blanches, puis forçait
+     les titres en blanc (invisibles sur fond clair) ;
+   - chargeait news.css, prévu pour la page d'accueil uniquement.
+   Ne redéclare aucun token : valeurs de repli = thème « Salle noire ».
+   ========================================================================== */
+
+html,
+body {
+  background-color: var(--ink, #0d0e12);
+  color: var(--text, #f2ede2);
+}
+
+.arc {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(4rem, 8vw, 6rem) clamp(1rem, 4vw, 2rem) clamp(3rem, 6vw, 5rem);
+}
+
+/* ==========================================================================
+   1. EN-TÊTE
+   ========================================================================== */
+.arc-head {
+  margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.arc-tag {
+  display: inline-block;
+  margin-bottom: 1.1rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--brass, #d4a949);
+  border-radius: 2px;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass-light, #ecc875);
+}
+
+.arc-title {
+  margin-bottom: 1rem;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  text-transform: none;
+  color: var(--paper, #f2ede2);
+}
+
+.arc-meta {
+  max-width: 46rem;
+  margin: 0 auto;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--paper-soft, #8d93a0);
+}
+
+/* ==========================================================================
+   2. SECTIONS
+   ========================================================================== */
+.arc-sec { margin-top: clamp(3.5rem, 7vw, 5rem); }
+
+.arc-h {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--velvet-light, #e07a80);
+}
+
+/* Filet de pellicule qui prolonge le titre de section */
+.arc-h::after {
+  content: "";
+  flex: 1;
+  height: 8px;
+  margin: 0;
+  border-radius: 0;
+  background-image: repeating-linear-gradient(90deg, var(--line-on-ink-strong, rgba(212, 169, 73, 0.4)) 0 6px, transparent 6px 16px);
+  opacity: 0.5;
+}
+
+/* ==========================================================================
+   3. CARTES D'ACCÈS
+   ========================================================================== */
+.arc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.35rem;
+}
+
+.arc-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink-2, #16181f);
+  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  border-radius: var(--radius-lg, 8px);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.arc-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brass, #d4a949);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+
+.arc-card img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  object-fit: cover;
+  filter: grayscale(25%) contrast(1.04);
+  transition: filter 0.4s ease;
+}
+
+.arc-card:hover img { filter: none; }
+
+.arc-card h3 {
+  margin: 1.1rem 1.25rem 0.45rem;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--paper, #f2ede2);
+}
+
+.arc-card p {
+  flex-grow: 1;
+  margin: 0 1.25rem;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--paper-soft, #8d93a0);
+}
+
+/* ==========================================================================
+   4. BOUTONS
+   ========================================================================== */
+.arc-btn {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 1.1rem 1.25rem 1.25rem;
+  padding: 0.55rem 1.1rem;
+  background: transparent;
+  border: 1px solid var(--brass, #d4a949);
+  border-radius: var(--radius, 4px);
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  color: var(--paper, #f2ede2);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.arc-btn:hover,
+.arc-card:hover .arc-btn {
+  background: var(--brass, #d4a949);
+  color: var(--ink, #0d0e12);
+}
+
+/* ==========================================================================
+   5. NOTE ÉDITORIALE & PIED
+   ========================================================================== */
+.arc-note {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.35rem 1.6rem;
+  background: var(--ink-2, #16181f);
+  border-top: 3px solid var(--velvet, #c23a43);
+  font-size: 1rem;
+  line-height: 1.85;
+  text-align: center;
+  color: var(--paper-soft, #8d93a0);
+}
+
+.arc-foot {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.arc-foot .arc-btn {
+  margin: 0;
+  padding: 0.7rem 1.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-card,
+  .arc-card img,
+  .arc-btn { transition: none; }
+  .arc-card:hover { transform: none; }
+}
