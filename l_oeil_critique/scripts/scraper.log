@@ -1931,3 +1931,38 @@
 2026-12-05 22:57:33,344 [INFO] Scraping TMDb terminé (0 items)
 2026-12-05 22:57:33,344 [INFO] 0 articles retenus pour ce run
 2026-12-05 22:57:33,344 [INFO] Aucun article à écrire, arrêt
+2026-12-06 03:47:16,492 [INFO] ==== Début du script bandes-annonces ====
+2026-12-06 03:47:16,507 [INFO] Chargement du log depuis /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/scripts/bande_annonces_log.json
+2026-12-06 03:47:16,507 [INFO] 1782 identifiants chargés depuis le log
+2026-12-06 03:47:16,507 [INFO] Mode quotidien (ÉTAPE 2) — recherche des nouveautés du jour uniquement.
+2026-12-06 03:47:16,980 [INFO] Démarrage scraping CineHorizons...
+2026-12-06 03:47:19,027 [INFO] Page CineHorizons chargée: https://www.cinehorizons.net/bandes-annonces-prochains-films
+2026-12-06 03:47:19,168 [INFO] 10 blocs détectés sur la page 1
+2026-12-06 03:47:19,169 [INFO] Aucune nouveauté sur cette page, on arrête la pagination CineHorizons
+2026-12-06 03:47:19,169 [INFO] Scraping CineHorizons terminé (0 items)
+2026-12-06 03:47:19,169 [INFO] Démarrage scraping Allociné (films)...
+2026-12-06 03:47:19,582 [INFO] Page Allociné chargée: https://www.allocine.fr/video/bandes-annonces/plus-recentes/
+2026-12-06 03:47:19,916 [INFO] Article ajouté Allociné (film): Le Pape en France, au cœur d'un voyage historique
+2026-12-06 03:47:20,924 [INFO] Page Allociné chargée: https://www.allocine.fr/video/bandes-annonces/plus-recentes/?page=2
+2026-12-06 03:47:20,968 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-12-06 03:47:20,968 [INFO] Scraping Allociné (films) terminé (1 items)
+2026-12-06 03:47:20,968 [INFO] Démarrage scraping Allociné (séries)...
+2026-12-06 03:47:22,089 [INFO] Page Allociné chargée: https://www.allocine.fr/series/video/recentes/
+2026-12-06 03:47:22,153 [INFO] Aucune nouveauté sur cette page, on arrête la pagination Allociné
+2026-12-06 03:47:22,153 [INFO] Scraping Allociné (séries) terminé (0 items)
+2026-12-06 03:47:22,193 [INFO] Démarrage scraping TMDb...
+2026-12-06 03:47:22,242 [INFO] 20 films récupérés depuis TMDb (upcoming, page 1/3)
+2026-12-06 03:47:22,337 [INFO] 20 films récupérés depuis TMDb (upcoming, page 2/3)
+2026-12-06 03:47:22,686 [INFO] 13 films récupérés depuis TMDb (upcoming, page 3/3)
+2026-12-06 03:47:23,792 [INFO] 20 films récupérés depuis TMDb (now_playing, page 1/10)
+2026-12-06 03:47:24,354 [INFO] 20 films récupérés depuis TMDb (now_playing, page 2/10)
+2026-12-06 03:47:24,573 [INFO] 20 films récupérés depuis TMDb (now_playing, page 3/10)
+2026-12-06 03:47:24,770 [INFO] 20 films récupérés depuis TMDb (now_playing, page 4/10)
+2026-12-06 03:47:25,553 [INFO] 20 films récupérés depuis TMDb (now_playing, page 5/10)
+2026-12-06 03:47:25,912 [INFO] Scraping TMDb terminé (0 items)
+2026-12-06 03:47:25,912 [INFO] 1 articles retenus pour ce run
+2026-12-06 03:47:25,986 [INFO] 2927 articles sauvegardés dans /home/runner/work/l-oeil-critique/l-oeil-critique/l_oeil_critique/bande_annonces_blocs.html
+2026-12-06 03:47:25,986 [INFO] Sauvegarde du log avec 1783 identifiants
+2026-12-06 03:47:25,987 [INFO] Poussée automatique FORCÉE vers GitHub...
+2026-12-06 03:47:26,025 [INFO] Rien à commiter, le répertoire est propre.
+2026-12-06 03:47:26,025 [INFO] ==== Fin du script bandes-annonces ====
