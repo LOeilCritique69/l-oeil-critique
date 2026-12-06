@@ -19,8 +19,7 @@
 <link rel="stylesheet" href="../css/chef_d_oeuvre.css">
 <style>
 /* ==========================================================================
-   L'ŒIL CRITIQUE — Calendrier des sorties (Charte « Salle noire » v2)
-   Feuille autonome compatible avec chef_d_oeuvre.css et calendrier.html
+   L'ŒIL CRITIQUE — Calendrier des sorties (Charte « Salle noire » v3)
    ========================================================================== */
 .cal {
   --cal-bg: var(--ink, #0b0c10);
@@ -379,6 +378,130 @@
 }
 
 /* ==========================================================================
+   BANNIÈRES ÉVÉNEMENTIELLES DYNAMIQUES ([EVENT] / URGENCE SHEET)
+   ========================================================================== */
+.cal-events {
+  width: min(1340px, calc(100% - 3rem));
+  margin: 0 auto 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 0.9rem;
+}
+
+.ev-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  background: var(--cal-panel);
+  border: 1px solid var(--cal-line-strong);
+  border-left: 3px solid var(--cal-brass);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38);
+  transition: border-color 0.22s var(--cal-ease), transform 0.22s var(--cal-ease);
+}
+
+.ev-banner:hover {
+  border-color: var(--cal-brass-light);
+  transform: translateY(-2px);
+}
+
+.ev-banner__bg {
+  position: absolute;
+  inset: -24px;
+  z-index: -2;
+  background: center/cover no-repeat;
+  filter: blur(22px) saturate(1.2);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.ev-banner__bg.ok {
+  opacity: 0.24;
+}
+
+.ev-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg, rgba(11, 12, 16, 0.72), rgba(11, 12, 16, 0.92));
+}
+
+.ev-banner__th {
+  width: 54px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  background: var(--cal-panel-2) center/cover no-repeat;
+  border: 1px solid var(--cal-line-strong);
+  color: var(--cal-brass);
+  font-size: 1.25rem;
+}
+
+.ev-banner__th.ok span {
+  display: none;
+}
+
+.ev-banner__body {
+  min-width: 0;
+}
+
+.ev-banner__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  color: var(--cal-brass-light);
+  font: 500 0.52rem/1 var(--cal-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ev-banner__tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cal-velvet);
+}
+
+.ev-banner__title {
+  margin: 0.34rem 0 0.24rem;
+  color: var(--cal-text);
+  font: 500 1.18rem/1.15 var(--cal-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev-banner__meta {
+  color: var(--cal-muted);
+  font: 400 0.56rem/1.35 var(--cal-mono);
+}
+
+.ev-banner__cd {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ev-banner__cd b {
+  display: block;
+  color: var(--cal-brass-light);
+  font: 500 1.25rem/1 var(--cal-display);
+}
+
+.ev-banner__cd small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--cal-text-soft);
+  font: 500 0.52rem/1 var(--cal-mono);
+}
+
+/* ==========================================================================
    HERO INNER, TITRE, KPI & SPOTLIGHT
    ========================================================================== */
 .cal-hero__inner {
@@ -495,11 +618,18 @@
   text-transform: uppercase;
 }
 
+.cal-hero__cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
 .cal-cta {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 1.75rem;
   padding: 0.82rem 1.15rem;
   background: var(--cal-brass-dim);
   border: 1px solid var(--cal-brass);
@@ -514,6 +644,18 @@
   background: var(--cal-brass);
   color: var(--cal-bg) !important;
   transform: translateY(-1px);
+}
+
+.cal-cta--ghost {
+  background: rgba(21, 24, 33, 0.72);
+  border-color: var(--cal-line-strong);
+  color: var(--cal-text) !important;
+}
+
+.cal-cta--ghost:hover {
+  background: var(--cal-brass);
+  border-color: var(--cal-brass);
+  color: var(--cal-bg) !important;
 }
 
 .cal-cta__plus {
@@ -677,6 +819,587 @@
   color: var(--cal-text-soft);
   font: 500 0.6rem/1.4 var(--cal-mono);
   text-transform: uppercase;
+}
+
+/* ==========================================================================
+   ÉVÉNEMENT SPÉCIAL : DUNESDAY (DUNE III × AVENGERS: DOOMSDAY)
+   ========================================================================== */
+.dd-arena {
+  --dd-spice: #e7aa3e;
+  --dd-spice-glow: rgba(231, 170, 62, 0.34);
+  --dd-doom: #31c472;
+  --dd-doom-glow: rgba(49, 196, 114, 0.32);
+
+  position: relative;
+  isolation: isolate;
+  width: min(1340px, calc(100% - 3rem));
+  margin: 2.75rem auto 0;
+  padding: clamp(1.35rem, 2.8vw, 2.3rem);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 56% 78% at 14% 28%, rgba(231, 170, 62, 0.14), transparent 64%),
+    radial-gradient(ellipse 56% 78% at 86% 72%, rgba(49, 196, 114, 0.13), transparent 64%),
+    linear-gradient(125deg, #13110e 0%, #11141c 50%, #0d1613 100%);
+  border: 1px solid rgba(231, 170, 62, 0.36);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(242, 237, 226, 0.08);
+}
+
+.dd-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--dd-spice) 0%, transparent 32%, transparent 68%, var(--dd-doom) 100%) top / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--dd-spice) 0%, transparent 32%, transparent 68%, var(--dd-doom) 100%) bottom / 100% 2px no-repeat;
+}
+
+.dd-arena::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: 50%;
+  width: 2px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(231, 170, 62, 0.45), rgba(255, 255, 255, 0.7), rgba(49, 196, 114, 0.45), transparent);
+  transform: rotate(11deg);
+  filter: blur(0.6px);
+  opacity: 0.45;
+  animation: dd-rift-pulse 4.4s ease-in-out infinite;
+}
+
+@keyframes dd-rift-pulse {
+  0%, 100% { opacity: 0.25; transform: rotate(11deg) scaleY(0.96); }
+  50% { opacity: 0.65; transform: rotate(11deg) scaleY(1.03); }
+}
+
+.dd-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.dd-wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(250px, 315px) minmax(0, 1fr);
+  gap: clamp(1.4rem, 3.2vw, 2.8rem);
+  align-items: center;
+}
+
+/* Poster Collector Personnalisé 3D */
+.dd-poster-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dd-poster-stage {
+  perspective: 1100px;
+  width: 100%;
+  max-width: 310px;
+}
+
+.dd-poster {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 35%;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(242, 237, 226, 0.22);
+  background: #090a0e;
+  box-shadow:
+    -14px 18px 36px rgba(231, 170, 62, 0.14),
+    14px 18px 36px rgba(49, 196, 114, 0.14),
+    0 22px 44px rgba(0, 0, 0, 0.72);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.22s var(--cal-ease), box-shadow 0.3s ease;
+  user-select: none;
+}
+
+.dd-poster__half {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: clip-path 0.55s var(--cal-ease), filter 0.45s ease, transform 0.55s var(--cal-ease);
+}
+
+.dd-poster__half--dune {
+  clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
+  background-image:
+    radial-gradient(circle at 32% 36%, rgba(245, 186, 66, 0.85) 0%, rgba(196, 112, 28, 0.45) 34%, rgba(22, 15, 8, 0.96) 76%),
+    repeating-radial-gradient(circle at 30% 62%, transparent 0 14px, rgba(231, 170, 62, 0.12) 15px 17px);
+}
+
+.dd-poster__half--doom {
+  clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+  background-image:
+    radial-gradient(circle at 68% 36%, rgba(49, 196, 114, 0.72) 0%, rgba(17, 74, 48, 0.52) 38%, rgba(8, 14, 13, 0.97) 78%),
+    repeating-conic-gradient(from 15deg at 70% 42%, rgba(49, 196, 114, 0.1) 0deg 12deg, transparent 12deg 24deg);
+}
+
+.dd-poster[data-camp="dune"] .dd-poster__half--dune {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.dd-poster[data-camp="dune"] .dd-poster__half--doom {
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+}
+
+.dd-poster[data-camp="doom"] .dd-poster__half--dune {
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+}
+.dd-poster[data-camp="doom"] .dd-poster__half--doom {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.dd-poster__seam {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+  background: linear-gradient(
+    97deg,
+    transparent 48.8%,
+    rgba(231, 170, 62, 0.85) 49.6%,
+    #ffffff 50%,
+    rgba(49, 196, 114, 0.85) 50.4%,
+    transparent 51.2%
+  );
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.75));
+  transition: opacity 0.35s ease;
+}
+
+.dd-poster:not([data-camp="split"]) .dd-poster__seam {
+  opacity: 0;
+}
+
+.dd-poster__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 9, 13, 0.74) 0%, rgba(8, 9, 13, 0.08) 28%, rgba(8, 9, 13, 0.25) 58%, rgba(8, 9, 13, 0.96) 100%),
+    radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.16), transparent 52%);
+}
+
+.dd-poster__frame {
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  border: 1px solid rgba(242, 237, 226, 0.24);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.72rem 0.75rem;
+}
+
+.dd-poster__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font: 500 0.46rem/1.2 var(--cal-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(242, 237, 226, 0.86);
+}
+
+.dd-poster__top span:first-child {
+  color: var(--dd-spice);
+}
+
+.dd-poster__top span:last-child {
+  color: var(--dd-doom);
+}
+
+.dd-poster__bottom {
+  text-align: center;
+}
+
+.dd-poster__sub {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  font: 600 0.52rem/1 var(--cal-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dd-poster__sub .s-dune {
+  color: var(--dd-spice);
+}
+
+.dd-poster__sub .s-x {
+  color: rgba(242, 237, 226, 0.55);
+}
+
+.dd-poster__sub .s-doom {
+  color: var(--dd-doom);
+}
+
+.dd-poster__title {
+  margin: 0.28rem 0 0.2rem;
+  font: 600 1.95rem/0.92 var(--cal-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(95deg, #f7d07a 10%, #ffffff 50%, #6ee7a4 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.9));
+}
+
+.dd-poster__date {
+  font: 500 0.52rem/1.3 var(--cal-mono);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--cal-text);
+}
+
+.dd-poster__credits {
+  margin-top: 0.45rem;
+  padding-top: 0.38rem;
+  border-top: 1px solid rgba(242, 237, 226, 0.16);
+  font: 400 0.42rem/1.35 var(--cal-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(242, 237, 226, 0.6);
+}
+
+.dd-camps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: 100%;
+  max-width: 310px;
+  padding: 3px;
+  background: rgba(11, 12, 16, 0.85);
+  border: 1px solid var(--cal-line-strong);
+}
+
+.dd-camps button {
+  min-height: 29px;
+  padding: 0 0.35rem;
+  color: var(--cal-muted);
+  font: 500 0.5rem/1 var(--cal-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.dd-camps button:hover {
+  color: var(--cal-text);
+}
+
+.dd-camps button[aria-pressed="true"] {
+  background: var(--cal-panel-2);
+  color: var(--cal-brass-light);
+  box-shadow: inset 0 -1.5px 0 var(--cal-brass);
+}
+
+.dd-camps button[data-set-camp="doom"][aria-pressed="true"] {
+  color: #7ef2b0;
+  box-shadow: inset 0 -1.5px 0 var(--dd-doom);
+}
+
+/* Colonne Contenu & Compte à rebours */
+.dd-main {
+  min-width: 0;
+}
+
+.dd-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.dd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.65rem;
+  background: rgba(11, 12, 16, 0.78);
+  border: 1px solid rgba(231, 170, 62, 0.42);
+  color: var(--cal-brass-light);
+  font: 500 0.56rem/1 var(--cal-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dd-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--dd-spice), var(--dd-doom));
+  box-shadow: 0 0 10px var(--dd-spice);
+  animation: dd-dot-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes dd-dot-blink {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+
+.dd-midnight-tag {
+  color: var(--cal-text-soft);
+  font: 500 0.56rem/1.3 var(--cal-mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.dd-title {
+  margin: 0;
+  font: 500 clamp(2.1rem, 4.3vw, 3.55rem)/0.95 var(--cal-display);
+  letter-spacing: -0.04em;
+  color: var(--cal-text);
+}
+
+.dd-title .t-dune {
+  color: var(--dd-spice);
+}
+
+.dd-title .t-doom {
+  color: var(--dd-doom);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.dd-desc {
+  margin: 0.85rem 0 0;
+  max-width: 68ch;
+  color: var(--cal-text-soft);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* Horloge 4 blocs */
+.dd-clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1.35rem;
+}
+
+.dd-unit {
+  position: relative;
+  padding: 0.85rem 0.5rem 0.78rem;
+  text-align: center;
+  background: rgba(11, 12, 16, 0.78);
+  border: 1px solid rgba(242, 237, 226, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.dd-unit::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--dd-spice), var(--dd-doom));
+  opacity: 0.75;
+}
+
+.dd-unit b {
+  display: block;
+  font: 500 clamp(1.75rem, 3.4vw, 2.75rem)/0.95 var(--cal-display);
+  letter-spacing: -0.04em;
+  color: var(--cal-text);
+}
+
+.dd-unit:nth-child(1) b,
+.dd-unit:nth-child(2) b {
+  color: #f6cf78;
+}
+
+.dd-unit:nth-child(3) b,
+.dd-unit:nth-child(4) b {
+  color: #7cefb0;
+}
+
+.dd-unit span {
+  display: block;
+  margin-top: 0.42rem;
+  color: var(--cal-muted);
+  font: 500 0.54rem/1 var(--cal-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Barre de progression vers minuit */
+.dd-prog {
+  margin-top: 0.85rem;
+}
+
+.dd-prog__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  color: var(--cal-muted);
+  font: 400 0.54rem/1.3 var(--cal-mono);
+  letter-spacing: 0.06em;
+}
+
+.dd-prog__bar {
+  height: 4px;
+  background: rgba(242, 237, 226, 0.08);
+  overflow: hidden;
+}
+
+.dd-prog__fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--dd-spice), #f3e5ab 50%, var(--dd-doom));
+  box-shadow: 0 0 12px rgba(231, 170, 62, 0.55);
+  transition: width 0.6s var(--cal-ease);
+}
+
+/* Cartes Duel des deux films */
+.dd-duel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.dd-film {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.62rem 0.75rem;
+  background: rgba(11, 12, 16, 0.72);
+  border: 1px solid var(--cal-line);
+  text-align: left;
+  transition: transform 0.2s var(--cal-ease), border-color 0.2s ease, background 0.2s ease;
+}
+
+.dd-film--dune {
+  border-left: 3px solid var(--dd-spice);
+}
+
+.dd-film--doom {
+  border-left: 3px solid var(--dd-doom);
+}
+
+.dd-film:hover {
+  transform: translateY(-2px);
+  background: var(--cal-panel-2);
+}
+
+.dd-film--dune:hover {
+  border-color: var(--dd-spice);
+}
+
+.dd-film--doom:hover {
+  border-color: var(--dd-doom);
+}
+
+.dd-film__th {
+  width: 44px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: var(--cal-panel-2) center/cover no-repeat;
+  border: 1px solid var(--cal-line);
+  font-size: 1.1rem;
+}
+
+.dd-film__th.ok span {
+  display: none;
+}
+
+.dd-film__tag {
+  font: 500 0.5rem/1 var(--cal-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dd-film--dune .dd-film__tag {
+  color: var(--dd-spice);
+}
+
+.dd-film--doom .dd-film__tag {
+  color: var(--dd-doom);
+}
+
+.dd-film__name {
+  margin: 0.25rem 0 0.2rem;
+  color: var(--cal-text);
+  font: 500 1.02rem/1.15 var(--cal-display);
+}
+
+.dd-film__meta {
+  color: var(--cal-muted);
+  font: 400 0.54rem/1.35 var(--cal-mono);
+}
+
+.dd-film__go {
+  color: var(--cal-muted);
+  font: 500 0.68rem var(--cal-mono);
+}
+
+/* Actions Dunesday */
+.dd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+
+.dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 0.55rem 0.92rem;
+  border: 1px solid var(--cal-line-strong);
+  background: rgba(11, 12, 16, 0.75);
+  color: var(--cal-text);
+  font: 500 0.58rem/1 var(--cal-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.dd-btn:hover {
+  border-color: var(--cal-brass-light);
+  background: var(--cal-brass);
+  color: var(--cal-bg);
+  transform: translateY(-1px);
+}
+
+.dd-btn--primary {
+  border-color: var(--dd-spice);
+  background: linear-gradient(110deg, rgba(231, 170, 62, 0.22), rgba(49, 196, 114, 0.2));
+  color: var(--cal-brass-light);
+}
+
+.dd-btn--primary:hover {
+  background: linear-gradient(110deg, var(--dd-spice), var(--dd-doom));
+  color: #08090c;
+  border-color: transparent;
 }
 
 /* ==========================================================================
@@ -955,8 +1678,8 @@
 
 .search {
   position: relative;
-  flex: 1 1 260px;
-  min-width: 180px;
+  flex: 1 1 240px;
+  min-width: 170px;
 }
 
 .search > i {
@@ -1012,6 +1735,30 @@
 .search .x:hover {
   color: var(--cal-text);
   border-color: var(--cal-brass);
+}
+
+/* Bouton Roulette « Soirée ce soir » */
+.roulette-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  height: 43px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--cal-line-strong);
+  background: linear-gradient(135deg, rgba(212, 169, 73, 0.14), rgba(21, 24, 33, 0.95));
+  color: var(--cal-brass-light);
+  font: 500 0.58rem var(--cal-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.roulette-btn:hover {
+  background: var(--cal-brass);
+  border-color: var(--cal-brass);
+  color: var(--cal-bg);
+  transform: translateY(-1px);
 }
 
 /* Propositions de recherche instantanée */
@@ -1386,6 +2133,12 @@
   color: var(--cal-brass);
 }
 
+.bdg.rev {
+  border-color: var(--cal-brass);
+  background: rgba(212, 169, 73, 0.18);
+  color: var(--cal-brass-light);
+}
+
 .cd {
   display: inline-block;
   min-width: 68px;
@@ -1560,6 +2313,19 @@
   text-transform: uppercase;
 }
 
+.pc .rev-pill {
+  position: absolute;
+  z-index: 2;
+  top: 2.15rem;
+  left: 0.55rem;
+  padding: 0.22rem 0.38rem;
+  background: rgba(212, 169, 73, 0.92);
+  color: #0b0c10;
+  font: 600 0.46rem/1 var(--cal-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .pc .cd {
   position: absolute;
   z-index: 2;
@@ -1609,8 +2375,8 @@
    ========================================================================== */
 .nav {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px auto;
-  gap: 0.75rem;
+  grid-template-columns: 44px minmax(0, 1fr) 44px auto auto;
+  gap: 0.65rem;
   align-items: center;
   margin: 1rem 0 1.25rem;
 }
@@ -1669,6 +2435,12 @@
 .nt:hover {
   background: var(--cal-brass);
   color: var(--cal-bg);
+}
+
+.nt--alt {
+  border-color: var(--cal-line-strong);
+  background: var(--cal-panel);
+  color: var(--cal-text);
 }
 
 .gw {
@@ -2017,6 +2789,28 @@
   color: var(--cal-bg);
 }
 
+.dr-roulette-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 1.25rem;
+  background: linear-gradient(90deg, rgba(212, 169, 73, 0.16), rgba(194, 58, 67, 0.12));
+  border-bottom: 1px solid var(--cal-line-strong);
+  font: 500 0.56rem var(--cal-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cal-brass-light);
+}
+
+.dr-roulette-bar button {
+  padding: 0.36rem 0.65rem;
+  border: 1px solid var(--cal-brass);
+  background: var(--cal-brass);
+  color: var(--cal-bg);
+  font-weight: 600;
+}
+
 .di {
   position: relative;
   isolation: isolate;
@@ -2152,6 +2946,17 @@
   color: #fff;
 }
 
+.ab.review-cta {
+  border-color: var(--cal-brass);
+  background: var(--cal-brass);
+  color: var(--cal-bg);
+  font-weight: 600;
+}
+
+.ab.review-cta:hover {
+  background: var(--cal-brass-light);
+}
+
 /* ==========================================================================
    RESPONSIVE (TABLETTE & MOBILE)
    ========================================================================== */
@@ -2163,6 +2968,15 @@
 
   .cal-hero__feature {
     max-width: 650px;
+  }
+
+  .dd-wrap {
+    grid-template-columns: 245px minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .dd-duel {
+    grid-template-columns: 1fr;
   }
 
   .cal-shell {
@@ -2212,9 +3026,33 @@
 
 @media (max-width: 700px) {
   .cal-favbar,
+  .cal-events,
   .cal-hero__inner,
+  .dd-arena,
   .cal-shell {
     width: min(100% - 2rem, 1340px);
+  }
+
+  .dd-arena {
+    margin-top: 2rem;
+    padding: 1.15rem;
+  }
+
+  .dd-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .dd-poster-stage,
+  .dd-camps {
+    max-width: 240px;
+  }
+
+  .dd-clock {
+    gap: 0.45rem;
+  }
+
+  .dd-unit {
+    padding: 0.7rem 0.3rem;
   }
 
   .cal-favbar {
@@ -2512,6 +3350,8 @@
 
 <section class="cal-hero" aria-labelledby="calendar-title">
   <div class="cal-favbar" id="favBar" hidden aria-label="Compte à rebours de mes favoris"></div>
+  <div class="cal-events" id="eventBanners" hidden aria-label="Événements à la une"></div>
+
   <div class="cal-hero__inner">
     <div class="cal-hero__copy">
       <p class="cal-crumb"><a href="../index.html">Accueil</a><span class="cal-crumb__slash">/</span><b>Calendrier</b></p>
@@ -2523,11 +3363,117 @@
         <div class="h"><b id="kN">–</b><span>Aujourd’hui</span></div>
         <div class="g"><b id="kV">–</b><span id="kVl">Vus</span></div>
       </div>
-      <a class="cal-cta" id="propose" target="_blank" rel="noopener noreferrer"><span class="cal-cta__plus">+</span> Proposer une sortie <span class="cal-cta__arrow">↗</span></a>
+      <div class="cal-hero__cta-row">
+        <a class="cal-cta" id="propose" target="_blank" rel="noopener noreferrer"><span class="cal-cta__plus">+</span> Proposer une sortie <span class="cal-cta__arrow">↗</span></a>
+        <button type="button" class="cal-cta cal-cta--ghost" id="btnMonthPosterHero">Affiche du mois ↓</button>
+      </div>
     </div>
     <div class="cal-hero__feature">
       <p class="cal-hero__feature-label"><span>À suivre prochainement</span><span>01 / PROGRAMME</span></p>
       <button type="button" class="spot" id="spot" hidden aria-label="Voir la prochaine sortie"></button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       ÉVÉNEMENT SPÉCIAL : DUNESDAY (DUNE : PARTIE 3 × AVENGERS: DOOMSDAY)
+       ====================================================================== -->
+  <div class="dd-arena" id="dunesdayArena" aria-labelledby="ddTitle">
+    <canvas class="dd-fx" id="dunesdayFx" aria-hidden="true"></canvas>
+
+    <div class="dd-wrap">
+      <!-- Poster Collector Personnalisé -->
+      <div class="dd-poster-col">
+        <div class="dd-poster-stage">
+          <div class="dd-poster" id="ddPoster" data-camp="split" role="img" aria-label="Poster collector personnalisé Dunesday : Dune Troisième Partie et Avengers Doomsday">
+            <div class="dd-poster__half dd-poster__half--dune" id="ddImgDune"></div>
+            <div class="dd-poster__half dd-poster__half--doom" id="ddImgDoom"></div>
+            <div class="dd-poster__seam"></div>
+            <div class="dd-poster__vignette"></div>
+            <div class="dd-poster__frame">
+              <div class="dd-poster__top">
+                <span>ARRAKIS · IMAX</span>
+                <span>DOUBLE PROGRAMME</span>
+                <span>DOOMSDAY</span>
+              </div>
+              <div class="dd-poster__bottom">
+                <div class="dd-poster__sub">
+                  <span class="s-dune">DUNE : PARTIE III</span>
+                  <span class="s-x">×</span>
+                  <span class="s-doom">AVENGERS: DOOMSDAY</span>
+                </div>
+                <div class="dd-poster__title">DUNESDAY</div>
+                <div class="dd-poster__date">NUIT DU 15 AU 16 DÉC. 2026 · 00H00</div>
+                <div class="dd-poster__credits">DENIS VILLENEUVE · ANTHONY &amp; JOE RUSSO · ÉDITION L’ŒIL CRITIQUE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dd-camps" role="group" aria-label="Style du poster collector">
+          <button type="button" data-set-camp="split" aria-pressed="true">⚡ Éclipse</button>
+          <button type="button" data-set-camp="dune" aria-pressed="false">🏜️ Arrakis</button>
+          <button type="button" data-set-camp="doom" aria-pressed="false">🛡️ Doomsday</button>
+        </div>
+      </div>
+
+      <!-- Compte à rebours simultané & Duel des films -->
+      <div class="dd-main">
+        <div class="dd-kicker">
+          <span class="dd-badge"><span class="dd-badge__dot"></span> Événement Cinéma · Double Programme</span>
+          <span class="dd-midnight-tag">Nuit du mardi 15 au mercredi 16 déc. 2026 · 00:00</span>
+        </div>
+
+        <h2 class="dd-title" id="ddTitle">
+          Le choc <span class="t-dune">Dune</span> × <span class="t-doom">Doomsday.</span>
+        </h2>
+
+        <p class="dd-desc" id="ddStatusText">
+          Deux mastodontes le même jour en salle : <strong>Dune : Troisième Partie</strong> et <strong>Avengers: Doomsday</strong> ouvrent simultanément à minuit. Compte à rebours synchronisé jusqu’aux premières séances.
+        </p>
+
+        <div class="dd-clock" aria-live="off">
+          <div class="dd-unit"><b id="ddDays">--</b><span>Jours</span></div>
+          <div class="dd-unit"><b id="ddHours">--</b><span>Heures</span></div>
+          <div class="dd-unit"><b id="ddMins">--</b><span>Minutes</span></div>
+          <div class="dd-unit"><b id="ddSecs">--</b><span>Secondes</span></div>
+        </div>
+
+        <div class="dd-prog">
+          <div class="dd-prog__meta">
+            <span>TRAVERSÉE VERS LE DUNESDAY</span>
+            <span id="ddProgPct">0%</span>
+          </div>
+          <div class="dd-prog__bar"><div class="dd-prog__fill" id="ddProgFill"></div></div>
+        </div>
+
+        <div class="dd-duel">
+          <button type="button" class="dd-film dd-film--dune" data-dd-open="dune">
+            <div class="dd-film__th" id="ddThumbDune"><span>🏜️</span></div>
+            <div>
+              <div class="dd-film__tag">Arrakis · Denis Villeneuve</div>
+              <div class="dd-film__name">Dune : Troisième Partie</div>
+              <div class="dd-film__meta">16 déc. 2026 · 2h31 · Cinéma / IMAX</div>
+            </div>
+            <span class="dd-film__go">Fiche ↗</span>
+          </button>
+
+          <button type="button" class="dd-film dd-film--doom" data-dd-open="doom">
+            <div class="dd-film__th" id="ddThumbDoom"><span>🛡️</span></div>
+            <div>
+              <div class="dd-film__tag">Multivers · Frères Russo</div>
+              <div class="dd-film__name">Avengers: Doomsday</div>
+              <div class="dd-film__meta">16 déc. 2026 · 2h45 · Cinéma / IMAX</div>
+            </div>
+            <span class="dd-film__go">Fiche ↗</span>
+          </button>
+        </div>
+
+        <div class="dd-actions">
+          <button type="button" class="dd-btn dd-btn--primary" id="ddDownloadPoster">Poster HD ↓</button>
+          <button type="button" class="dd-btn" id="ddExportIcs">Rappel Minuit .ics ↗</button>
+          <button type="button" class="dd-btn" id="ddJumpDec">Voir décembre 2026 →</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -2542,7 +3488,7 @@
     <div class="fg"><h3>04 — Rythme</h3><div class="sg" id="ryt" role="group" aria-label="Rythme"><button type="button" data-ryt="TOUS">Tous</button><button type="button" data-ryt="unique">Unique</button><button type="button" data-ryt="hebdo">Hebdo</button><button type="button" data-ryt="quotidien">Quoti.</button></div></div>
     <div class="fg"><h3>Plateforme</h3><label class="sr" for="plat">Plateforme</label><select id="plat"><option value="TOUS">Toutes les plateformes</option></select></div>
     <div class="fg"><label class="chk"><input id="fr" type="checkbox" checked><span>Privilégier les dates françaises TMDB <small>(films)</small></span></label></div>
-    <div class="sa"><button type="button" id="ics" class="hot">Exporter .ics ↗</button><button type="button" id="icsSub">Lien d’abonnement ↗</button><button type="button" id="refresh">Actualiser ↻</button><button type="button" id="reset">Réinitialiser</button></div>
+    <div class="sa"><button type="button" id="btnMonthPosterSide" class="hot">Affiche du mois ↓</button><button type="button" id="ics" class="hot">Exporter .ics ↗</button><button type="button" id="icsSub">Lien d’abonnement ↗</button><button type="button" id="refresh">Actualiser ↻</button><button type="button" id="reset">Réinitialiser</button></div>
   </aside>
 
   <section class="cal-content" aria-label="Programme des sorties">
@@ -2554,6 +3500,7 @@
         <button class="x" id="qx" type="button" aria-label="Effacer la recherche">✕</button>
         <div class="qdrop" id="qdrop" role="listbox" aria-label="Propositions de recherche" hidden></div>
       </div>
+      <button type="button" class="roulette-btn" id="rouletteBtn" title="Tirer au sort une sortie déjà disponible et pas encore vue">🎲 Ce soir ?</button>
       <div class="vw" role="group" aria-label="Affichage">
         <button type="button" data-view="agenda">Agenda</button>
         <button type="button" data-view="affiches">Affiches</button>
@@ -2565,7 +3512,13 @@
     <div id="list"></div>
     <div id="wall" hidden></div>
     <div id="monthView" hidden>
-      <div class="nav"><button class="nb" id="prev" aria-label="Mois précédent">‹</button><div><div class="lbl" id="mlbl" aria-live="polite"></div><div class="mstat" id="mstat"></div></div><button class="nb" id="next" aria-label="Mois suivant">›</button><button class="nt" id="mtoday" type="button">Aujourd’hui</button></div>
+      <div class="nav">
+        <button class="nb" id="prev" aria-label="Mois précédent">‹</button>
+        <div><div class="lbl" id="mlbl" aria-live="polite"></div><div class="mstat" id="mstat"></div></div>
+        <button class="nb" id="next" aria-label="Mois suivant">›</button>
+        <button class="nt" id="mtoday" type="button">Aujourd’hui</button>
+        <button class="nt nt--alt" id="btnMonthPosterGrid" type="button">Affiche PNG ↓</button>
+      </div>
       <div class="gw" id="grid"></div>
       <div class="mz" id="mfz"></div>
     </div>
@@ -2585,7 +3538,7 @@ const TMDB_KEY="2cf75db44f938aeaf1e7d873a38fdcaa",OMDB_KEY="23538300",IMG="https
 const IGDB_CLIENT_ID="";
 const IGDB_CLIENT_SECRET="";
 const IGDB_PROXY="";
-const CACHE_KEY="calendrier_sorties_cache_v7",PREF="loeil_calendrier_prefs_v4",FAVK="loeil_calendrier_favs_v1",POLL=18e4,PAGE=60;
+const CACHE_KEY="calendrier_sorties_cache_v7",PREF="loeil_calendrier_prefs_v4",FAVK="loeil_calendrier_favs_v1",REV_CACHE_KEY="loeil_sitemap_reviews_v1",POLL=18e4,PAGE=60;
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const MCOURT=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
 const JOURS=["dim","lun","mar","mer","jeu","ven","sam"];
@@ -2606,6 +3559,51 @@ const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(
 const clean=r=>(r||"").replace(/\s*\[[^\]]*\]\s*/g," ").replace(/\s+/g," ").trim();
 const search_t=r=>clean(r).replace(/\s*[-–—:]\s*(ep|ép|episode|épisode|jour|partie|part|pt)\.?\s*\d+.*$/i,"").replace(/\s+(ep|ép|episode|épisode)\.?\s*\d+.*$/i,"").replace(/\s*\((finale|final)\)\s*$/i,"").replace(/\s+(S|saison\s*)\d+$/i,"").trim();
 $("propose").href=GAS_URL+"?vue=ajouter";
+
+/* ═══ Pont automatique vers les critiques publiées sur L'Œil Critique (sitemap.xml) ═══ */
+let SITE_ARTICLES=[];
+const slugNorm=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+async function loadSiteReviews(){
+  try{
+    const cached=JSON.parse(localStorage.getItem(REV_CACHE_KEY)||"null");
+    if(cached&&Date.now()-cached.t<432e5&&Array.isArray(cached.list)){
+      SITE_ARTICLES=cached.list;
+      if(ITEMS.length)render();
+      return;
+    }
+  }catch(e){}
+  try{
+    const r=await fetch("../sitemap.xml");
+    if(!r.ok)return;
+    const xml=await r.text();
+    const locs=[...xml.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(m=>m[1].trim());
+    const parsed=[];
+    for(const loc of locs){
+      const m=loc.match(/\/articles\/(critiques|theories)\/([^/?#]+)\.html/i);
+      if(!m)continue;
+      const type=m[1].toLowerCase();
+      const rawSlug=decodeURIComponent(m[2]);
+      const cleanSlug=slugNorm(rawSlug.replace(/^(critique|avis|analyse|nos-predictions)-/i,""));
+      if(cleanSlug.length>=3){
+        parsed.push({
+          type,
+          slug:cleanSlug,
+          relUrl:`../articles/${type}/${encodeURIComponent(m[2])}.html`
+        });
+      }
+    }
+    SITE_ARTICLES=parsed;
+    try{localStorage.setItem(REV_CACHE_KEY,JSON.stringify({t:Date.now(),list:parsed}))}catch(e){}
+    if(ITEMS.length)render();
+  }catch(e){}
+}
+function findSiteArticle(it){
+  if(!SITE_ARTICLES.length)return null;
+  const s1=slugNorm(search_t(it.propre));
+  const s2=slugNorm(it.propre);
+  if(s1.length<3)return null;
+  return SITE_ARTICLES.find(a=>a.slug===s1||a.slug===s2||(s1.length>=6&&(a.slug.includes(s1)||s1.includes(a.slug))))||null;
+}
 
 /* ═══ Dates ═══ */
 const today=(()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return new Date(+p.year,+p.month-1,+p.day,12)})();
@@ -2673,11 +3671,13 @@ function hydrate(raw){
   ITEMS=raw.items.map((s,i)=>{
     const titre=(s.titre||"").toString(),propre=(s.titrePropre||clean(titre)).toString();
     const ryt=RYT[s.rythme]?s.rythme:(/\[quotidien/i.test(titre)?"quotidien":/\[hebdo/i.test(titre)?"hebdo":"unique");
+    const isSpecialEvent=/\[(event|evenement|événement|special|spécial)\]/i.test(titre);
     return{
       _id:i,id:s.id||String(i),titre,propre,
       categorie:s.categorie||"📦 Autre",
       plateforme:(s.plateforme||"").toString(),
       rythme:ryt,
+      isEvent:isSpecialEvent,
       vu:s.vu===true||s.vu==="true",
       lien:safeUrl(s.lien),
       affiche:safeUrl(s.affiche),
@@ -2723,7 +3723,13 @@ function dateLabel(it){
 }
 function gcal(it){const p=eff(it);if(p.kind!=="jour")return"";const f=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
   return"https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:`🍿 Sortie : ${it.propre}`,dates:`${f(new Date(p.annee,p.mois,p.jour,12))}/${f(new Date(p.annee,p.mois,p.jour+1,12))}`,details:`Catégorie : ${it.categorie}\nOù voir : ${it.plateforme||"N/C"}${it.lien?"\n"+it.lien:""}`})}
-const titreHTML=it=>esc(it.propre)+(it.rythme!=="unique"?`<span class="bdg">${RYT[it.rythme]}</span>`:"")+(it.note!==null?`<span class="bdg sc">★ ${it.note}</span>`:"");
+function titreHTML(it){
+  const art=findSiteArticle(it);
+  return esc(it.propre)
+    +(it.rythme!=="unique"?`<span class="bdg">${RYT[it.rythme]}</span>`:"")
+    +(it.note!==null?`<span class="bdg sc">★ ${it.note}/10</span>`:"")
+    +(art?`<span class="bdg rev">✎ ${art.type==="theories"?"Théorie":"Critique"}</span>`:"");
+}
 
 /* Compte à rebours */
 function cd(it){
@@ -2859,7 +3865,7 @@ async function verifyFR(){if(!useFR||frRun||!ITEMS.length)return;
   try{for(let i=0;i<pool.length;i+=3){const b=pool.slice(i,i+3),res=await Promise.all(b.map(frLookup));res.forEach((r,j)=>{frDone.add(frKey(b[j]));if(r){b[j].fr=r.parsed;up=true}})}}
   finally{frRun=false;if(up)render();setTimeout(verifyFR,250)}}
 
-/* ═══ Rendu : bandeau favoris & hero ═══ */
+/* ═══ Rendu : bandeau favoris, bannières événements & hero ═══ */
 function favCountdownData(it){
   const p=eff(it);
   if(p.kind==="jour"){
@@ -2916,18 +3922,71 @@ function renderFavBar(){
     <p class="cal-favbar__note">🍪 Ne supprime pas les cookies du site : tes favoris y sont enregistrés, les effacer te les fera perdre.</p>`;
   lazy(bar);
 }
+
+/* ═══ Bannières événementielles 100 % automatiques + épinglage 1-clic ═══ */
+const PIN_KEY="loeil_pinned_events_v1";
+let pinnedEvents=(()=>{try{const a=JSON.parse(getCookie(PIN_KEY)||"[]");return new Set(Array.isArray(a)?a:[])}catch(e){return new Set()}})();const savePins=()=>setCookie(PIN_KEY,JSON.stringify([...pinnedEvents]));
+const isPinned=it=>pinnedEvents.has(favKey(it));
+function togglePin(it){const k=favKey(it);pinnedEvents.has(k)?pinnedEvents.delete(k):pinnedEvents.add(k);savePins();renderEventBanners()}
+
+const HYPE_RE=/\b(gta|avengers|spider-?man|dune|batman|star wars|frieren|jujutsu|one piece|bleach|re:?zero|resident evil|007|doomsday|secret wars|brand new day)\b/i;
+
+function renderEventBanners(){
+  const box=$("eventBanners");
+  if(!box)return;
+  const events=ITEMS.filter(it=>{
+    if(!isFuture(it)||eff(it).kind!=="jour")return false;
+    const t=norm(it.propre);
+    if(t.includes("dunesday")||(t.includes("dune")&&(t.includes("3")||t.includes("troisieme")))||t.includes("doomsday"))return false;
+    return isPinned(it)
+      ||it.categorie==="🎪 Événements"
+      ||(typeof it.note==="number"&&it.note>=8)
+      ||HYPE_RE.test(t);
+  }).sort((a,b)=>(isPinned(b)-isPinned(a))||(eff(a).sortKey-eff(b).sortKey)).slice(0,3);
+
+  if(!events.length){box.hidden=true;box.innerHTML="";return}
+  box.hidden=false;
+  box.innerHTML=events.map(it=>{
+    const c=favCountdownData(it);
+    return`<button type="button" class="ev-banner" data-ev-id="${it._id}">
+      <div class="ev-banner__bg" data-ev-bg="${it._id}"></div>
+      <div class="ev-banner__th" data-ev-th="${it._id}"><span>${emoji(it.categorie)}</span></div>
+      <div class="ev-banner__body">
+        <div class="ev-banner__tag">${isPinned(it)?"📌 Épinglé à la une":"À la une"} · ${esc(catName(it.categorie))}</div>
+        <h3 class="ev-banner__title">${esc(it.propre)}</h3>
+        <div class="ev-banner__meta">${esc(dateLabel(it))}${it.plateforme?" · "+esc(it.plateforme):""}</div>
+      </div>
+      <div class="ev-banner__cd" data-fav-cd="${it._id}">
+        <b>${esc(c.main)}</b>
+        <small>${esc(c.sub)}</small>
+      </div>
+    </button>`;
+  }).join("");
+  events.forEach(it=>{
+    if(!hasVisual(it))return;
+    getVisual(it).then(r=>{
+      if(!r||!r.poster)return;
+      const bg=box.querySelector(`[data-ev-bg="${it._id}"]`);
+      const th=box.querySelector(`[data-ev-th="${it._id}"]`);
+      if(bg){bg.style.backgroundImage=cssUrl(r.poster);bg.classList.add("ok")}
+      if(th){th.style.backgroundImage=cssUrl(r.poster);th.classList.add("ok")}
+    });
+  });
+}
+
 function tickFavCountdowns(){
   document.querySelectorAll("[data-fav-cd]").forEach(el=>{
     const it=byId(+el.dataset.favCd);
     if(!it)return;
     const c=favCountdownData(it);
-    el.className=`fav-card__cd ${c.cls}`;
+    if(el.classList.contains("fav-card__cd"))el.className=`fav-card__cd ${c.cls}`;
     el.innerHTML=`<b>${esc(c.main)}</b><small>${esc(c.sub)}</small>`;
   });
 }
 
 function renderHero(){
   renderFavBar();
+  renderEventBanners();
   const s=STATS||{},dated=ITEMS.filter(it=>eff(it).kind==="jour"),
     av=s.aVenir??ITEMS.filter(isFuture).length,
     wk=s.cetteSemaine??dated.filter(it=>{const d=daysUntil(eff(it).sortKey);return d>=0&&d<=7}).length,
@@ -2982,8 +4041,8 @@ function renderAgenda(){
   lazy($("list"))}
 
 /* ═══ Rendu : mur d'affiches ═══ */
-function card(it){const p=eff(it),[t,c]=cd(it),dt=p.kind==="jour"?`${p.jour} ${MCOURT[p.mois]}`:"";
-  return`<button type="button" class="pc lz ${kc(it.categorie)} ${it.vu?"seen":""}" data-id="${it._id}" aria-label="${esc(it.propre)}"><span class="em">${emoji(it.categorie)}</span>${dt?`<span class="dt">${esc(dt)}</span>`:""}<span class="cd ${c}">${esc(t)}</span><span class="tx">${esc(it.propre)}<small>${esc(catName(it.categorie))}${it.plateforme?" · "+esc(it.plateforme):""}</small></span><span class="bt"></span></button>`}
+function card(it){const p=eff(it),[t,c]=cd(it),dt=p.kind==="jour"?`${p.jour} ${MCOURT[p.mois]}`:"",art=findSiteArticle(it);
+  return`<button type="button" class="pc lz ${kc(it.categorie)} ${it.vu?"seen":""}" data-id="${it._id}" aria-label="${esc(it.propre)}"><span class="em">${emoji(it.categorie)}</span>${dt?`<span class="dt">${esc(dt)}</span>`:""}${art?`<span class="rev-pill">✎ ${art.type==="theories"?"Théorie":"Critique"}</span>`:""}<span class="cd ${c}">${esc(t)}</span><span class="tx">${esc(it.propre)}<small>${esc(catName(it.categorie))}${it.plateforme?" · "+esc(it.plateforme):""}${it.note!==null?" · ★ "+it.note+"/10":""}</small></span><span class="bt"></span></button>`}
 function renderWall(){
   const items=sorted();
   if(!items.length){$("wall").innerHTML=emptyStateHTML();return}
@@ -3026,17 +4085,201 @@ function render(){
   document.querySelectorAll("[data-ryt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ryt===rythme))}
 
 /* ═══ Tiroir de détail ═══ */
-function openDrawer(items,title){lastFocus=document.activeElement;$("dt").textContent=title;
-  $("db").innerHTML=items.map((it,i)=>{
-    const initNote=it.note!==null?`⭐ ${esc(it.note)}/10`:"";
+function openDrawer(items,title,opts={}){lastFocus=document.activeElement;$("dt").textContent=title;
+  const rouletteHeader=opts.roulette?`<div class="dr-roulette-bar"><span>🎲 Sélection Soirée ce soir</span><button type="button" id="drReroll">Relancer ↻</button></div>`:"";
+  $("db").innerHTML=rouletteHeader+items.map((it,i)=>{
+    const initNote=it.note!==null?`⭐ Ma note : ${esc(it.note)}/10`:"";
     const initSummary=it.resume?esc(it.resume):"";
     const initTrailer=it.trailer?esc(it.trailer):"";
-    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${useFR&&it.fr?"Date française vérifiée via TMDB":"Date du calendrier éditorial"}</span>${it.plateforme?`<span class="dm">📺 ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac"><button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button><a class="ab" id="tr${i}" ${initTrailer?`href="${initTrailer}"`:"hidden"} target="_blank" rel="noopener noreferrer">▶ Bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}</div></div>`;
-  }).join("");
-  items.forEach((it,i)=>{if(!hasVisual(it))return;getVisual(it).then(r=>{const b=$("dp"+i);if(!b||!b.isConnected)return;if(r&&r.poster){const bg=cssUrl(r.poster);b.style.backgroundImage=bg;b.classList.add("ok");$("dbg"+i).style.backgroundImage=bg;$("dbg"+i).classList.add("ok")}if(r&&r.score!=null){$("ds"+i).textContent=`⭐ ${r.score}/10`;$("ds"+i).hidden=false}if(r&&r.extra){if(r.extra.summary)$("dy"+i).textContent=r.extra.summary;if(r.extra.trailer){const a=$("tr"+i);a.href=r.extra.trailer;a.hidden=false}}if(r&&r.id&&r.type)fetchDetails(r.id,r.type).then(d=>{if(!d||!b.isConnected)return;if(d.overview)$("dy"+i).textContent=d.overview;if(d.trailer){const a=$("tr"+i);a.href=d.trailer;a.hidden=false}})})});
+    const art=findSiteArticle(it);
+    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${useFR&&it.fr?"Date française vérifiée via TMDB":"Date du calendrier éditorial"}</span>${it.plateforme?`<span class="dm">📺 ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab" id="tr${i}" ${initTrailer?`href="${initTrailer}"`:"hidden"} target="_blank" rel="noopener noreferrer">▶ Bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}</div></div>`;  }).join("");
+  if(opts.roulette&&$("drReroll")){
+    $("drReroll").onclick=()=>spinRoulette();
+  }
+  items.forEach((it,i)=>{if(!hasVisual(it))return;getVisual(it).then(r=>{const b=$("dp"+i);if(!b||!b.isConnected)return;if(r&&r.poster){const bg=cssUrl(r.poster);b.style.backgroundImage=bg;b.classList.add("ok");$("dbg"+i).style.backgroundImage=bg;$("dbg"+i).classList.add("ok")}if(r&&r.score!=null){const base=it.note!==null?`⭐ Ma note : ${it.note}/10 · Public ${r.score}/10`:`⭐ ${r.score}/10`;$("ds"+i).textContent=base;$("ds"+i).hidden=false}if(r&&r.extra){if(r.extra.summary)$("dy"+i).textContent=r.extra.summary;if(r.extra.trailer){const a=$("tr"+i);a.href=r.extra.trailer;a.hidden=false}}if(r&&r.id&&r.type)fetchDetails(r.id,r.type).then(d=>{if(!d||!b.isConnected)return;if(d.overview)$("dy"+i).textContent=d.overview;if(d.trailer){const a=$("tr"+i);a.href=d.trailer;a.hidden=false}})})});
   $("dr").scrollTop=0;$("dr").classList.add("open");$("bd").classList.add("open");document.body.style.overflow="hidden";$("dx").focus()}
 function closeAll(){const was=$("dr").classList.contains("open");$("dr").classList.remove("open");$("side").classList.remove("open");$("bd").classList.remove("open");document.body.style.overflow="";if(was&&lastFocus&&lastFocus.focus)lastFocus.focus()}
 function trap(e){if(e.key!=="Tab"||!$("dr").classList.contains("open"))return;const f=[...$("dr").querySelectorAll("a[href],button")].filter(x=>x.offsetParent);if(!f.length)return;if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}}
+
+/* ═══ Roulette « Soirée ce soir » (déjà sorti & pas encore vu) ═══ */
+let spinning=false;
+function spinRoulette(){
+  if(spinning)return;
+  const pool=ITEMS.filter(it=>{
+    if(it.vu)return false;
+    if(isFuture(it))return false;
+    if(onlyFav&&!isFav(it))return false;
+    if(cats.size&&!cats.has(it.categorie))return false;
+    if(platform!=="TOUS"&&norm(it.plateforme)!==norm(platform))return false;
+    return true;
+  });
+  if(!pool.length){
+    alert("Aucune sortie déjà disponible et non vue ne correspond à tes filtres actuels (vérifie le filtre Plateforme ou Catégorie).");
+    return;
+  }
+  const btn=$("rouletteBtn");
+  spinning=true;
+  if(btn)btn.disabled=true;
+  let ticks=0;
+  const maxTicks=14;
+  const timer=setInterval(()=>{
+    const sample=pool[Math.floor(Math.random()*pool.length)];
+    if(btn)btn.textContent="🎲 "+sample.propre.slice(0,18)+(sample.propre.length>18?"…":"");
+    ticks++;
+    if(ticks>=maxTicks){
+      clearInterval(timer);
+      spinning=false;
+      if(btn){btn.disabled=false;btn.textContent="🎲 Ce soir ?"}
+      const winner=pool[Math.floor(Math.random()*pool.length)];
+      openDrawer([winner],winner.propre,{roulette:true});
+    }
+  },65);
+}
+
+/* ═══ Générateur PNG HD « Programme du mois » (1080×1920) ═══ */
+const loadCorsImg=url=>new Promise(resolve=>{
+  if(!url){resolve(null);return}
+  const img=new Image();
+  img.crossOrigin="anonymous";
+  img.onload=()=>resolve(img);
+  img.onerror=()=>resolve(null);
+  img.src=url;
+});
+
+async function generateMonthPoster(triggerBtn){
+  const targetY=vy,targetM=vm;
+  const monthItems=ITEMS.filter(it=>{
+    if(onlyFav&&!isFav(it))return false;
+    if(cats.size&&!cats.has(it.categorie))return false;
+    if(platform!=="TOUS"&&norm(it.plateforme)!==norm(platform))return false;
+    const p=eff(it);
+    if(p.annee!==targetY)return false;
+    if(p.kind==="jour"||p.kind==="mois")return p.mois===targetM;
+    return false;
+  }).sort((a,b)=>eff(a).sortKey-eff(b).sortKey);
+
+  if(!monthItems.length){
+    alert(`Aucune sortie datée en ${MOIS[targetM]} ${targetY} avec les filtres actuels.`);
+    return;
+  }
+
+  const prevLabel=triggerBtn?triggerBtn.textContent:"";
+  if(triggerBtn){triggerBtn.disabled=true;triggerBtn.textContent="Création PNG…"}
+
+  try{
+    const featured=monthItems.slice(0,6);
+    const visuals=await Promise.all(featured.map(it=>getVisual(it).catch(()=>null)));
+    const imgs=await Promise.all(visuals.map(v=>loadCorsImg(v&&v.poster?v.poster:"")));
+
+    const W=1080,H=1920;
+    const cv=document.createElement("canvas");
+    cv.width=W;cv.height=H;
+    const ctx=cv.getContext("2d");
+
+    // Fond Salle Noire
+    ctx.fillStyle="#0b0c10";
+    ctx.fillRect(0,0,W,H);
+    const bgGlow=ctx.createRadialGradient(W*0.82,180,40,W*0.82,180,760);
+    bgGlow.addColorStop(0,"rgba(212,169,73,0.18)");
+    bgGlow.addColorStop(1,"rgba(11,12,16,0)");
+    ctx.fillStyle=bgGlow;
+    ctx.fillRect(0,0,W,H);
+
+    // Cadre laiton
+    ctx.strokeStyle="rgba(212,169,73,0.42)";
+    ctx.lineWidth=2;
+    ctx.strokeRect(42,42,W-84,H-84);
+
+    // En-tête éditorial
+    ctx.textAlign="left";
+    ctx.fillStyle="#d4a949";
+    ctx.font="600 22px 'IBM Plex Mono', monospace";
+    ctx.fillText("L’ŒIL CRITIQUE  ·  LE PROGRAMME DES SORTIES",82,115);
+
+    ctx.fillStyle="#f2ede2";
+    ctx.font="600 94px Fraunces, Georgia, serif";
+    ctx.fillText(`${MOIS[targetM]} ${targetY}`,80,218);
+
+    ctx.fillStyle="rgba(242,237,226,0.68)";
+    ctx.font="400 24px 'IBM Plex Mono', monospace";
+    const subPlat=platform!=="TOUS"?`  ·  ${platform.toUpperCase()}`:"";
+    ctx.fillText(`${monthItems.length} SORTIE${monthItems.length>1?"S":""} SUIVIE${monthItems.length>1?"S":""}${subPlat}`,82,268);
+
+    // Grille 2×3 des 6 affiches phares
+    const cols=2,gapX=36,gapY=36,startX=82,startY=320;
+    const cardW=(W-startX*2-gapX)/cols;
+    const cardH=455;
+
+    featured.forEach((it,idx)=>{
+      const col=idx%cols,rowIdx=Math.floor(idx/cols);
+      const x=startX+col*(cardW+gapX);
+      const y=startY+rowIdx*(cardH+gapY);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x,y,cardW,cardH);
+      ctx.clip();
+
+      ctx.fillStyle="#151821";
+      ctx.fillRect(x,y,cardW,cardH);
+
+      const im=imgs[idx];
+      if(im){
+        const sc=Math.max(cardW/im.width,cardH/im.height);
+        const dw=im.width*sc,dh=im.height*sc;
+        ctx.drawImage(im,x+(cardW-dw)/2,y+(cardH-dh)/2,dw,dh);
+      }
+
+      const grad=ctx.createLinearGradient(0,y+cardH*0.32,0,y+cardH);
+      grad.addColorStop(0,"rgba(11,12,16,0.05)");
+      grad.addColorStop(0.55,"rgba(11,12,16,0.82)");
+      grad.addColorStop(1,"rgba(11,12,16,0.97)");
+      ctx.fillStyle=grad;
+      ctx.fillRect(x,y,cardW,cardH);
+
+      // Pastille date en haut à gauche
+      const p=eff(it);
+      const dtTxt=p.kind==="jour"?`${pad(p.jour)} ${MCOURT[p.mois].toUpperCase()}`:MOIS[targetM].slice(0,4).toUpperCase();
+      ctx.fillStyle="rgba(11,12,16,0.88)";
+      ctx.fillRect(x+16,y+16,126,38);
+      ctx.strokeStyle="rgba(212,169,73,0.5)";
+      ctx.strokeRect(x+16,y+16,126,38);
+      ctx.fillStyle="#edd082";
+      ctx.font="600 18px 'IBM Plex Mono', monospace";
+      ctx.fillText(dtTxt,x+28,y+41);
+
+      // Titre & plateforme
+      ctx.fillStyle="#f2ede2";
+      ctx.font="600 30px Fraunces, Georgia, serif";
+      const title=it.propre.length>26?it.propre.slice(0,25)+"…":it.propre;
+      ctx.fillText(title,x+20,y+cardH-46);
+
+      ctx.fillStyle="rgba(242,237,226,0.68)";
+      ctx.font="400 18px 'IBM Plex Mono', monospace";
+      const meta=`${catName(it.categorie)}${it.plateforme?" · "+it.plateforme:""}`;
+      ctx.fillText(meta.slice(0,34),x+20,y+cardH-18);
+
+      ctx.restore();
+      ctx.strokeStyle="rgba(242,237,226,0.16)";
+      ctx.strokeRect(x,y,cardW,cardH);
+    });
+
+    // Pied de page
+    ctx.textAlign="center";
+    ctx.fillStyle="rgba(242,237,226,0.55)";
+    ctx.font="400 20px 'IBM Plex Mono', monospace";
+    ctx.fillText("WWW.L-OEIL-CRITIQUE.COM  •  AGENDA CULTUREL",W/2,H-72);
+
+    const a=document.createElement("a");
+    a.download=`programme-${norm(MOIS[targetM])}-${targetY}-loeil-critique.png`;
+    a.href=cv.toDataURL("image/png");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }finally{
+    if(triggerBtn){triggerBtn.disabled=false;triggerBtn.textContent=prevLabel}
+  }
+}
 
 /* ═══ Export iCal ═══ */
 function exportICS(){
@@ -3049,11 +4292,6 @@ function exportICS(){
   L.push("END:VCALENDAR");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar;charset=utf-8"}));a.download="sorties-loeil-critique.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
-/* Lien d'abonnement ICS (toujours à jour, filtré selon la sélection en cours) :
-   s'appuie sur le flux ?format=ics de l'API, qui accepte désormais les mêmes
-   filtres que le JSON (categorie, plateforme, vu, temps, urgence…). Contrairement
-   à exportICS() ci-dessus (un fichier téléchargé une fois), ce lien peut être
-   ajouté dans Google/Apple Calendar comme un abonnement qui se met à jour tout seul. */
 const plain=s=>norm((s||"").toString().replace(/^\S+\s*/,""));
 function buildSubURL(){
   const u=new URL(GAS_URL);u.searchParams.set("format","ics");
@@ -3223,11 +4461,20 @@ function init(){
   on("refresh","click",()=>load());
   on("ics","click",exportICS);
   on("icsSub","click",copierLienAbonnement);
+  on("rouletteBtn","click",spinRoulette);
+  ["btnMonthPosterHero","btnMonthPosterSide","btnMonthPosterGrid"].forEach(id=>{
+    on(id,"click",e=>generateMonthPoster(e.currentTarget));
+  });
   on("fbtn","click",()=>{$("side")?.classList.add("open");$("bd")?.classList.add("open");document.body.style.overflow="hidden"});
   on("sx","click",closeAll);
   on("dx","click",closeAll);
   on("bd","click",closeAll);
-  on("db","click",e=>{const h=e.target.closest("[data-fav]");if(!h)return;const it=byId(+h.dataset.fav);if(it){toggleFav(it);h.textContent=isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}});
+  on("db","click",e=>{
+    const h=e.target.closest("[data-fav]");
+    if(h){const it=byId(+h.dataset.fav);if(it){toggleFav(it);h.textContent=isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}return}
+    const pBtn=e.target.closest("[data-pin]");
+    if(pBtn){const it=byId(+pBtn.dataset.pin);if(it){togglePin(it);pBtn.textContent=isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}}
+  });
   on("favBar","click",e=>{
     const del=e.target.closest("[data-unfav]");
     if(del){e.stopPropagation();const it=byId(+del.dataset.unfav);it&&toggleFav(it);return}
@@ -3236,6 +4483,10 @@ function init(){
   });
   on("favBar","keydown",e=>{
     if(e.key==="Enter"&&e.target.classList.contains("fav-card")){const it=byId(+e.target.dataset.id);it&&openDrawer([it],it.propre)}
+  });
+  on("eventBanners","click",e=>{
+    const b=e.target.closest("[data-ev-id]");
+    if(b){const it=byId(+b.dataset.evId);it&&openDrawer([it],it.propre)}
   });
   const step=d=>{vm+=d;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}render();verifyFR()};
   on("prev","click",()=>step(-1));
@@ -3263,13 +4514,7 @@ function init(){
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();trap(e);if(view==="mois"&&!$("dr")?.classList.contains("open")&&!/input|textarea|select/i.test(document.activeElement.tagName)){if(e.key==="ArrowLeft")step(-1);else if(e.key==="ArrowRight")step(1)}});
 }
 
-/* ═══ API (fetch, repli JSONP) ═══
-   Le paramètre "since" (ISO de UPDATED) permet au serveur de répondre par un
-   minuscule {ok:true, unchanged:true, …} quand rien n'a bougé depuis la
-   dernière fois, au lieu de renvoyer tout le JSON (items + stats + facets) à
-   chaque vérification auto (toutes les 3 min) ou clic sur "Actualiser". Moins
-   de données transférées, et on évite de reconstruire tout l'affichage pour
-   rien quand le calendrier n'a pas changé. */
+/* ═══ API (fetch, repli JSONP) ═══ */
 const apiURL=extra=>{const u=new URL(GAS_URL);u.searchParams.set("format","json");if(TOKEN)u.searchParams.set("token",TOKEN);u.searchParams.set("_t",Date.now());Object.entries(extra||{}).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,v)});return u};
 function validate(raw){if(!raw||raw.error)throw new Error((raw&&raw.error&&raw.error.message)||raw.error||"vide");if(raw.unchanged)return raw;if(!Array.isArray(raw.items))throw new Error("format");return raw}
 async function viaFetch(since){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);try{const r=await fetch(apiURL(since?{since}:null),{signal:c.signal,redirect:"follow"});if(!r.ok)throw new Error("HTTP "+r.status);return validate(await r.json())}finally{clearTimeout(t)}}
@@ -3292,6 +4537,335 @@ function load(){if(loading)return loading;const cache=readCache();if(!ITEMS.leng
     catch(err){console.error(err);if(!ITEMS.length){hideLoad();$("main").insertAdjacentHTML("afterbegin",`<div class="state" id="loadError" style="grid-column:1/-1"><b>Le programme ne répond pas.</b><button class="cta" id="retry" type="button">Réessayer</button></div>`);$("retry").onclick=()=>load()}$("note").textContent=ITEMS.length?"Actualisation impossible : dernières données conservées.":"Impossible de récupérer les sorties."}
     finally{b.disabled=false;b.textContent="Actualiser ↻";loading=null}})();return loading}
 
+/* ═══ Événement Spécial : DUNESDAY (Dune 3 × Avengers: Doomsday) ═══ */
+function initDunesday(){
+  const DUNESDAY_TARGET=new Date("2026-12-16T00:00:00+01:00").getTime();
+  const DUNESDAY_START=new Date("2026-05-01T00:00:00+02:00").getTime();
+
+  const DD_META={
+    dune:{
+      query:"Dune: Part Three",
+      alt:"Dune Messiah",
+      year:2026,
+      poster:"",
+      fallback:{
+        _id:-901,id:"dunesday-dune-3",titre:"Dune : Troisième Partie",propre:"Dune : Troisième Partie",
+        categorie:"🎬 Films",plateforme:"Cinéma / IMAX",rythme:"unique",vu:false,
+        lien:"https://www.themoviedb.org/search?query=Dune+Part+Three",affiche:"",note:null,
+        resume:"Conclusion épique de la trilogie de Denis Villeneuve adaptée du Messie de Dune : Paul Atréides règne en Empereur sur Arrakis face aux conspirations qui menacent l’univers connu.",
+        trailer:"",label:"16 décembre 2026",jourSemaine:"mercredi",joursRestants:null,statutTemps:"future",urgence:"",
+        parsed:{kind:"jour",jour:16,mois:11,annee:2026,sortKey:mk(2026,11,16)},fr:null
+      }
+    },
+    doom:{
+      query:"Avengers: Doomsday",
+      alt:"Avengers Doomsday",
+      year:2026,
+      poster:"",
+      fallback:{
+        _id:-902,id:"dunesday-avengers-doomsday",titre:"Avengers: Doomsday",propre:"Avengers: Doomsday",
+        categorie:"🎬 Films",plateforme:"Cinéma / IMAX",rythme:"unique",vu:false,
+        lien:"https://www.themoviedb.org/search?query=Avengers+Doomsday",affiche:"",note:null,
+        resume:"Les héros les plus puissants de la Terre et du multivers s’unissent pour affronter Victor Von Doom dans l’événement réalisé par Anthony et Joe Russo.",
+        trailer:"",label:"16 décembre 2026",jourSemaine:"mercredi",joursRestants:null,statutTemps:"future",urgence:"",
+        parsed:{kind:"jour",jour:16,mois:11,annee:2026,sortKey:mk(2026,11,16)},fr:null
+      }
+    }
+  };
+
+  function tickDunesday(){
+    const now=Date.now();
+    const diff=DUNESDAY_TARGET-now;
+    const dEl=$("ddDays"),hEl=$("ddHours"),mEl=$("ddMins"),sEl=$("ddSecs");
+    if(!dEl)return;
+    if(diff<=0){
+      dEl.textContent="00";hEl.textContent="00";mEl.textContent="00";sEl.textContent="00";
+      const st=$("ddStatusText");
+      if(st)st.innerHTML="<strong>LE DUNESDAY EST ARRIVÉ !</strong> <em>Dune : Troisième Partie</em> et <em>Avengers: Doomsday</em> sont officiellement à l’affiche.";
+      const pf=$("ddProgFill"),pp=$("ddProgPct");
+      if(pf)pf.style.width="100%";if(pp)pp.textContent="100%";
+      return;
+    }
+    const days=Math.floor(diff/864e5);
+    const hrs=Math.floor((diff%864e5)/36e5);
+    const mins=Math.floor((diff%36e5)/6e4);
+    const secs=Math.floor((diff%6e4)/1e3);
+    dEl.textContent=pad(days);
+    hEl.textContent=pad(hrs);
+    mEl.textContent=pad(mins);
+    sEl.textContent=pad(secs);
+
+    const pct=Math.max(2,Math.min(99.9,((now-DUNESDAY_START)/(DUNESDAY_TARGET-DUNESDAY_START))*100));
+    const pf=$("ddProgFill"),pp=$("ddProgPct");
+    if(pf)pf.style.width=pct.toFixed(1)+"%";
+    if(pp)pp.textContent=Math.floor(pct)+"%";
+  }
+  tickDunesday();
+  setInterval(tickDunesday,1000);
+
+  async function loadDunesdayArtwork(key){
+    const cfg=DD_META[key];
+    try{
+      const r=await viaTMDBSearch(cfg.query,cfg.year,"movie")||await viaTMDBSearch(cfg.alt,cfg.year,"movie");
+      if(r&&r.poster){
+        cfg.poster=r.poster;
+        const half=$(key==="dune"?"ddImgDune":"ddImgDoom");
+        const th=$(key==="dune"?"ddThumbDune":"ddThumbDoom");
+        if(half)half.style.backgroundImage=cssUrl(r.poster);
+        if(th){th.style.backgroundImage=cssUrl(r.poster);th.classList.add("ok")}
+        if(r.id){
+          fetchDetails(r.id,"movie").then(det=>{
+            if(!det)return;
+            if(det.overview)cfg.fallback.resume=det.overview;
+            if(det.trailer)cfg.fallback.trailer=det.trailer;
+          });
+        }
+      }
+    }catch(e){}
+  }
+  loadDunesdayArtwork("dune");
+  loadDunesdayArtwork("doom");
+
+  const poster=$("ddPoster");
+  if(poster){
+    poster.addEventListener("pointermove",e=>{
+      const rect=poster.getBoundingClientRect();
+      const px=(e.clientX-rect.left)/rect.width;
+      const py=(e.clientY-rect.top)/rect.height;
+      poster.style.setProperty("--ry",((px-0.5)*15).toFixed(2)+"deg");
+      poster.style.setProperty("--rx",((0.5-py)*15).toFixed(2)+"deg");
+      poster.style.setProperty("--gx",(px*100).toFixed(1)+"%");
+      poster.style.setProperty("--gy",(py*100).toFixed(1)+"%");
+    });
+    poster.addEventListener("pointerleave",()=>{
+      poster.style.setProperty("--rx","0deg");
+      poster.style.setProperty("--ry","0deg");
+      poster.style.setProperty("--gx","50%");
+      poster.style.setProperty("--gy","35%");
+    });
+  }
+  document.querySelectorAll("[data-set-camp]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const camp=btn.dataset.setCamp;
+      if(poster)poster.dataset.camp=camp;
+      document.querySelectorAll("[data-set-camp]").forEach(b=>b.setAttribute("aria-pressed",b===btn));
+    });
+  });
+
+  document.querySelectorAll("[data-dd-open]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const key=btn.dataset.ddOpen;
+      const match=ITEMS.find(it=>{
+        const t=norm(it.propre);
+        const yr=eff(it).annee||2026;
+        if(yr<2026)return false;
+        return key==="dune"
+          ?(t.includes("dune")&&(t.includes("3")||t.includes("troisieme")||t.includes("messie")||t.includes("part three")))
+          :(t.includes("doomsday")||/\bavengers\s*(5|v)\b/.test(t));
+      });
+      const item=match||DD_META[key].fallback;
+      openDrawer([item],item.propre);
+    });
+  });
+
+  const dlBtn=$("ddDownloadPoster");
+  if(dlBtn){
+    dlBtn.addEventListener("click",async()=>{
+      const prevTxt=dlBtn.textContent;
+      dlBtn.disabled=true;
+      dlBtn.textContent="Génération HD…";
+      try{
+        const W=1080,H=1620;
+        const cv=document.createElement("canvas");
+        cv.width=W;cv.height=H;
+        const ctx=cv.getContext("2d");
+
+        ctx.fillStyle="#090a0e";
+        ctx.fillRect(0,0,W,H);
+
+        const[imgDune,imgDoom]=await Promise.all([
+          loadCorsImg(DD_META.dune.poster),
+          loadCorsImg(DD_META.doom.poster)
+        ]);
+
+        const drawCover=(img,x0,w)=>{
+          if(!img)return;
+          const sc=Math.max(w/img.width,H/img.height);
+          const dw=img.width*sc,dh=img.height*sc;
+          ctx.drawImage(img,x0+(w-dw)/2,(H-dh)/2,dw,dh);
+        };
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0,0);ctx.lineTo(W*0.56,0);ctx.lineTo(W*0.44,H);ctx.lineTo(0,H);
+        ctx.closePath();ctx.clip();
+        const gDune=ctx.createRadialGradient(W*0.28,H*0.35,40,W*0.28,H*0.35,W*0.75);
+        gDune.addColorStop(0,"#f5ba42");gDune.addColorStop(0.5,"#7a4412");gDune.addColorStop(1,"#120d07");
+        ctx.fillStyle=gDune;ctx.fillRect(0,0,W,H);
+        drawCover(imgDune,0,W*0.62);
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(W*0.56,0);ctx.lineTo(W,0);ctx.lineTo(W,H);ctx.lineTo(W*0.44,H);
+        ctx.closePath();ctx.clip();
+        const gDoom=ctx.createRadialGradient(W*0.72,H*0.35,40,W*0.72,H*0.35,W*0.75);
+        gDoom.addColorStop(0,"#31c472");gDoom.addColorStop(0.5,"#114a30");gDoom.addColorStop(1,"#070d0b");
+        ctx.fillStyle=gDoom;ctx.fillRect(0,0,W,H);
+        drawCover(imgDoom,W*0.38,W*0.62);
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle="rgba(255,255,255,0.85)";
+        ctx.lineWidth=4;
+        ctx.shadowColor="#edd082";
+        ctx.shadowBlur=24;
+        ctx.beginPath();
+        ctx.moveTo(W*0.56,0);ctx.lineTo(W*0.44,H);
+        ctx.stroke();
+        ctx.restore();
+
+        const topGrad=ctx.createLinearGradient(0,0,0,H*0.28);
+        topGrad.addColorStop(0,"rgba(8,9,13,0.88)");topGrad.addColorStop(1,"rgba(8,9,13,0)");
+        ctx.fillStyle=topGrad;ctx.fillRect(0,0,W,H*0.28);
+
+        const botGrad=ctx.createLinearGradient(0,H*0.54,0,H);
+        botGrad.addColorStop(0,"rgba(8,9,13,0)");botGrad.addColorStop(0.55,"rgba(8,9,13,0.88)");botGrad.addColorStop(1,"rgba(8,9,13,0.98)");
+        ctx.fillStyle=botGrad;ctx.fillRect(0,H*0.54,W,H*0.46);
+
+        ctx.strokeStyle="rgba(242,237,226,0.28)";
+        ctx.lineWidth=2;
+        ctx.strokeRect(36,36,W-72,H-72);
+
+        ctx.textAlign="center";
+        ctx.fillStyle="#edd082";
+        ctx.font="600 22px 'IBM Plex Mono', monospace";
+        ctx.fillText("L’ŒIL CRITIQUE · DOUBLE PROGRAMME IMAX 70MM",W/2,96);
+
+        ctx.fillStyle="#f2ede2";
+        ctx.font="600 26px 'IBM Plex Mono', monospace";
+        ctx.fillText("DUNE : PARTIE III   ×   AVENGERS: DOOMSDAY",W/2,H-285);
+
+        const titleGrad=ctx.createLinearGradient(W*0.2,0,W*0.8,0);
+        titleGrad.addColorStop(0,"#f7d07a");titleGrad.addColorStop(0.5,"#ffffff");titleGrad.addColorStop(1,"#6ee7a4");
+        ctx.fillStyle=titleGrad;
+        ctx.font="700 128px Fraunces, Georgia, serif";
+        ctx.fillText("DUNESDAY",W/2,H-165);
+
+        ctx.fillStyle="#f2ede2";
+        ctx.font="500 24px 'IBM Plex Mono', monospace";
+        ctx.fillText("NUIT DU MARDI 15 AU MERCREDI 16 DÉCEMBRE 2026 · 00H00",W/2,H-105);
+
+        ctx.fillStyle="rgba(242,237,226,0.58)";
+        ctx.font="400 18px 'IBM Plex Mono', monospace";
+        ctx.fillText("DENIS VILLENEUVE  •  ANTHONY & JOE RUSSO  •  WWW.L-OEIL-CRITIQUE.COM",W/2,H-64);
+
+        const link=document.createElement("a");
+        link.download="poster-dunesday-loeil-critique.png";
+        link.href=cv.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }finally{
+        dlBtn.disabled=false;
+        dlBtn.textContent=prevTxt;
+      }
+    });
+  }
+
+  const icsBtn=$("ddExportIcs");
+  if(icsBtn){
+    icsBtn.addEventListener("click",()=>{
+      const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+      const lines=[
+        "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//L'Oeil Critique//Dunesday//FR","CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        "UID:dunesday-20261216@l-oeil-critique.com",
+        `DTSTAMP:${stamp}`,
+        "DTSTART:20261215T230000Z",
+        "DTEND:20261216T043000Z",
+        "SUMMARY:🏜️🛡️ DUNESDAY — Dune : Partie III + Avengers: Doomsday",
+        "DESCRIPTION:Double programme événement en salle dès minuit (nuit du mardi 15 au mercredi 16 décembre 2026) : Dune Troisième Partie & Avengers Doomsday.",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ];
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}));
+      a.download="dunesday-16-decembre-2026.ics";
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    });
+  }
+
+  const jumpBtn=$("ddJumpDec");
+  if(jumpBtn){
+    jumpBtn.addEventListener("click",()=>{
+      vy=2026;vm=11;view="mois";
+      apply();
+      $("monthView")?.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+
+  const canvas=$("dunesdayFx");
+  if(canvas&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const ctx=canvas.getContext("2d");
+    let w=0,h=0,particles=[];
+    const resize=()=>{
+      const rect=canvas.getBoundingClientRect();
+      w=canvas.width=Math.max(1,Math.floor(rect.width));
+      h=canvas.height=Math.max(1,Math.floor(rect.height));
+    };
+    resize();
+    window.addEventListener("resize",resize);
+
+    const COUNT=54;
+    for(let i=0;i<COUNT;i++){
+      const side=i%2===0?"dune":"doom";
+      particles.push({
+        side,
+        x:side==="dune"?Math.random()*w*0.55:w*(0.45+Math.random()*0.55),
+        y:Math.random()*h,
+        r:1+Math.random()*2.4,
+        vx:(side==="dune"?1:-1)*(0.25+Math.random()*0.65),
+        vy:(Math.random()-0.5)*0.45,
+        a:0.25+Math.random()*0.65,
+        phase:Math.random()*Math.PI*2
+      });
+    }
+
+    let rafId=null;
+    const stepFx=t=>{
+      ctx.clearRect(0,0,w,h);
+      for(const p of particles){
+        p.x+=p.vx;
+        p.y+=p.vy+Math.sin(t*0.0015+p.phase)*0.22;
+        if(p.side==="dune"&&p.x>w*0.56){p.x=0;p.y=Math.random()*h}
+        if(p.side==="doom"&&p.x<w*0.44){p.x=w;p.y=Math.random()*h}
+        if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        if(p.side==="dune"){
+          ctx.fillStyle=`rgba(231, 170, 62, ${p.a})`;
+          ctx.shadowColor="rgba(231, 170, 62, 0.8)";
+        }else{
+          ctx.fillStyle=`rgba(49, 196, 114, ${p.a})`;
+          ctx.shadowColor="rgba(49, 196, 114, 0.8)";
+        }
+        ctx.shadowBlur=8;
+        ctx.fill();
+      }
+      ctx.shadowBlur=0;
+      rafId=requestAnimationFrame(stepFx);
+    };
+    rafId=requestAnimationFrame(stepFx);
+    document.addEventListener("visibilitychange",()=>{
+      if(document.hidden&&rafId){cancelAnimationFrame(rafId);rafId=null}
+      else if(!document.hidden&&!rafId){rafId=requestAnimationFrame(stepFx)}
+    });
+  }
+}
+
 /* ═══ Header du site (offset sticky) ═══ */
 function syncHeader(){let v=0;const cand=[];
   [...document.body.children].forEach(c=>{if(c.matches(".hero,main,.dr,.bd,#load,script,style,link"))return;cand.push(c);[...c.children].forEach(k=>cand.push(k))});
@@ -3301,7 +4875,7 @@ function syncHeader(){let v=0;const cand=[];
   document.documentElement.style.setProperty("--hh",v+"px")}
 const hdrObs=new MutationObserver(syncHeader);hdrObs.observe(document.body,{childList:true});setTimeout(()=>hdrObs.disconnect(),5000);
 syncHeader();addEventListener("load",syncHeader);addEventListener("resize",syncHeader);setTimeout(syncHeader,400);setTimeout(syncHeader,1500);
-init();load();
+init();initDunesday();loadSiteReviews();load();
 setInterval(tickFavCountdowns,1000);
 setInterval(()=>{if(document.visibilityState==="visible")load()},POLL);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastOK>POLL)load()});
