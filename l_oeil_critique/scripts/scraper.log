@@ -2032,3 +2032,155 @@
 2026-12-06 21:13:42,546 [INFO] Scraping TMDb terminé (0 items)
 2026-12-06 21:13:42,546 [INFO] 0 articles retenus pour ce run
 2026-12-06 21:13:42,546 [INFO] Aucun article à écrire, arrêt
+2026-12-08 13:51:25,819 [INFO] ==== Début du script bandes-annonces v2 ====
+2026-12-08 13:51:25,834 [INFO] 1784 identifiants chargés depuis le log
+2026-12-08 13:51:25,834 [INFO] Migration de bande_annonces_blocs.html vers JSON…
+2026-12-08 13:51:26,505 [INFO] 2927 cartes migrées
+2026-12-08 13:51:32,242 [INFO] Scraping CineHorizons…
+2026-12-08 13:51:36,589 [INFO] CineHorizons : Dumas - diable noir
+2026-12-08 13:51:37,251 [INFO] CineHorizons : Spider-Man : Beyond the Spider-Verse
+2026-12-08 13:51:38,240 [INFO] CineHorizons : Untitled The Simpsons Movie
+2026-12-08 13:51:40,223 [INFO] Scraping Allociné (films)…
+2026-12-08 13:51:41,759 [INFO] Allociné (film) : Confluence
+2026-12-08 13:51:42,047 [INFO] Scraping Allociné (séries)…
+2026-12-08 13:51:44,116 [INFO] Allociné (serie) : The Rookie: North (saison 1)
+2026-12-08 13:51:45,396 [INFO] Allociné (serie) : Famille en réparation (saison 3)
+2026-12-08 13:51:46,850 [INFO] Allociné (serie) : Emily in Paris (saison 6)
+2026-12-08 13:51:48,539 [INFO] Allociné (serie) : The One Piece (saison 1)
+2026-12-08 13:51:49,681 [INFO] Allociné (serie) : I Love LA (saison 2)
+2026-12-08 13:51:50,857 [INFO] Allociné (serie) : Enfin ouvrir les yeux ! (saison 1)
+2026-12-08 13:51:52,049 [INFO] Allociné (serie) : Portraits of Delusion (saison 1)
+2026-12-08 13:51:53,397 [INFO] Allociné (serie) : Wild Cards (saison 4)
+2026-12-08 13:51:54,877 [INFO] Allociné (serie) : STEEL BALL RUN JoJo’s Bizarre Adventure (saison 2)
+2026-12-08 13:51:56,822 [INFO] Allociné (serie) : Will Trent (saison 5)
+2026-12-08 13:51:58,408 [INFO] Allociné (serie) : The Guy She Was Interested in Wasn’t a Guy At All (saison 1)
+2026-12-08 13:51:59,639 [INFO] Allociné (serie) : Hirayasumi (saison 1)
+2026-12-08 13:52:01,687 [INFO] Allociné (serie) : Yolanthe (saison 2)
+2026-12-08 13:52:03,582 [INFO] Allociné (serie) : Le Blues du Maestro (saison 4)
+2026-12-08 13:52:06,133 [INFO] Allociné (serie) : Grown Ups (saison 1)
+2026-12-08 13:52:07,533 [INFO] Allociné (serie) : Emily in Paris (saison 6)
+2026-12-08 13:52:09,245 [INFO] Allociné (serie) : The Killings: Parrish Station (saison 1)
+2026-12-08 13:52:09,836 [WARNING] TMDB_API_KEY absente : source TMDb ignorée
+2026-12-08 13:52:09,836 [INFO] Scraping YouTube RSS…
+2026-12-08 13:52:10,878 [WARNING] Chaîne YouTube introuvable : @AlloCine (handle à vérifier)
+2026-12-08 13:52:11,070 [WARNING] Chaîne YouTube introuvable : @WarnerBrosFrance (handle à vérifier)
+2026-12-08 13:52:11,237 [WARNING] Chaîne YouTube introuvable : @SonyPicturesFR (handle à vérifier)
+2026-12-08 13:52:11,444 [WARNING] Chaîne YouTube introuvable : @UniversalPicturesFrance (handle à vérifier)
+2026-12-08 13:52:11,628 [WARNING] Chaîne YouTube introuvable : @DisneyFrance (handle à vérifier)
+2026-12-08 13:52:11,798 [WARNING] Chaîne YouTube introuvable : @NetflixFR (handle à vérifier)
+2026-12-08 13:52:11,811 [INFO] 5 doublons écartés
+2026-12-08 13:52:11,811 [INFO] 12 bandes-annonces retenues pour ce run
+2026-12-08 13:52:11,832 [INFO] 2939 bandes-annonces écrites dans bande_annonces.json
+2026-12-08 13:52:11,836 [INFO] Sauvegarde du log (1801 identifiants)
+2026-12-08 13:52:12,611 [ERROR] Erreur git : error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
+
+2026-12-08 13:52:12,611 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-08 15:49:53,691 [INFO] ==== Début du script bandes-annonces v2 ====
+2026-12-08 15:49:53,711 [INFO] 1801 identifiants chargés depuis le log
+2026-12-08 15:49:54,228 [INFO] Scraping CineHorizons…
+2026-12-08 15:49:57,462 [INFO] Scraping Allociné (films)…
+2026-12-08 15:49:58,168 [INFO] Scraping Allociné (séries)…
+2026-12-08 15:49:59,369 [INFO] Allociné (serie) : Yolanthe (saison 2)
+2026-12-08 15:50:00,129 [INFO] Allociné (serie) : Le Blues du Maestro (saison 4)
+2026-12-08 15:50:00,838 [INFO] Allociné (serie) : Grown Ups (saison 1)
+2026-12-08 15:50:01,542 [INFO] Allociné (serie) : The Killings: Parrish Station (saison 1)
+2026-12-08 15:50:01,842 [WARNING] TMDB_API_KEY absente : source TMDb ignorée
+2026-12-08 15:50:01,842 [INFO] Scraping YouTube RSS…
+2026-12-08 15:50:02,650 [WARNING] Chaîne YouTube introuvable : @AlloCine (handle à vérifier)
+2026-12-08 15:50:02,840 [WARNING] Chaîne YouTube introuvable : @WarnerBrosFrance (handle à vérifier)
+2026-12-08 15:50:03,002 [WARNING] Chaîne YouTube introuvable : @SonyPicturesFR (handle à vérifier)
+2026-12-08 15:50:03,157 [WARNING] Chaîne YouTube introuvable : @UniversalPicturesFrance (handle à vérifier)
+2026-12-08 15:50:03,307 [WARNING] Chaîne YouTube introuvable : @DisneyFrance (handle à vérifier)
+2026-12-08 15:50:03,544 [WARNING] Chaîne YouTube introuvable : @NetflixFR (handle à vérifier)
+2026-12-08 15:50:03,551 [INFO] 0 doublons écartés
+2026-12-08 15:50:03,551 [INFO] 4 bandes-annonces retenues pour ce run
+2026-12-08 15:50:03,560 [INFO] 2943 bandes-annonces écrites dans bande_annonces.json
+2026-12-08 15:50:03,562 [INFO] Sauvegarde du log (1805 identifiants)
+2026-12-08 15:50:04,175 [ERROR] Erreur git : error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
+
+2026-12-08 15:50:04,176 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-08 15:54:22,702 [INFO] ==== Début du script bandes-annonces v2 ====
+2026-12-08 15:54:22,719 [INFO] 1805 identifiants chargés depuis le log
+2026-12-08 15:54:23,202 [INFO] Scraping CineHorizons…
+2026-12-08 15:54:23,665 [INFO] Scraping Allociné (films)…
+2026-12-08 15:54:24,421 [INFO] Scraping Allociné (séries)…
+2026-12-08 15:54:25,641 [INFO] Allociné (serie) : Nourrices (saison 1)
+2026-12-08 15:54:26,448 [INFO] Allociné (serie) : Blue Eye Samurai (saison 2)
+2026-12-08 15:54:27,199 [INFO] Allociné (serie) : Blue Eye Samurai (saison 2)
+2026-12-08 15:54:27,511 [WARNING] TMDB_API_KEY absente : source TMDb ignorée
+2026-12-08 15:54:27,511 [INFO] Scraping YouTube RSS…
+2026-12-08 15:54:27,926 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : LE NOËL DE MONSIEUR HUBERT Bande Annonce (2026) Marie-Anne Chazel
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : LE DIABLE NOIR Bande Annonce (2027) François Civil
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : LES COEURS AFFAMÉS Bande Annonce (2026) Louis Garrel
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : TEMPÊTE Bande Annonce VF (2027) Bach Buquen
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : 7h40 CE MATIN-LÀ Bande Annonce (2027) Marion Cotillard
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : CHERCHEURS Bande Annonce (2027) Galatea Bellugi
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : LES JOURS D'APRÈS Bande Annonce (2027) Valérie Donzelli
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : BADINTER Bande Annonce Teaser (2027) Eddy de Pretto
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : LE FAUX SOIR Bande Annonce (2027) Nouvelle, François Damiens, Mélanie Thierry
+2026-12-08 15:54:27,927 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : LE FACTEUR HUMAIN Bande Annonce VF (2027) Stéphane Bak
+2026-12-08 15:54:27,928 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : MELODY POUR UN OURS Bande Annonce (2027)
+2026-12-08 15:54:27,928 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : AUTOSTOP Bande Annonce (2027) Comédie
+2026-12-08 15:54:27,928 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : CHUTE LIBRE Bande Annonce (2026) Laurent Gerra
+2026-12-08 15:54:27,928 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : ROMA ELASTICA Bande Annonce (2026) Marion Cotillard
+2026-12-08 15:54:28,788 [INFO] YouTube (@warnerbrosfr) : LEGO® Harry Potter™ Collection – Trailer de lancement officiel | Nintendo Switch™ 2
+2026-12-08 15:54:28,788 [INFO] YouTube (@warnerbrosfr) : LEGO® Batman™ : L'Héritage du Chevalier Noir - Trailer de lancement officiel sur Nintendo Switch™ 2
+2026-12-08 15:54:28,788 [INFO] YouTube (@warnerbrosfr) : LEGO® Harry Potter™ Collection - Trailer d'annonce officiel sur Nintendo Switch 2
+2026-12-08 15:54:28,788 [INFO] YouTube (@warnerbrosfr) : LEGO® Batman™ : L'Héritage du Chevalier Noir - Trailer officiel DLC Collection Chaos
+2026-12-08 15:54:28,789 [INFO] YouTube (@warnerbrosfr) : Trailer officiel de la Deluxe Edition de LEGO® Batman™ : L'Héritage du Chevalier Noir
+2026-12-08 15:54:28,789 [INFO] YouTube (@warnerbrosfr) : LEGO® Batman™ : L'Héritage du Chevalier Noir - Trailer de lancement officiel
+2026-12-08 15:54:28,790 [INFO] YouTube (@warnerbrosfr) : Trailer officiel « Héros et vilains » de LEGO® Batman™ : L’Héritage du Chevalier Noir
+2026-12-08 15:54:28,790 [INFO] YouTube (@warnerbrosfr) : Trailer d'annonce officiel - LEGO® Batman™ : L'Héritage du Chevalier Noir
+2026-12-08 15:54:28,790 [INFO] YouTube (@warnerbrosfr) : Trailer d'annonce officiel - LEGO® Batman™ : L'Héritage du Chevalier Noir
+2026-12-08 15:54:28,805 [INFO] YouTube (UC2I1RkNIDzTCAWB8M7BbAQw) : Spider-Man : Beyond the Spider-Verse - Bande-annonce VOSTFR
+2026-12-08 15:54:28,805 [INFO] YouTube (UC2I1RkNIDzTCAWB8M7BbAQw) : Spider-Man : Beyond the Spider-Verse - Bande-annonce officielle (HD)
+2026-12-08 15:54:28,806 [INFO] YouTube (UC2I1RkNIDzTCAWB8M7BbAQw) : Puella Magi Madoka Magica le film – La Nuit de Walpurgis : Ressuscitée - Bande-annonce officielle
+2026-12-08 15:54:28,907 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : RIVER | Nouvelle bande-annonce officielle VOST [Au cinéma le 20 janvier]
+2026-12-08 15:54:28,909 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : RIVER | Nouvelle bande-annonce officielle VF [Au cinéma le 20 janvier]
+2026-12-08 15:54:28,910 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : RIVER | Nouvelle bande-annonce officielle VF [Au cinéma le 20 janvier]
+2026-12-08 15:54:28,911 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : MUSK | Bande-annonce officielle VOST [Au cinéma le 17 février 2027]
+2026-12-08 15:54:28,911 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : THE COMEBACK KING | Bande-annonce officielle VOST [Au cinéma le 17 mars 2027]
+2026-12-08 15:54:28,912 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : COCOMELON : LE FILM | Nouvelle bande-annonce officielle VF [Au cinéma le 10 février 2027]
+2026-12-08 15:54:28,912 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : RIVER | Bande-annonce officielle VF [Au cinéma le 20 janvier 2027]
+2026-12-08 15:54:28,913 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : RIVER | Bande-annonce officielle VOST [Au cinéma le 20 janvier 2027]
+2026-12-08 15:54:28,928 [INFO] YouTube (UCakQLdwrxuo0KhJ49Sq2csA) : Les Simpson contre le futur : le film - Bande-annonce (VF) | Disney
+2026-12-08 15:54:28,929 [INFO] YouTube (UCakQLdwrxuo0KhJ49Sq2csA) : Les Simpson contre le futur : le film - Bande-annonce (VOST) | Disney
+2026-12-08 15:54:28,929 [INFO] YouTube (UCakQLdwrxuo0KhJ49Sq2csA) : Everest : The Other Side - Bande-annonce (VOSTFR) | Disney
+2026-12-08 15:54:29,011 [INFO] YouTube (UCroNr00O68n25IqSNapMK8w) : Blue Eye Samurai - Saison 2 | Bande-annonce officielle VF | Netflix France
+2026-12-08 15:54:29,012 [INFO] YouTube (UCroNr00O68n25IqSNapMK8w) : STEEL BALL RUN JoJo's Bizarre Adventure - 4e étape | Teaser officiel | Netflix France
+2026-12-08 15:54:29,022 [INFO] 17 doublons écartés
+2026-12-08 15:54:29,023 [INFO] 9 bandes-annonces retenues pour ce run
+2026-12-08 15:54:29,038 [INFO] 2952 bandes-annonces écrites dans bande_annonces.json
+2026-12-08 15:54:29,039 [INFO] Sauvegarde du log (1882 identifiants)
+2026-12-08 15:54:29,637 [ERROR] Erreur git : error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
+
+2026-12-08 15:54:29,637 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-08 17:00:32,901 [INFO] ==== Début du script bandes-annonces v2 ====
+2026-12-08 17:00:32,921 [INFO] 1882 identifiants chargés depuis le log
+2026-12-08 17:00:33,420 [INFO] Scraping CineHorizons…
+2026-12-08 17:00:36,641 [INFO] Scraping Allociné (films)…
+2026-12-08 17:00:37,296 [INFO] Scraping Allociné (séries)…
+2026-12-08 17:00:37,846 [WARNING] TMDB_API_KEY absente : source TMDb ignorée
+2026-12-08 17:00:37,847 [INFO] Scraping YouTube RSS…
+2026-12-08 17:00:38,067 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : LE FACTEUR HUMAIN Bande Annonce VF (2027) Stéphane Bak
+2026-12-08 17:00:38,067 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : MELODY POUR UN OURS Bande Annonce (2027)
+2026-12-08 17:00:38,068 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : AUTOSTOP Bande Annonce (2027) Comédie
+2026-12-08 17:00:38,068 [INFO] YouTube (UC5i9ji_nljs6-mp0jz_hOHg) : CHUTE LIBRE Bande Annonce (2026) Laurent Gerra
+2026-12-08 17:00:39,339 [INFO] YouTube (@warnerbrosfr) : LEGO® Harry Potter™ Collection – Trailer de lancement officiel | Nintendo Switch™ 2
+2026-12-08 17:00:39,340 [INFO] YouTube (@warnerbrosfr) : LEGO® Batman™ : L'Héritage du Chevalier Noir - Trailer de lancement officiel sur Nintendo Switch™ 2
+2026-12-08 17:00:39,340 [INFO] YouTube (@warnerbrosfr) : Trailer officiel de la Deluxe Edition de LEGO® Batman™ : L'Héritage du Chevalier Noir
+2026-12-08 17:00:39,341 [INFO] YouTube (@warnerbrosfr) : Trailer officiel « Héros et vilains » de LEGO® Batman™ : L’Héritage du Chevalier Noir
+2026-12-08 17:00:39,341 [INFO] YouTube (@warnerbrosfr) : Trailer d'annonce officiel - LEGO® Batman™ : L'Héritage du Chevalier Noir
+2026-12-08 17:00:39,495 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : RIVER | Nouvelle bande-annonce officielle VOST [Au cinéma le 20 janvier]
+2026-12-08 17:00:39,496 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : MUSK | Bande-annonce officielle VOST [Au cinéma le 17 février 2027]
+2026-12-08 17:00:39,496 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : THE COMEBACK KING | Bande-annonce officielle VOST [Au cinéma le 17 mars 2027]
+2026-12-08 17:00:39,496 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : COCOMELON : LE FILM | Nouvelle bande-annonce officielle VF [Au cinéma le 10 février 2027]
+2026-12-08 17:00:39,560 [INFO] YouTube (UCakQLdwrxuo0KhJ49Sq2csA) : Les Simpson contre le futur : le film - Bande-annonce (VF) | Disney
+2026-12-08 17:00:39,560 [INFO] YouTube (UCakQLdwrxuo0KhJ49Sq2csA) : Everest : The Other Side - Bande-annonce (VOSTFR) | Disney
+2026-12-08 17:00:39,575 [INFO] 0 doublons écartés
+2026-12-08 17:00:39,575 [INFO] 8 bandes-annonces retenues pour ce run
+2026-12-08 17:00:39,586 [INFO] 2960 bandes-annonces écrites dans bande_annonces.json
+2026-12-08 17:00:39,589 [INFO] Sauvegarde du log (1891 identifiants)

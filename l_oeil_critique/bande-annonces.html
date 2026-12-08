@@ -1,415 +1,442 @@
 <!DOCTYPE html>
-
 <html lang="fr">
 <head>
-        <meta property="og:title" content="Bandes-Annonces - L'Œil Critique">
-        <meta property="og:description" content="Découvrez les dernières pépites, teasers et exclusivités du septième art. Vibrez au rythme des sorties qui font l’événement.">
-        <meta property="og:image" content="/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg">
-        <meta property="og:type" content="website">
-        <meta property="og:locale" content="fr_FR">
-        <meta name="twitter:card" content="summary_large_image">
-        <meta property="og:url" content="https://www.l-oeil-critique.com/bande-annonces.html">
-        <link rel="canonical" href="https://www.l-oeil-critique.com/bande-annonces.html">
-        
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandes-annonces - L'Œil Critique</title>
+<meta name="description" content="Les dernières bandes-annonces de films et de séries, mises à jour automatiquement.">
+<link rel="icon" type="image/jpeg" href="assets/img/logo_chef_doeuvre_processed_copy.jpg">
+<link rel="canonical" href="https://www.l-oeil-critique.com/bande-annonces.html">
 
+<meta property="og:title" content="Bandes-annonces - L'Œil Critique">
+<meta property="og:description" content="Les dernières bandes-annonces de films et de séries, mises à jour automatiquement.">
+<meta property="og:image" content="/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://www.l-oeil-critique.com/bande-annonces.html">
+<meta name="twitter:card" content="summary_large_image">
 
-
-
-
-
-
-
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<link href="assets/img/logo_chef_doeuvre_processed_copy.jpg" rel="icon" type="image/jpeg"/>
-<title>Bandes-Annonces - L'Œil Critique</title>
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;family=Bebas+Neue&amp;display=swap" rel="stylesheet"/>
-<link href="css/chef_d_oeuvre.css" rel="stylesheet"/>
-<style>
-        /* --- BLOC INFO / DISCLAIMER --- */
-        .info-disclaimer {
-            margin: 2rem auto;
-            padding: 1.2rem 1.5rem;
-            background: rgba(20, 23, 28, 0.6); 
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(242, 205, 134, 0.15);
-            border-left: 4px solid #f2cd86;
-            border-radius: 8px;
-            max-width: 800px;
-            display: flex;
-            align-items: flex-start;
-            gap: 15px;
-        }
-
-        .info-disclaimer p {
-            font-size: 0.9rem;
-            color: #e0e0e0; 
-            line-height: 1.6;
-            margin: 0;
-            font-weight: 400;
-            font-style: italic;
-        }
-
-        .info-icon {
-            color: #f2cd86;
-            font-size: 1.2rem;
-            flex-shrink: 0;
-        }
-
-        /* --- BARRE DE RECHERCHE DARK & VISIBLE --- */
-        .search-wrapper {
-            max-width: 650px; /* Légèrement plus large pour le confort */
-            margin: 0 auto 3rem auto;
-            padding: 0 1.5rem;
-        }
-
-        .search-box {
-            position: relative;
-            display: flex;
-            align-items: center;
-            background: #000000; /* Noir pur pour une visibilité totale */
-            border: 2px solid rgba(242, 205, 134, 0.3); /* Bordure dorée plus épaisse */
-            border-radius: 12px; /* Look un peu plus moderne/rectangulaire arrondi */
-            padding: 12px 20px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); /* Ombre portée pour décoller du fond */
-        }
-
-        .search-box:focus-within {
-            border-color: #f2cd86; /* Or pur au focus */
-            box-shadow: 0 0 20px rgba(242, 205, 134, 0.2);
-            transform: translateY(-2px); /* Petit effet de lévitation au focus */
-        }
-
-        .search-icon {
-            margin-right: 15px;
-            font-size: 1.2rem;
-            color: #f2cd86; /* Icône dorée pour être bien visible */
-            opacity: 0.9;
-        }
-
-        #trailers-search {
-            width: 100%;
-            background: transparent;
-            border: none;
-            color: #ffffff; /* Texte blanc pur */
-            font-family: 'Roboto', sans-serif;
-            font-size: 1.1rem;
-            font-weight: 400;
-            outline: none;
-        }
-
-        #trailers-search::placeholder {
-            color: #888888; /* Gris moyen pour le placeholder, bien lisible */
-        }
-
-        .no-results {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 4rem 2rem;
-            color: #f2cd86; /* Message d'erreur en doré pour être vu */
-            font-size: 1.1rem;
-            background: rgba(0,0,0,0.3);
-            border-radius: 15px;
-            margin-top: 2rem;
-        }
-
-        /* --- LECTEUR VIDÉO EN MINIATURE CLIQUABLE (économie de RAM) --- */
-        .video-responsive {
-            position: relative;
-            cursor: pointer;
-            background: #000;
-            overflow: hidden;
-        }
-
-        .video-responsive .video-thumb {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .video-responsive .video-thumb-fallback {
-            width: 100%;
-            height: 100%;
-            min-height: 200px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #1a1d23, #2a2e36);
-        }
-
-        .video-responsive .play-button {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: rgba(20, 23, 28, 0.75);
-            border: 2px solid #f2cd86;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s ease, background 0.2s ease;
-            pointer-events: none;
-        }
-
-        .video-responsive .play-button::after {
-            content: '';
-            border-style: solid;
-            border-width: 12px 0 12px 20px;
-            border-color: transparent transparent transparent #f2cd86;
-            margin-left: 4px;
-        }
-
-        .video-responsive:hover .play-button {
-            background: rgba(242, 205, 134, 0.9);
-            transform: translate(-50%, -50%) scale(1.08);
-        }
-
-        .video-responsive:hover .play-button::after {
-            border-color: transparent transparent transparent #14171c;
-        }
-
-        /* --- RESPONSIVE OPTIMISÉ --- */
-        @media (max-width: 768px) {
-            .search-wrapper { 
-                margin-bottom: 2rem; 
-                padding: 0 1rem;
-            }
-            .search-box {
-                padding: 10px 15px;
-                border-radius: 8px; /* On réduit un peu l'arrondi sur mobile */
-            }
-            #trailers-search {
-                font-size: 1rem;
-            }
-        }
-    </style>
-<meta/><meta/><meta/><meta/><meta/><twitter:card></twitter:card><meta/></link></link><meta content="Bandes-Annonces - L'Œil Critique" property="og:title"/><meta content="Découvrez les dernières pépites, teasers et exclusivités du septième art. Vibrez au rythme des sorties qui font l’événement." property="og:description"/><meta content="/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg" property="og:image"/><meta content="website" property="og:type"/><meta content="fr_FR" property="og:locale"/><meta content="summary_large_image" name="twitter:card"/><meta content="https://www.l-oeil-critique.com/bande-annonces.html" property="og:url"/><link href="https://www.l-oeil-critique.com/bande-annonces.html" rel="canonical"/></head>
+<link rel="stylesheet" href="css/chef_d_oeuvre.css">
+<link rel="stylesheet" href="css/bande-annonces.css">
+</head>
 <body>
-<main>
-<section aria-label="Section des bandes-annonces" class="bande-annonce-container">
-<section class="page-intro-section">
-<div class="intro-content">
-<h1 class="page-title">Bandes-Annonces</h1>
-<div class="title-underline"></div>
-<p class="page-description">
-                    Découvrez les dernières pépites, teasers et exclusivités du septième art. 
-                    Vibrez au rythme des sorties qui font l’événement.
-                </p>
-</div>
-</section>
-<div class="info-disclaimer">
-<span class="info-icon">ℹ️</span>
-<p>
-                Le site s'améliore chaque jour pour récupérer le maximum de contenus. 
-                Les mises à jour ne sont pas quotidiennes et certains titres peuvent apparaître en double (VO/VF).
-                Certaines vidéos peuvent devenir indisponibles suite à des restrictions de droits d'auteur ; le site n'a aucun contrôle sur ces mesures externes.
-            </p>
-</div>
-<div class="search-wrapper">
-<div class="search-box">
-<span class="search-icon">🔍</span>
-<input aria-label="Rechercher" id="trailers-search" placeholder="Rechercher un film..." type="text"/>
-</div>
-</div>
-<div aria-live="polite" class="grille-bandes" id="grille-bandes" role="list">
-</div>
-<button aria-controls="grille-bandes" class="btn-primary" hidden="" id="voir-plus-btn">
-            Voir plus
-        </button>
-<p aria-live="polite" class="date-maj" id="date-maj"></p>
-</section>
+<main class="ba">
+  <div class="ba-head">
+    <h1>Bandes-annonces</h1>
+    <p>Teasers et bandes-annonces des films et séries à venir, collectés chaque jour.</p>
+    <p class="ba-note">
+      Les mises à jour ne sont pas garanties tous les jours. Un titre peut apparaître en version VO ou VF.
+      Certaines vidéos peuvent disparaître à la demande des ayants droit : le site n'a aucun contrôle sur ces retraits.
+    </p>
+  </div>
+
+  <section aria-label="Recherche et filtres">
+    <div class="ba-tools">
+      <div class="ba-search">
+        <input id="ba-search" type="search" placeholder="Rechercher un film ou une série" aria-label="Rechercher une bande-annonce" autocomplete="off">
+      </div>
+      <div class="ba-filters" role="group" aria-label="Type de contenu">
+        <button class="ba-chip" type="button" data-kind="all" aria-pressed="true">Tout</button>
+        <button class="ba-chip" type="button" data-kind="film" aria-pressed="false">Films</button>
+        <button class="ba-chip" type="button" data-kind="serie" aria-pressed="false">Séries</button>
+      </div>
+      <select id="ba-sort" class="ba-sort" aria-label="Trier par">
+        <option value="added">Ajoutées récemment</option>
+        <option value="release">Sortie la plus proche</option>
+        <option value="title">Titre A–Z</option>
+      </select>
+    </div>
+    <p class="ba-count" id="ba-count" aria-live="polite"></p>
+  </section>
+
+  <div class="ba-grid" id="ba-grid">
+    <div class="ba-skel skeleton"></div>
+    <div class="ba-skel skeleton"></div>
+    <div class="ba-skel skeleton"></div>
+  </div>
+  <button class="ba-more" id="ba-more" type="button" hidden>Voir plus</button>
 </main>
+
+<div id="oc-player-modal" class="oc-modal" aria-hidden="true" role="dialog" aria-labelledby="oc-player-title">
+  <div class="oc-modal__backdrop" data-close-player></div>
+  <div class="oc-modal__dialog">
+    <header class="oc-modal__header">
+      <div class="oc-modal__meta">
+        <span id="oc-player-badge" class="oc-badge">Film</span>
+        <span id="oc-player-release" class="oc-release"></span>
+      </div>
+      <button type="button" class="oc-modal__close" data-close-player aria-label="Fermer le lecteur">✕</button>
+    </header>
+
+    <div class="oc-player-frame">
+      <iframe
+        id="oc-player-iframe"
+        src=""
+        title="Bande-annonce"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin">
+      </iframe>
+    </div>
+
+    <footer class="oc-modal__footer">
+      <div class="oc-modal__info">
+        <h3 id="oc-player-title" class="oc-modal__title"></h3>
+        <p id="oc-player-synopsis" class="oc-modal__synopsis"></p>
+      </div>
+      <div class="oc-modal__actions">
+        <a id="oc-player-calendar" class="oc-btn-calendar" href="#" target="_blank" rel="noopener noreferrer">
+          + Proposer au calendrier
+        </a>
+        <a id="oc-player-fallback" class="oc-btn-external" href="#" target="_blank" rel="noopener noreferrer">
+          Ouvrir la vidéo externe ↗
+        </a>
+      </div>
+    </footer>
+
+    <div class="oc-modal__ad" aria-label="Publicité">
+      <span class="oc-modal__ad-label">Publicité</span>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-4853981456641483"
+           data-ad-slot="9181001692"
+           data-ad-format="horizontal"
+           data-full-width-responsive="true"></ins>
+    </div>
+  </div>
+</div>
+
 <script src="assets/js/header.js"></script>
 <script src="assets/js/main.js"></script>
 <script>
-// Devine l'URL d'une miniature à partir du src d'un iframe (YouTube / Dailymotion).
-// Retourne null si la plateforme n'est pas reconnue (ex : player.allocine.fr),
-// auquel cas un fond générique avec bouton "play" est affiché à la place.
-function getThumbnailUrl(src) {
-    let m = src.match(/youtube\.com\/embed\/([A-Za-z0-9_-]+)/) || src.match(/youtu\.be\/([A-Za-z0-9_-]+)/);
-    if (m) return `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg`;
+(() => {
+  const PAGE_SIZE = 12;
+  const CALENDAR_ADD_URL = 'https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec';
 
-    m = src.match(/dailymotion\.com\/embed\/video\/([A-Za-z0-9]+)/);
-    if (m) return `https://www.dailymotion.com/thumbnail/video/${m[1]}`;
+  const grid = document.getElementById('ba-grid');
+  const moreBtn = document.getElementById('ba-more');
+  const countEl = document.getElementById('ba-count');
+  const searchEl = document.getElementById('ba-search');
+  const sortEl = document.getElementById('ba-sort');
+  const chips = [...document.querySelectorAll('.ba-chip')];
 
-    return null;
-}
+  const modal = document.getElementById('oc-player-modal');
+  const iframe = document.getElementById('oc-player-iframe');
+  const titleEl = document.getElementById('oc-player-title');
+  const badgeEl = document.getElementById('oc-player-badge');
+  const releaseEl = document.getElementById('oc-player-release');
+  const synopsisEl = document.getElementById('oc-player-synopsis');
+  const calendarEl = document.getElementById('oc-player-calendar');
+  const fallbackEl = document.getElementById('oc-player-fallback');
 
-// Ajoute l'autoplay au moment où l'utilisateur clique réellement (pas avant).
-function withAutoplay(src) {
-    const sep = src.includes('?') ? '&' : '?';
-    if (src.includes('youtube.com')) return `${src}${sep}autoplay=1&rel=0`;
-    if (src.includes('dailymotion.com')) return `${src}${sep}autoplay=1`;
-    return src;
-}
+  const state = { all: [], view: [], shown: 0, kind: 'all', query: '', sort: 'added', updated: null };
+  const today = new Date().toISOString().slice(0, 10);
+  const decoder = document.createElement('textarea');
+  let adInitialized = false;
 
-// Transforme une carte : retire l'iframe chargé d'office et le remplace par
-// une miniature + bouton play. L'iframe réel n'est créé qu'au clic.
-function lazifyCardVideo(card) {
-    const wrapper = card.querySelector('.video-responsive');
-    if (!wrapper) return;
-    const iframe = wrapper.querySelector('iframe');
-    if (!iframe) return;
-    const src = iframe.getAttribute('src');
-    if (!src) return;
+  const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-    const thumbUrl = getThumbnailUrl(src);
-    wrapper.innerHTML = '';
-    wrapper.dataset.src = src;
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
 
-    if (thumbUrl) {
-        const img = document.createElement('img');
-        img.src = thumbUrl;
-        img.alt = 'Miniature de la bande-annonce';
-        img.loading = 'lazy';
-        img.className = 'video-thumb';
-        wrapper.appendChild(img);
-    } else {
-        const fallback = document.createElement('div');
-        fallback.className = 'video-thumb-fallback';
-        wrapper.appendChild(fallback);
+  function parseVideoUrl(rawUrl) {
+    if (!rawUrl) return { embed: '', external: '', ytId: '' };
+
+    let decoded = rawUrl.trim();
+    try {
+      decoded = decodeURIComponent(decoded);
+    } catch {
+      // Garde la chaîne brute si un caractère % n'est pas encodé
+    }
+    decoder.innerHTML = decoded;
+    let clean = decoder.value;
+    if (clean.startsWith('//')) clean = 'https:' + clean;
+
+    const ytMatch = clean.match(
+      /(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+    );
+    if (ytMatch) {
+      const id = ytMatch[1];
+      return {
+        embed: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`,
+        external: `https://www.youtube.com/watch?v=${id}`,
+        ytId: id
+      };
     }
 
-    const playBtn = document.createElement('div');
-    playBtn.className = 'play-button';
-    playBtn.setAttribute('aria-hidden', 'true');
-    wrapper.appendChild(playBtn);
+    const safe = /^https:\/\//i.test(clean) ? clean : '';
+    return { embed: safe, external: safe, ytId: '' };
+  }
 
-    wrapper.setAttribute('role', 'button');
-    wrapper.setAttribute('tabindex', '0');
-    wrapper.setAttribute('aria-label', 'Lancer la lecture de la bande-annonce');
+  function thumbFor(item) {
+    if (item.thumb) return item.thumb;
+    const { ytId, embed } = parseVideoUrl(item.video);
+    if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+    const dm = embed.match(/dailymotion\.com\/embed\/video\/(\w+)/);
+    if (dm) return `https://www.dailymotion.com/thumbnail/video/${dm[1]}`;
+    return '';
+  }
 
-    const lancerVideo = () => {
-        const realIframe = document.createElement('iframe');
-        realIframe.width = '560';
-        realIframe.height = '315';
-        realIframe.frameBorder = '0';
-        realIframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
-        realIframe.allowFullscreen = true;
-        realIframe.src = withAutoplay(wrapper.dataset.src);
-        wrapper.innerHTML = '';
-        wrapper.appendChild(realIframe);
+  function cleanCalendarTitle(rawTitle) {
+    return (rawTitle || '')
+      .replace(/\s*\(s[ée]rie\)\s*$/i, '')
+      .trim();
+  }
+
+  function getCalendarDate(item) {
+    const label = (item.release_label || '').trim();
+    const iso = (item.release_iso || '').trim();
+
+    if (!label || /^date inconnue$/i.test(label)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+      }
+      return '';
+    }
+
+    // Année seule (ex : "Série 2026", "Film 2026" ou "2026")
+    const yearOnly = label.match(/^(?:(?:s[ée]rie(?:\s+tv)?|film|sortie)\s*:?\s*)?(20\d{2}|19\d{2})$/i);
+    if (yearOnly) {
+      return yearOnly[1];
+    }
+
+    // Date complète connue en ISO -> JJ/MM/AAAA
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    // Libellé partiel (ex : "Automne 2026", "Octobre 2026")
+    return label;
+  }
+
+  function detectCalendarCategory(item) {
+    const text = `${item.title || ''} ${item.synopsis || ''}`;
+
+    if (/\b(ps5|ps4|playstation|xbox|nintendo switch|switch 2|steam|gameplay|jeu vid[ée]o|jeux vid[ée]o|dlc|ubisoft)\b/i.test(text)) {
+      return '🎮 Jeux';
+    }
+    if (/\b(anim[ée]|crunchyroll|adn|wakanim|manga|shonen|seinen|isekai|studio ghibli|mappa|ufotable|toei animation)\b/i.test(text)) {
+      return '🍿 Animés';
+    }
+    if (/\b(clip officiel|album|single|feat\.|concert|festival|exposition|spectacle|tournoi|esport|e-sport)\b/i.test(text)) {
+      return /\b(clip officiel|album|single|feat\.)\b/i.test(text) ? '🎵 Music' : '🎪 Événements';
+    }
+    if (item.kind === 'serie' || /\b(saison\s*\d+|season\s*\d+|mini-s[ée]rie|s[ée]rie)\b/i.test(item.title || '')) {
+      return '📺 Séries';
+    }
+    if (item.kind === 'film') {
+      return '🎬 Films';
+    }
+    return '📦 Autre';
+  }
+
+  function detectCalendarPlatform(item, category) {
+    const text = `${item.title || ''} ${item.synopsis || ''}`;
+    if (/\bnetflix\b/i.test(text)) return '📺 Netflix';
+    if (/\bprime video|amazon prime\b/i.test(text)) return '🟦 Prime Video';
+    if (/\bdisney\s*\+/i.test(text)) return '✨ Disney+';
+    if (/\bcanal\s*\+/i.test(text)) return '📡 Canal+';
+    if (/\bapple tv\s*\+/i.test(text)) return '🍎 Apple TV+';
+    if (/\bhbo\s*max\b|\bsur\s+max\b/i.test(text)) return '🟣 Max';
+    if (/\bcrunchyroll\b/i.test(text)) return '🍥 Crunchyroll';
+    if (/\badn\b/i.test(text)) return '🎌 ADN';
+    if (/\bparamount\s*\+/i.test(text)) return '⭐ Paramount+';
+    if (category === '🎬 Films') return '🎥 Cinéma';
+    return '';
+  }
+
+  function initModalAd() {
+    if (adInitialized) return;
+    adInitialized = true;
+    requestAnimationFrame(() => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (err) {
+        console.warn('AdSense lecteur ignoré :', err);
+      }
+    });
+  }
+
+  function openPlayer(item) {
+    const { embed, external } = parseVideoUrl(item.video);
+    if (!embed) return;
+
+    titleEl.textContent = item.title || 'Bande-annonce';
+    badgeEl.textContent = item.kind === 'serie' ? 'Série' : 'Film';
+    releaseEl.textContent =
+      item.release_label && item.release_label !== 'Date inconnue'
+        ? (item.kind === 'serie' ? item.release_label : `Sortie : ${item.release_label}`)
+        : '';
+    synopsisEl.textContent =
+      item.synopsis && item.synopsis !== 'Pas de synopsis' ? item.synopsis : '';
+    fallbackEl.href = external;
+
+    const category = detectCalendarCategory(item);
+    const calParams = new URLSearchParams({
+      vue: 'ajouter',
+      titre: cleanCalendarTitle(item.title),
+      date: getCalendarDate(item),
+      categorie: category,
+      plateforme: detectCalendarPlatform(item, category),
+      url: external
+    });
+    calendarEl.href = `${CALENDAR_ADD_URL}?${calParams.toString()}`;
+
+    iframe.src = embed;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    initModalAd();
+  }
+
+  function closePlayer() {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    iframe.src = '';
+    document.body.style.overflow = '';
+  }
+
+  modal.querySelectorAll('[data-close-player]').forEach(node => {
+    node.addEventListener('click', closePlayer);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closePlayer();
+  });
+
+  function buildMedia(item) {
+    const btn = el('button', 'ba-media');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `Lire la bande-annonce de ${item.title}`);
+
+    const thumb = thumbFor(item);
+    const fallback = () => {
+      btn.querySelector('img')?.remove();
+      btn.prepend(el('div', 'ba-media__fallback', item.title));
     };
 
-    wrapper.addEventListener('click', lancerVideo, { once: true });
-    wrapper.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            lancerVideo();
-        }
-    }, { once: true });
-}
-
-document.addEventListener('DOMContentLoaded', async () => {
-    const container = document.getElementById('grille-bandes');
-    const voirPlusBtn = document.getElementById('voir-plus-btn');
-    const dateMajContainer = document.getElementById('date-maj');
-    const searchInput = document.getElementById('trailers-search');
-
-    let allCards = [];
-
-    const cardsPerPage = 12;
-    let displayedCards = 0;
-
-    function renderNextCards(reset = false) {
-        if (reset) {
-            container.innerHTML = '';
-            displayedCards = 0;
-        }
-
-        const nextCards = allCards.slice(
-            displayedCards,
-            displayedCards + cardsPerPage
-        );
-
-        nextCards.forEach(card => container.appendChild(card));
-
-        displayedCards += nextCards.length;
-
-        voirPlusBtn.hidden = displayedCards >= allCards.length;
+    if (thumb) {
+      const img = new Image();
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.src = thumb;
+      img.addEventListener('error', fallback, { once: true });
+      btn.append(img);
+    } else {
+      btn.append(el('div', 'ba-media__fallback', item.title));
     }
 
+    btn.append(el('span', 'ba-play'));
+    btn.addEventListener('click', () => openPlayer(item));
+    return btn;
+  }
+
+  function buildCard(item) {
+    const card = el('article', 'ba-card');
+    card.append(buildMedia(item));
+
+    const body = el('div', 'ba-body');
+    const meta = el('div', 'ba-meta');
+    meta.append(el('span', `ba-tag ba-tag--${item.kind}`, item.kind === 'serie' ? 'Série' : 'Film'));
+    const age = (Date.parse(today) - Date.parse(item.added_iso)) / 86400000;
+    if (age >= 0 && age <= 2) meta.append(el('span', 'ba-tag ba-tag--new', 'Nouveau'));
+
+    body.append(meta, el('h2', null, item.title));
+    if (item.release_label && item.release_label !== 'Date inconnue') {
+      body.append(el('p', 'ba-date', item.kind === 'serie' ? item.release_label : `Sortie : ${item.release_label}`));
+    }
+    if (item.synopsis && item.synopsis !== 'Pas de synopsis') {
+      body.append(el('p', 'ba-syn', item.synopsis));
+    }
+    card.append(body);
+    return card;
+  }
+
+  function applyFilters() {
+    const q = norm(state.query);
+    let list = state.all.filter(i =>
+      (state.kind === 'all' || i.kind === state.kind) && (!q || norm(i.title).includes(q))
+    );
+
+    if (state.sort === 'title') {
+      list.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+    } else if (state.sort === 'release') {
+      const rank = i => {
+        if (!i.release_iso) return [2, 0];
+        return i.release_iso >= today ? [0, Date.parse(i.release_iso)] : [1, -Date.parse(i.release_iso)];
+      };
+      list.sort((a, b) => {
+        const x = rank(a), y = rank(b);
+        return x[0] - y[0] || x[1] - y[1];
+      });
+    }
+
+    state.view = list;
+    state.shown = 0;
+    grid.replaceChildren();
+    renderMore();
+  }
+
+  function renderMore() {
+    const next = state.view.slice(state.shown, state.shown + PAGE_SIZE);
+    const frag = document.createDocumentFragment();
+    next.forEach(i => frag.append(buildCard(i)));
+    grid.append(frag);
+    state.shown += next.length;
+
+    if (!state.view.length) {
+      const msg = state.query
+        ? `Aucun résultat pour « ${state.query} ». Essayez un autre titre ou retirez le filtre.`
+        : 'Aucune bande-annonce pour ce filtre.';
+      grid.replaceChildren(el('p', 'ba-empty', msg));
+    }
+    moreBtn.hidden = state.shown >= state.view.length;
+
+    let txt = `${state.view.length} bande${state.view.length > 1 ? 's' : ''}-annonce${state.view.length > 1 ? 's' : ''}`;
+    if (state.updated) {
+      txt += ` · mis à jour le ${new Date(state.updated).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+    }
+    countEl.textContent = txt;
+  }
+
+  let timer;
+  searchEl.addEventListener('input', e => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.query = e.target.value; applyFilters(); }, 150);
+  });
+  sortEl.addEventListener('change', e => { state.sort = e.target.value; applyFilters(); });
+  chips.forEach(c => c.addEventListener('click', () => {
+    state.kind = c.dataset.kind;
+    chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    applyFilters();
+  }));
+  moreBtn.addEventListener('click', renderMore);
+
+  async function init() {
     try {
-        const response = await fetch('bande_annonces_blocs.html');
-
-        if (!response.ok) {
-            throw new Error('Fichier introuvable (404)');
-        }
-
-        const html = await response.text();
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = html;
-
-        allCards = Array.from(tempDiv.querySelectorAll('.card-bande'));
-
-        allCards.forEach(lazifyCardVideo);
-
-        if (allCards.length > 0) {
-            renderNextCards(true);
-        } else {
-            container.innerHTML = `
-                <p class="no-results">
-                    Aucune bande-annonce disponible.
-                </p>
-            `;
-        }
-
-        voirPlusBtn.addEventListener('click', () => {
-            renderNextCards();
-        });
-
-        searchInput.addEventListener('input', (e) => {
-            const query = e.target.value.toLowerCase().trim();
-
-            if (query === '') {
-                renderNextCards(true);
-                return;
-            }
-
-            voirPlusBtn.hidden = true;
-            container.innerHTML = '';
-
-            const filtered = allCards.filter(card => {
-                const title = card.querySelector('h2').innerText.toLowerCase();
-                return title.includes(query);
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="no-results">
-                        Aucun résultat pour "${query}"
-                    </div>
-                `;
-                return;
-            }
-
-            filtered.forEach(card => container.appendChild(card));
-        });
-
-        const majP = tempDiv.querySelector('.maj-annonces');
-
-        if (majP && dateMajContainer) {
-            dateMajContainer.innerHTML = majP.outerHTML;
-        }
-
+      const res = await fetch('bande_annonces.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      state.all = Array.isArray(data.items) ? data.items : [];
+      state.updated = data.updated || null;
+      applyFilters();
     } catch (err) {
-        container.innerHTML = `
-            <p class="no-results">
-                Erreur de chargement des données.
-            </p>
-        `;
-        console.error(err);
+      console.error(err);
+      grid.replaceChildren(el('p', 'ba-empty',
+        'Impossible de charger les bandes-annonces. Rechargez la page dans quelques instants.'));
+      countEl.textContent = '';
     }
-});
+  }
+  init();
+})();
 </script>
-<script async="" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4853981456641483"></script>
+<script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4853981456641483"></script>
 </body>
 </html>
