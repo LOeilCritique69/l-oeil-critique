@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T21:13:47Z",
+  "generated_at": "2026-12-08T04:06:39Z",
   "catalog": [
     {
       "Name": "300",
@@ -11408,6 +11408,24 @@
         "Science-Fiction"
       ],
       "Runtime": 45
+    },
+    {
+      "Name": "Red Hot Riding Hood",
+      "Year": 1943,
+      "Date": "2026-12-06",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/red-hot-riding-hood/",
+      "Rating": 1.0,
+      "RewatchCount": 1,
+      "tmdb_id": 44468,
+      "poster_path": "/fUig0hRv09CA3S49fkhtO7CaxPg.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/fUig0hRv09CA3S49fkhtO7CaxPg.jpg",
+      "Director": "Tex Avery",
+      "Actors": "Sara Berner, Daws Butler, June Foray, Frank Graham",
+      "Genres": [
+        "Animation",
+        "Comédie"
+      ],
+      "Runtime": 7
     }
   ],
   "diary": [
@@ -17861,6 +17879,27 @@
         "Science-Fiction"
       ],
       "Runtime": 45
+    },
+    {
+      "Name": "Red Hot Riding Hood",
+      "Year": 1943,
+      "Date": "2026-12-06",
+      "LoggedDate": "2026-12-07",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/red-hot-riding-hood/",
+      "Rating": 1.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Le méchant c'est le narrateur ?",
+      "tmdb_id": 44468,
+      "poster_path": "/fUig0hRv09CA3S49fkhtO7CaxPg.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/fUig0hRv09CA3S49fkhtO7CaxPg.jpg",
+      "Director": "Tex Avery",
+      "Actors": "Sara Berner, Daws Butler, June Foray, Frank Graham",
+      "Genres": [
+        "Animation",
+        "Comédie"
+      ],
+      "Runtime": 7
     }
   ]
 }
