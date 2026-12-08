@@ -3,7 +3,6 @@ name: 🎬 Auto Update — Bandes Annonces + Letterboxd
 on:
   schedule:
     - cron: '0 * * * *'  # toutes les heures (minute 0)
-
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +21,6 @@ jobs:
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
 
     steps:
-
       # =========================
       # CHECKOUT
       # =========================
@@ -120,14 +118,14 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       # =========================
-      # COMMIT
+      # COMMIT & PUSH
       # =========================
       - name: 🔁 Commit & push
         if: steps.changes.outputs.changes == 'true'
         run: |
           git add .
           git commit -m "🎬 Auto update media (#${{ github.run_number }})"
-          git push origin main
+          git push origin main -f
 
       # =========================
       # SUMMARY

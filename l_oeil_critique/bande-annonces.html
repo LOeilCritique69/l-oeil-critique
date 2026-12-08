@@ -22,8 +22,10 @@
 <body>
 <main class="ba">
   <div class="ba-head">
-    <h1>Bandes-annonces</h1>
-    <p>Teasers et bandes-annonces des films et séries à venir, collectés chaque jour.</p>
+    <div class="ba-head__main">
+      <h1>Bandes-annonces</h1>
+      <p>Teasers et bandes-annonces des films et séries à venir, collectés chaque jour.</p>
+    </div>
     <p class="ba-note">
       Les mises à jour ne sont pas garanties tous les jours. Un titre peut apparaître en version VO ou VF.
       Certaines vidéos peuvent disparaître à la demande des ayants droit : le site n'a aucun contrôle sur ces retraits.
@@ -60,13 +62,13 @@
 <div id="oc-player-modal" class="oc-modal" aria-hidden="true" role="dialog" aria-labelledby="oc-player-title">
   <div class="oc-modal__backdrop" data-close-player></div>
   <div class="oc-modal__dialog">
-    <header class="oc-modal__header">
+    <div class="oc-modal__header">
       <div class="oc-modal__meta">
         <span id="oc-player-badge" class="oc-badge">Film</span>
         <span id="oc-player-release" class="oc-release"></span>
       </div>
       <button type="button" class="oc-modal__close" data-close-player aria-label="Fermer le lecteur">✕</button>
-    </header>
+    </div>
 
     <div class="oc-player-frame">
       <iframe
@@ -79,7 +81,7 @@
       </iframe>
     </div>
 
-    <footer class="oc-modal__footer">
+    <div class="oc-modal__footer">
       <div class="oc-modal__info">
         <h3 id="oc-player-title" class="oc-modal__title"></h3>
         <p id="oc-player-synopsis" class="oc-modal__synopsis"></p>
@@ -92,7 +94,7 @@
           Ouvrir la vidéo externe ↗
         </a>
       </div>
-    </footer>
+    </div>
 
     <div class="oc-modal__ad" aria-label="Publicité">
       <span class="oc-modal__ad-label">Publicité</span>
@@ -135,6 +137,14 @@
   let adInitialized = false;
 
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  function cleanDisplayTitle(rawTitle) {
+    const cleaned = (rawTitle || '')
+      .replace(/\s*[\|–—-]\s*(?:nouvelle|nouveau|bande[- ]?annonce(?:\s+officielle)?|teaser(?:\s+officiel)?|trailer)\s*$/i, '')
+      .replace(/\s*\|\s*$/, '')
+      .trim();
+    return cleaned || (rawTitle || '').trim();
+  }
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -182,7 +192,7 @@
   }
 
   function cleanCalendarTitle(rawTitle) {
-    return (rawTitle || '')
+    return cleanDisplayTitle(rawTitle)
       .replace(/\s*\(s[ée]rie\)\s*$/i, '')
       .trim();
   }
@@ -199,24 +209,22 @@
       return '';
     }
 
-    // Année seule (ex : "Série 2026", "Film 2026" ou "2026")
     const yearOnly = label.match(/^(?:(?:s[ée]rie(?:\s+tv)?|film|sortie)\s*:?\s*)?(20\d{2}|19\d{2})$/i);
     if (yearOnly) {
       return yearOnly[1];
     }
 
-    // Date complète connue en ISO -> JJ/MM/AAAA
     if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
       const [y, m, d] = iso.split('-');
       return `${d}/${m}/${y}`;
     }
 
-    // Libellé partiel (ex : "Automne 2026", "Octobre 2026")
     return label;
   }
 
   function detectCalendarCategory(item) {
-    const text = `${item.title || ''} ${item.synopsis || ''}`;
+    const title = cleanDisplayTitle(item.title);
+    const text = `${title} ${item.synopsis || ''}`;
 
     if (/\b(ps5|ps4|playstation|xbox|nintendo switch|switch 2|steam|gameplay|jeu vid[ée]o|jeux vid[ée]o|dlc|ubisoft)\b/i.test(text)) {
       return '🎮 Jeux';
@@ -227,7 +235,7 @@
     if (/\b(clip officiel|album|single|feat\.|concert|festival|exposition|spectacle|tournoi|esport|e-sport)\b/i.test(text)) {
       return /\b(clip officiel|album|single|feat\.)\b/i.test(text) ? '🎵 Music' : '🎪 Événements';
     }
-    if (item.kind === 'serie' || /\b(saison\s*\d+|season\s*\d+|mini-s[ée]rie|s[ée]rie)\b/i.test(item.title || '')) {
+    if (item.kind === 'serie' || /\b(saison\s*\d+|season\s*\d+|mini-s[ée]rie|s[ée]rie)\b/i.test(title)) {
       return '📺 Séries';
     }
     if (item.kind === 'film') {
@@ -267,7 +275,8 @@
     const { embed, external } = parseVideoUrl(item.video);
     if (!embed) return;
 
-    titleEl.textContent = item.title || 'Bande-annonce';
+    const displayTitle = cleanDisplayTitle(item.title) || 'Bande-annonce';
+    titleEl.textContent = displayTitle;
     badgeEl.textContent = item.kind === 'serie' ? 'Série' : 'Film';
     releaseEl.textContent =
       item.release_label && item.release_label !== 'Date inconnue'
@@ -311,14 +320,15 @@
   });
 
   function buildMedia(item) {
+    const displayTitle = cleanDisplayTitle(item.title) || 'Bande-annonce';
     const btn = el('button', 'ba-media');
     btn.type = 'button';
-    btn.setAttribute('aria-label', `Lire la bande-annonce de ${item.title}`);
+    btn.setAttribute('aria-label', `Lire la bande-annonce de ${displayTitle}`);
 
     const thumb = thumbFor(item);
     const fallback = () => {
       btn.querySelector('img')?.remove();
-      btn.prepend(el('div', 'ba-media__fallback', item.title));
+      btn.prepend(el('div', 'ba-media__fallback', displayTitle));
     };
 
     if (thumb) {
@@ -330,7 +340,7 @@
       img.addEventListener('error', fallback, { once: true });
       btn.append(img);
     } else {
-      btn.append(el('div', 'ba-media__fallback', item.title));
+      btn.append(el('div', 'ba-media__fallback', displayTitle));
     }
 
     btn.append(el('span', 'ba-play'));
@@ -339,6 +349,7 @@
   }
 
   function buildCard(item) {
+    const displayTitle = cleanDisplayTitle(item.title) || 'Bande-annonce';
     const card = el('article', 'ba-card');
     card.append(buildMedia(item));
 
@@ -348,7 +359,7 @@
     const age = (Date.parse(today) - Date.parse(item.added_iso)) / 86400000;
     if (age >= 0 && age <= 2) meta.append(el('span', 'ba-tag ba-tag--new', 'Nouveau'));
 
-    body.append(meta, el('h2', null, item.title));
+    body.append(meta, el('h2', null, displayTitle));
     if (item.release_label && item.release_label !== 'Date inconnue') {
       body.append(el('p', 'ba-date', item.kind === 'serie' ? item.release_label : `Sortie : ${item.release_label}`));
     }
@@ -362,11 +373,12 @@
   function applyFilters() {
     const q = norm(state.query);
     let list = state.all.filter(i =>
-      (state.kind === 'all' || i.kind === state.kind) && (!q || norm(i.title).includes(q))
+      (state.kind === 'all' || i.kind === state.kind) &&
+      (!q || norm(cleanDisplayTitle(i.title)).includes(q) || norm(i.title).includes(q))
     );
 
     if (state.sort === 'title') {
-      list.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+      list.sort((a, b) => cleanDisplayTitle(a.title).localeCompare(cleanDisplayTitle(b.title), 'fr'));
     } else if (state.sort === 'release') {
       const rank = i => {
         if (!i.release_iso) return [2, 0];
