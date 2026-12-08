@@ -723,5 +723,17 @@
       "Science-Fiction"
     ],
     "Runtime": 45
+  },
+  "red hot riding hood|1943": {
+    "tmdb_id": 44468,
+    "poster_path": "/fUig0hRv09CA3S49fkhtO7CaxPg.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/fUig0hRv09CA3S49fkhtO7CaxPg.jpg",
+    "Director": "Tex Avery",
+    "Actors": "Sara Berner, Daws Butler, June Foray, Frank Graham",
+    "Genres": [
+      "Animation",
+      "Comédie"
+    ],
+    "Runtime": 7
   }
 }
