@@ -2,35 +2,36 @@
 # -*- coding: utf-8 -*-
 
 """
-Scraper de bandes-annonces — v2.2 (nouveautés + fenêtre glissante + sans push Git)
+Scraper de bandes-annonces — v3.0
 Sources : CineHorizons, Allociné (films + séries), TMDb (films + séries récents),
           flux RSS YouTube de chaînes officielles.
 
 Sorties :
 - bande_annonces.json             (source de vérité, lue par bande-annonces.html)
-- bande_annonces_blocs.html       (format historique, conservé pour l'accueil)
+- bande_annonces_blocs.html       (format historique lazy-load, conservé pour l'accueil)
 - scripts/bande_annonces_log.json (identifiants déjà vus — jamais purgé)
 - Envoi automatique des nouveautés (date de sortie >= 2026) vers Google Apps Script
 """
 
 import os
+import html
 import re
+import unicodedata
 import json
 import time
-import html
 import logging
 import argparse
-import unicodedata
+import tempfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, date, timedelta
 from pathlib import Path
 from typing import List, Optional, Callable, TypeVar, Dict
-from urllib.parse import urljoin
+from urllib.parse import urljoin, unquote
 from contextlib import contextmanager
 
 import requests
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright, Page
+from playwright.sync_api import sync_playwright, Page, Route
 
 # ------------------------------
 # CONFIGURATION
@@ -69,7 +70,7 @@ TMDB_BASE_URL = "https://api.themoviedb.org/3"
 TMDB_IMG = "https://image.tmdb.org/t/p/w780"
 TMDB_MOVIE_ENDPOINTS = ["upcoming", "now_playing"]
 TMDB_TV_ENDPOINTS = ["on_the_air"]
-TMDB_TRAILER_MAX_AGE_DAYS = 30  # n'accepte que les BA publiées sur TMDb depuis moins de 30 jours
+TMDB_TRAILER_MAX_AGE_DAYS = 30
 
 YOUTUBE_CHANNELS = [
     "@AlloCine",
@@ -84,10 +85,9 @@ YOUTUBE_KEYWORDS = re.compile(r"bande[- ]?annonce|trailer|teaser", re.I)
 
 MAX_SYNOPSIS_LEN = 500
 
-# Fenêtre glissante pour aérer le site sans perdre le log
-RETENTION_DAYS = 365  # ou 0 pour désactiver la purge temporelle
-MAX_ITEMS = 250       # augmente ce plafond si tu veux garder plus d'éléments
-LEGACY_MAX_CARDS = 120    # plafond max dans bande_annonces_blocs.html
+RETENTION_DAYS = 365
+MAX_ITEMS = 250
+LEGACY_MAX_CARDS = 120
 
 DEFAULT_MAX_NEW_PER_SOURCE_PER_RUN = 8
 DEFAULT_MAX_CATCHUP = 30
@@ -111,9 +111,13 @@ REQUEST_TIMEOUT = 10
 PAGE_TIMEOUT = 15000
 MAX_RETRIES = 2
 RETRY_DELAY_SECONDS = 2
+DETAIL_POLITE_DELAY = 0.3
 
 ALLOCINE_FILM_LINK_RE = re.compile(r"player_gen_cmedia=(\d+)&cfilm=(\d+)")
 ALLOCINE_SERIE_LINK_RE = re.compile(r"player_gen_cmedia=(\d+)&cserie=(\d+)")
+YT_ID_RE = re.compile(
+    r"(?:youtube(?:-nocookie)?\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})"
+)
 
 FR_MONTHS = {
     "janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5,
@@ -124,6 +128,71 @@ MOIS_FR = [
     "janvier", "février", "mars", "avril", "mai", "juin", "juillet",
     "août", "septembre", "octobre", "novembre", "décembre",
 ]
+
+MONTHS_FR_PATTERN = (
+    r"janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|"
+    r"septembre|octobre|novembre|d[ée]cembre"
+)
+SEASONS_FR_PATTERN = r"printemps|[ée]t[ée]|automne|hiver"
+
+DATE_PATTERNS = [
+    re.compile(rf"\b(\d{{1,2}}(?:er)?\s+(?:{MONTHS_FR_PATTERN})\s+20\d{{2}})\b", re.IGNORECASE),
+    re.compile(r"\b(\d{1,2}[./-]\d{1,2}[./-]20\d{2})\b"),
+    re.compile(rf"\b((?:{MONTHS_FR_PATTERN}|{SEASONS_FR_PATTERN})\s+20\d{{2}})\b", re.IGNORECASE),
+    re.compile(
+        r"(?:en salles|au cin[ée]ma|sur \w+|disponible|sortie)\s+(?:en\s+)?(20\d{2})\b",
+        re.IGNORECASE,
+    ),
+]
+DAY_MONTH_ONLY_RE = re.compile(
+    rf"(?:le\s+|salles\s+le\s+|disponible\s+le\s+)?\b(\d{{1,2}}(?:er)?\s+(?:{MONTHS_FR_PATTERN}))\b(?!\s+20\d{{2}})",
+    re.IGNORECASE,
+)
+
+PLATFORM_PATTERNS = [
+    (r"\bnetflix\b", "Netflix"),
+    (r"\bprime\s*video\b|\bamazon\s*prime\b", "Prime Video"),
+    (r"\bdisney\s*\+|\bdisney\s*plus\b", "Disney+"),
+    (r"\bhbo\s*max\b|\bsur\s+max\b|\bdisponible\s+sur\s+max\b", "Max"),
+    (r"\bapple\s*tv\s*\+?\b", "Apple TV+"),
+    (r"\bcanal\s*\+\b", "Canal+"),
+    (r"\bparamount\s*\+\b", "Paramount+"),
+    (r"\bcrunchyroll\b", "Crunchyroll"),
+    (r"\badn\b|\banime\s*digital\s*network\b", "ADN"),
+]
+
+TMDB_NETWORK_MAP = {
+    "netflix": "Netflix",
+    "amazon": "Prime Video",
+    "prime video": "Prime Video",
+    "disney+": "Disney+",
+    "hbo": "Max",
+    "max": "Max",
+    "apple tv+": "Apple TV+",
+    "apple tv": "Apple TV+",
+    "canal+": "Canal+",
+    "paramount+": "Paramount+",
+    "crunchyroll": "Crunchyroll",
+    "adn": "ADN",
+}
+
+SERIE_PATTERN = re.compile(
+    r"\b(?:saison\s*\d+|season\s*\d+|mini[- ]?s[ée]rie|s\d{1,2}e\d{1,2}|s\d{1,2}\b|[ée]pisode\s*\d+|int[ée]grale)\b",
+    re.IGNORECASE,
+)
+
+BLOCKED_RESOURCE_TYPES = {"image", "media", "font", "stylesheet"}
+BLOCKED_URL_SNIPPETS = (
+    "doubleclick.net",
+    "googlesyndication.com",
+    "googletagmanager.com",
+    "google-analytics.com",
+    "facebook.net",
+    "criteo.com",
+    "outbrain.com",
+    "taboola.com",
+    "smartadserver.com",
+)
 
 EXTRA_KNOWN: set = set()
 
@@ -144,8 +213,21 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 
 # ------------------------------
-# OUTILS
+# OUTILS & ÉCRITURE ATOMIQUE
 # ------------------------------
+
+
+def atomic_write_text(target: Path, content: str, encoding: str = "utf-8") -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=str(target.parent), prefix=f".{target.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding=encoding) as f:
+            f.write(content)
+        os.replace(tmp_path, target)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
 
 
 def with_retries(func: Callable[[], T], description: str, retries: int = MAX_RETRIES) -> Optional[T]:
@@ -156,9 +238,9 @@ def with_retries(func: Callable[[], T], description: str, retries: int = MAX_RET
         except Exception as e:
             last_error = e
             if attempt <= retries:
-                logger.debug(f"Tentative {attempt} échouée ({description}): {e}")
+                logger.debug(f"Tentative {attempt} échouée ({description}) : {e}")
                 time.sleep(RETRY_DELAY_SECONDS)
-    logger.warning(f"Échec après {retries + 1} tentatives ({description}): {last_error}")
+    logger.warning(f"Échec après {retries + 1} tentatives ({description}) : {last_error}")
     return None
 
 
@@ -190,10 +272,12 @@ def parse_release_date(date_str: str) -> Optional[date]:
     if not date_str:
         return None
     date_str = clean_text(date_str)
+
     m = re.match(r"(?:S[ée]rie(?:\s+TV)?)\s+(\d{4})", date_str, re.IGNORECASE)
     if m:
         return date(int(m.group(1)), 1, 1)
-    m = re.match(r"(\d{1,2})\s+([A-Za-zéûîôâÀ-ÿ]+)\s+(\d{4})", date_str)
+
+    m = re.match(r"(\d{1,2})(?:er)?\s+([A-Za-zéûîôâÀ-ÿ]+)\s+(\d{4})", date_str)
     if m:
         month = FR_MONTHS.get(m.group(2).lower())
         if month:
@@ -204,6 +288,24 @@ def parse_release_date(date_str: str) -> Optional[date]:
                     return date(int(m.group(3)), month, 1)
                 except ValueError:
                     return None
+
+    m = re.match(r"(\d{1,2})[./-](\d{1,2})[./-](20\d{2})$", date_str)
+    if m:
+        try:
+            return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+
+    m = re.match(r"([A-Za-zéûîôâÀ-ÿ]+)\s+(20\d{2})$", date_str)
+    if m:
+        month = FR_MONTHS.get(m.group(1).lower())
+        if month:
+            return date(int(m.group(2)), month, 1)
+
+    m = re.match(r"^(20\d{2})$", date_str)
+    if m:
+        return date(int(m.group(1)), 1, 1)
+
     return None
 
 
@@ -242,9 +344,58 @@ def _est_date_calendrier_valide(item: Dict, min_year: int = SHEET_MIN_YEAR) -> b
 
 
 def norm_title(title: str) -> str:
-    t = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
-    t = re.sub(r"\b(vf|vo|vostfr|bande annonce|trailer|teaser)\b", " ", t)
-    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+    if not title:
+        return ""
+    s = html.unescape(title).lower()
+    s = re.sub(r"[’‘ʼ`´]", "'", s)
+    s = re.sub(r"[–—−]", "-", s)
+    s = re.sub(r"\((?:vf\vert{}vo\vert{}vost\vert{}vostfr\vert{}s[ée]rie)\)", " ", s)
+    s = re.sub(r"\bsaison\s*0+(\d+)\b", r"saison \1", s)
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def clean_video_url(raw_url: str) -> str:
+    if not raw_url:
+        return ""
+    url = unquote(html.unescape(html.unescape(raw_url.strip())))
+    if url.startswith("//"):
+        url = "https:" + url
+    yt_match = YT_ID_RE.search(url)
+    if yt_match:
+        return f"https://www.youtube.com/embed/{yt_match.group(1)}"
+    return url
+
+
+def extract_youtube_id(url: str) -> Optional[str]:
+    if not url:
+        return None
+    m = YT_ID_RE.search(url)
+    return m.group(1) if m else None
+
+
+def detect_kind_and_platform(
+    title: str,
+    description: str = "",
+    channel: str = "",
+    default_kind: Optional[str] = None,
+    default_platform: str = "",
+) -> tuple[str, str]:
+    blob = f"{title} {description} {channel}"
+    kind = default_kind or ("serie" if SERIE_PATTERN.search(blob) else "film")
+
+    platform = default_platform
+    if not platform:
+        for pattern, label in PLATFORM_PATTERNS:
+            if re.search(pattern, blob, re.IGNORECASE):
+                platform = label
+                break
+
+    if not platform:
+        platform = "📺 Série" if kind == "serie" else "🎥 Cinéma"
+
+    return kind, platform
 
 
 def load_log() -> List[str]:
@@ -262,27 +413,37 @@ def load_log() -> List[str]:
 def save_log(entries: List[str]):
     seen, deduped = set(), []
     for e in entries:
-        if e not in seen:
+        if e and e not in seen:
             seen.add(e)
             deduped.append(e)
     logger.info(f"Sauvegarde du log ({len(deduped)} identifiants)")
-    LOG_FILE.write_text(json.dumps(deduped, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_text(LOG_FILE, json.dumps(deduped, ensure_ascii=False, indent=2))
 
 
 @contextmanager
 def get_requests_session():
     session = requests.Session()
-    session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; OeilCritiqueBot/2.2)"})
+    session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; OeilCritiqueBot/3.0)"})
     try:
         yield session
     finally:
         session.close()
 
 
+def _handle_route(route: Route) -> None:
+    req = route.request
+    if req.resource_type in BLOCKED_RESOURCE_TYPES or any(
+        snip in req.url for snip in BLOCKED_URL_SNIPPETS
+    ):
+        route.abort()
+    else:
+        route.continue_()
+
+
 def goto(page: Page, url: str, wait_selector: Optional[str] = None,
          wait_state: str = "visible", wait_timeout: int = 8000) -> bool:
     def _do():
-        page.goto(url, timeout=PAGE_TIMEOUT)
+        page.goto(url, timeout=PAGE_TIMEOUT, wait_until="domcontentloaded")
         if wait_selector:
             page.wait_for_selector(wait_selector, timeout=wait_timeout, state=wait_state)
         return True
@@ -290,21 +451,28 @@ def goto(page: Page, url: str, wait_selector: Optional[str] = None,
 
 
 def make_item(ident: str, title: str, kind: str, release_label: str, synopsis: str,
-              video: str, thumb: str, source: str, published_iso: str = "", watch: str = "") -> Dict:
+              video: str, thumb: str, source: str, published_iso: str = "",
+              watch: str = "", platform: str = "") -> Dict:
     d = parse_release_date(release_label)
+    clean_vid = clean_video_url(video)
+    if not platform:
+        _, platform = detect_kind_and_platform(title, synopsis, default_kind=kind)
+    if kind == "serie" and platform == "🎥 Cinéma":
+        platform = "📺 Série"
     return {
         "id": ident,
         "title": clean_text(title),
         "kind": kind,
+        "platform": platform,
         "release_label": release_label or "Date inconnue",
         "release_iso": d.isoformat() if d else "",
-        "published_iso": published_iso,
+        "published_iso": published_iso or "",
         "added_iso": date.today().isoformat(),
         "synopsis": synopsis or "Pas de synopsis",
         "thumb": thumb or "",
-        "video": video,
+        "video": clean_vid,
         "source": source,
-        "watch": watch,
+        "watch": watch or "",
     }
 
 
@@ -327,6 +495,11 @@ def envoyer_proposition_sheet(session: requests.Session, item: Dict) -> bool:
 
     kind = item.get("kind", "film")
     categorie = "📺 Séries" if kind == "serie" else "🎬 Films"
+    plateforme = item.get("platform") or detect_kind_and_platform(
+        titre, item.get("synopsis", ""), default_kind=kind
+    )[1]
+    if kind == "serie" and plateforme == "🎥 Cinéma":
+        plateforme = "📺 Série"
     lien = item.get("video") or item.get("watch") or ""
 
     payload = {
@@ -335,7 +508,7 @@ def envoyer_proposition_sheet(session: requests.Session, item: Dict) -> bool:
         "nom": titre,
         "date": date_sortie_sheet,
         "categorie": categorie,
-        "plateforme": "🎥 Cinéma",
+        "plateforme": plateforme,
         "lien": lien,
         "vu": "",
     }
@@ -359,7 +532,7 @@ def envoyer_proposition_sheet(session: requests.Session, item: Dict) -> bool:
 
     ok = with_retries(_post, f"proposition Google Sheet pour '{titre}'", retries=1)
     if ok:
-        logger.info(f"Proposition Sheet envoyée : {titre} ({payload['date']})")
+        logger.info(f"Proposition Sheet envoyée : {titre} ({payload['date']} — {plateforme})")
         return True
     logger.warning(f"Échec proposition Sheet pour '{titre}'")
     return False
@@ -382,7 +555,7 @@ def envoyer_propositions_batch(items: List[Dict]) -> int:
 
 
 def extract_cinehorizons_detail(page: Page, detail_url: str, titre: str) -> Optional[dict]:
-    if not goto(page, detail_url, wait_selector=".block-synopsis"):
+    if not goto(page, detail_url, wait_selector=".block-synopsis", wait_state="attached"):
         logger.warning(f"Page injoignable pour {titre}")
         return None
     detail = BeautifulSoup(page.content(), "html.parser")
@@ -390,10 +563,11 @@ def extract_cinehorizons_detail(page: Page, detail_url: str, titre: str) -> Opti
     syn = detail.select_one(".block-synopsis .field-item.even p")
     iframe = detail.select_one(".ba .player iframe")
     og = detail.select_one('meta[property="og:image"]')
+    raw_video = iframe["src"] if iframe and iframe.get("src") else ""
     return {
         "date_sortie": clean_text(date_elem.text) if date_elem else "Date inconnue",
         "synopsis": summarize_synopsis(syn.text) if syn else "Pas de synopsis",
-        "video": iframe["src"] if iframe and iframe.get("src") else "",
+        "video": clean_video_url(raw_video),
         "thumb": og["content"] if og and og.get("content") else "",
     }
 
@@ -419,12 +593,16 @@ def scrape_cinehorizons(log_ids: set, page: Page, max_pages: int, stop_when_no_n
             ident = f"cinehorizons::{titre}::{detail_url}"
             if ident in log_ids:
                 continue
+            time.sleep(DETAIL_POLITE_DELAY)
             d = extract_cinehorizons_detail(page, detail_url, titre)
             if not d or not d["video"]:
                 logger.debug(f"CineHorizons sans vidéo ignoré : {titre}")
                 continue
-            items.append(make_item(ident, titre, "film", d["date_sortie"], d["synopsis"],
-                                   d["video"], d["thumb"], "cinehorizons", watch=detail_url))
+            items.append(make_item(
+                ident, titre, "film", d["date_sortie"], d["synopsis"],
+                d["video"], d["thumb"], "cinehorizons", watch=detail_url,
+                platform="🎥 Cinéma",
+            ))
             nouveaux += 1
             logger.info(f"CineHorizons : {titre}")
         if stop_when_no_new and nouveaux == 0:
@@ -436,9 +614,27 @@ def scrape_cinehorizons(log_ids: set, page: Page, max_pages: int, stop_when_no_n
 # ------------------------------
 
 
+def extract_allocine_synopsis(soup: BeautifulSoup) -> str:
+    selectors = [
+        "section#synopsis-details .content-txt",
+        "section.ovw-synopsis .content-txt",
+        ".ovw-synopsis .content-txt",
+        "[data-seance-synopsis] .content-txt",
+        ".ovw-synopsis-txt",
+    ]
+    for sel in selectors:
+        node = soup.select_one(sel)
+        if node:
+            txt = clean_text(node.get_text(" ", strip=True))
+            if len(txt) > 30:
+                return txt
+    og_desc = soup.select_one('meta[property="og:description"]')
+    return clean_text(og_desc["content"]) if og_desc and og_desc.get("content") else ""
+
+
 def extract_allocine_video_season_info(page: Page, cmedia: str, cserie: str):
     url = f"https://www.allocine.fr/video/player_gen_cmedia={cmedia}&cserie={cserie}.html"
-    if not goto(page, url, wait_selector="figure[data-model]"):
+    if not goto(page, url, wait_selector="figure[data-model]", wait_state="attached"):
         return None, None
     fig = BeautifulSoup(page.content(), "html.parser").select_one("figure[data-model]")
     if not fig or not fig.get("data-model"):
@@ -447,15 +643,19 @@ def extract_allocine_video_season_info(page: Page, cmedia: str, cserie: str):
         metas = json.loads(fig["data-model"]).get("videos", [{}])[0].get("metas", {})
         return metas.get("id_main_season"), metas.get("main_season_number")
     except Exception as e:
-        logger.warning(f"data-model illisible (cmedia={cmedia}): {e}")
+        logger.warning(f"data-model illisible (cmedia={cmedia}) : {e}")
         return None, None
 
 
 def extract_allocine_season_release_date(page: Page, cserie: str, season_id) -> Optional[str]:
     if not season_id:
         return None
-    if not goto(page, f"https://www.allocine.fr/series/ficheserie-{cserie}/saison-{season_id}/",
-                wait_selector="body"):
+    if not goto(
+        page,
+        f"https://www.allocine.fr/series/ficheserie-{cserie}/saison-{season_id}/",
+        wait_selector="body",
+        wait_state="attached",
+    ):
         return None
     texte = BeautifulSoup(page.content(), "html.parser").get_text(" ", strip=True)
     for pat in (
@@ -482,26 +682,30 @@ def extract_allocine_detail(page: Page, content_id: str, cmedia: str, ctype: str
     titre = clean_text(t["content"]) if t and t.get("content") else None
     if not titre:
         return None
-    d = detail.select_one('meta[property="og:description"]')
-    synopsis = summarize_synopsis(d["content"]) if d and d.get("content") else "Pas de synopsis"
+    raw_syn = extract_allocine_synopsis(detail)
+    synopsis = summarize_synopsis(raw_syn) if raw_syn else "Pas de synopsis"
     im = detail.select_one('meta[property="og:image"]')
     thumb = im["content"] if im and im.get("content") else ""
+    page_text = detail.get_text(" ", strip=True)
 
     if ctype == "serie":
         season_id, season_number = extract_allocine_video_season_info(page, cmedia, content_id)
         date_sortie = extract_allocine_season_release_date(page, content_id, season_id)
         if not date_sortie:
-            m = re.search(r"Série TV (\d{4})", detail.get_text(" ", strip=True))
+            m = re.search(r"Série TV (\d{4})", page_text)
             date_sortie = f"Série {m.group(1)}" if m else "Date inconnue"
         titre = f"{titre} (saison {season_number})" if season_number else f"{titre} (série)"
+        _, platform = detect_kind_and_platform(titre, f"{raw_syn} {page_text[:600]}", default_kind="serie")
     else:
-        m = re.search(r"(\d{1,2}\s+[A-Za-zéûîôâ]+\s+\d{4})\s+en\s+salle", detail.get_text(" ", strip=True))
+        m = re.search(r"(\d{1,2}\s+[A-Za-zéûîôâ]+\s+\d{4})\s+en\s+salle", page_text)
         date_sortie = clean_text(m.group(1)) if m else "Date inconnue"
+        platform = "🎥 Cinéma"
 
     return {
         "titre": titre,
         "date_sortie": date_sortie,
         "synopsis": synopsis,
+        "platform": platform,
         "video": f"https://player.allocine.fr/{cmedia}.html",
         "thumb": thumb,
         "watch": f"https://www.allocine.fr/video/player_gen_cmedia={cmedia}&c{'serie' if ctype == 'serie' else 'film'}={content_id}.html",
@@ -519,7 +723,7 @@ def _scrape_allocine_listing(log_ids: set, page: Page, base: str, link_re, prefi
 
     for idx in range(1, max_pages + 1):
         url = base if idx == 1 else f"{base}?page={idx}"
-        if not goto(page, url, wait_selector='a[href*="player_gen_cmedia"]'):
+        if not goto(page, url, wait_selector='a[href*="player_gen_cmedia"]', wait_state="attached"):
             break
         soup = BeautifulSoup(page.content(), "html.parser")
         liens = soup.select('a[href*="player_gen_cmedia"]')
@@ -540,12 +744,16 @@ def _scrape_allocine_listing(log_ids: set, page: Page, base: str, link_re, prefi
             if ctype == "film" and (content_id in known_content or content_id in seen_run):
                 EXTRA_KNOWN.add(ident)
                 continue
+            time.sleep(DETAIL_POLITE_DELAY)
             d = extract_allocine_detail(page, content_id, cmedia, ctype)
             if not d:
                 continue
             seen_run.add(content_id)
-            items.append(make_item(ident, d["titre"], ctype, d["date_sortie"], d["synopsis"],
-                                   d["video"], d["thumb"], "allocine", watch=d["watch"]))
+            items.append(make_item(
+                ident, d["titre"], ctype, d["date_sortie"], d["synopsis"],
+                d["video"], d["thumb"], "allocine", watch=d["watch"],
+                platform=d["platform"],
+            ))
             nouveaux += 1
             logger.info(f"Allociné ({ctype}) : {d['titre']}")
         if stop_when_no_new and nouveaux == 0:
@@ -606,8 +814,8 @@ def fetch_tmdb_trailer(session: requests.Session, media: str, media_id,
     )
 
 
-def fetch_tmdb_tv_latest_release(session: requests.Session, tv_id: int) -> tuple[str, str]:
-    """Récupère le numéro de la dernière saison et sa date de sortie."""
+def fetch_tmdb_tv_latest_release(session: requests.Session, tv_id: int) -> tuple[str, str, str]:
+    """Récupère le numéro de la dernière saison, sa date de sortie et la plateforme."""
     def _get():
         return session.get(
             f"{TMDB_BASE_URL}/tv/{tv_id}",
@@ -633,8 +841,16 @@ def fetch_tmdb_tv_latest_release(session: requests.Session, tv_id: int) -> tuple
         or details.get("first_air_date")
         or ""
     )
+
+    platform = ""
+    for net in details.get("networks") or []:
+        net_name = (net.get("name") or "").strip().lower()
+        if net_name in TMDB_NETWORK_MAP:
+            platform = TMDB_NETWORK_MAP[net_name]
+            break
+
     suffix = f" (saison {season_num})" if season_num else " (série)"
-    return suffix, release_iso
+    return suffix, release_iso, platform
 
 
 def scrape_tmdb(log_ids: set, max_pages: int, min_published: Optional[date] = None) -> List[Dict]:
@@ -681,8 +897,9 @@ def scrape_tmdb(log_ids: set, max_pages: int, min_published: Optional[date] = No
                     if media == "movie":
                         titre = r.get("title") or "Sans titre"
                         release = r.get("release_date") or ""
+                        platform = "🎥 Cinéma"
                     else:
-                        suffix, release = fetch_tmdb_tv_latest_release(session, mid)
+                        suffix, release, platform = fetch_tmdb_tv_latest_release(session, mid)
                         titre = f"{r.get('name') or 'Sans titre'}{suffix}"
 
                     label = format_date(release) if release else "Date inconnue"
@@ -695,6 +912,7 @@ def scrape_tmdb(log_ids: set, max_pages: int, min_published: Optional[date] = No
                         f"https://www.youtube.com/embed/{key}", thumb, "tmdb",
                         published_iso=pub_iso,
                         watch=f"https://www.youtube.com/watch?v={key}",
+                        platform=platform,
                     ))
                     logger.info(f"TMDb ({media}/{endpoint}) : {titre} [BA du {pub_iso}]")
                 if page_num >= data.get("total_pages", 1):
@@ -746,14 +964,38 @@ def resolve_channel_id(session: requests.Session, channel: str) -> Optional[str]
     return cid
 
 
-def extract_yt_release_label(raw_title: str) -> str:
-    m = re.search(
-        r"(?:sortie\s+(?:au\s+cinéma\s+)?le|au\s+cinéma\s+le|le)\s+"
-        r"(\d{1,2}\s+[A-Za-zéûîôâÀ-ÿ]+\s+\d{4})",
-        raw_title,
-        flags=re.I,
-    )
-    return clean_text(m.group(1)) if m else "Date inconnue"
+def extract_yt_release_label(title: str, description: str = "", published_iso: str = "") -> str:
+    for text in (title, description):
+        if not text:
+            continue
+        for pat in DATE_PATTERNS:
+            m = pat.search(text)
+            if m:
+                label = clean_text(m.group(1))
+                return label[0].upper() + label[1:]
+
+    # Date partielle « JJ mois » sans année -> déduit l'année depuis la date de publication
+    ref_date = date.today()
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", published_iso):
+        try:
+            ref_date = date.fromisoformat(published_iso)
+        except ValueError:
+            pass
+
+    for text in (title, description):
+        if not text:
+            continue
+        m = DAY_MONTH_ONLY_RE.search(text)
+        if m:
+            raw_dm = clean_text(m.group(1))
+            parts = raw_dm.split()
+            if len(parts) == 2:
+                month_num = FR_MONTHS.get(parts[1].lower())
+                if month_num:
+                    inferred_year = ref_date.year + (1 if month_num < ref_date.month - 1 else 0)
+                    return f"{raw_dm} {inferred_year}"
+
+    return "Date inconnue"
 
 
 def clean_yt_title(title: str) -> str:
@@ -798,14 +1040,16 @@ def scrape_youtube(log_ids: set) -> List[Dict]:
                     continue
                 desc = e.findtext("m:group/m:description", namespaces=YT_NS) or ""
                 pub = (e.findtext("a:published", namespaces=YT_NS) or "")[:10]
-                release_label = extract_yt_release_label(titre_brut)
+                release_label = extract_yt_release_label(titre_brut, desc, pub)
+                kind, platform = detect_kind_and_platform(titre_brut, desc, channel)
                 items.append(make_item(
-                    ident, clean_yt_title(titre_brut), "film", release_label,
+                    ident, clean_yt_title(titre_brut), kind, release_label,
                     summarize_synopsis(desc), f"https://www.youtube.com/embed/{vid}",
                     f"https://img.youtube.com/vi/{vid}/hqdefault.jpg", "youtube", pub,
                     watch=f"https://www.youtube.com/watch?v={vid}",
+                    platform=platform,
                 ))
-                logger.info(f"YouTube ({channel}) : {titre_brut}")
+                logger.info(f"YouTube ({channel}) : {titre_brut} [{kind} / {platform}]")
     return items
 
 # ------------------------------
@@ -838,11 +1082,16 @@ def migrate_legacy_html(content: str) -> List[Dict]:
         label = clean_text(date_el.text.replace("Sortie prévue :", "")) if date_el else "Date inconnue"
         syn = art.select_one(".synopsis")
         iframe = art.select_one("iframe")
-        if not iframe or not iframe.get("src"):
+        thumb_box = art.select_one(".video-thumb[data-embed]")
+        video_src = (
+            iframe["src"] if iframe and iframe.get("src")
+            else (thumb_box["data-embed"] if thumb_box and thumb_box.get("data-embed") else "")
+        )
+        if not video_src:
             continue
         kind = "serie" if re.search(r"\((saison \d+|série)\)", titre, re.I) else "film"
         out.append(make_item(f"legacy::{i}::{norm_title(titre)}", titre, kind, label,
-                             clean_text(syn.text) if syn else "", iframe["src"], "", "legacy"))
+                             clean_text(syn.text) if syn else "", video_src, "", "legacy"))
     for it in out:
         it["added_iso"] = today
     logger.info(f"{len(out)} cartes migrées")
@@ -887,9 +1136,34 @@ def save_items(items: List[Dict]):
         "count": len(items),
         "items": items,
     }
-    JSON_FILE.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    atomic_write_text(JSON_FILE, json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     logger.info(f"{len(items)} bandes-annonces écrites dans {JSON_FILE.name}")
     write_legacy_html(items)
+
+
+def _render_legacy_player(it: Dict) -> str:
+    video_url = clean_video_url(it.get("video", ""))
+    yt_id = extract_youtube_id(video_url)
+    thumb_url = (it.get("thumb") or "").strip() or (
+        f"https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg" if yt_id else ""
+    )
+    esc_title = html.escape(it["title"])
+
+    if thumb_url:
+        sep = "&" if "?" in video_url else "?"
+        autoplay_url = f"{video_url}{sep}autoplay=1" if yt_id else video_url
+        return (
+            f'<div class="video-thumb" data-embed="{html.escape(autoplay_url)}">\n'
+            f'  <img src="{html.escape(thumb_url)}" alt="Bande-annonce — {esc_title}" loading="lazy" decoding="async" />\n'
+            f'  <button type="button" class="play-button" aria-label="Lire la bande-annonce de {esc_title}"></button>\n'
+            f'</div>'
+        )
+
+    return (
+        f'<div class="video-responsive"><iframe width="560" height="315" '
+        f'src="{html.escape(video_url)}" title="Bande-annonce — {esc_title}" '
+        f'loading="lazy" frameborder="0" allowfullscreen></iframe></div>'
+    )
 
 
 def write_legacy_html(items: List[Dict]):
@@ -898,19 +1172,34 @@ def write_legacy_html(items: List[Dict]):
     for it in items[:LEGACY_MAX_CARDS]:
         badge = '<span class="badge-nouveau">NOUVEAU</span>\n' if it["added_iso"] == today else ""
         added = fr_date(datetime.strptime(it["added_iso"], "%Y-%m-%d").date())
+        player_html = _render_legacy_player(it)
         cards.append(
             f'<article class="card-bande">\n{badge}<h2>{html.escape(it["title"])}</h2>\n'
             f'<p class="date-sortie">Sortie prévue : {html.escape(it["release_label"])}</p>\n'
             f'<p class="ajout-site">Ajouté le : {added}</p>\n'
             f'<p class="synopsis">{html.escape(it["synopsis"])}</p>\n'
-            f'<div class="video-responsive"><iframe width="560" height="315" '
-            f'src="{html.escape(it["video"])}" frameborder="0" allowfullscreen></iframe></div>\n</article>'
+            f'{player_html}\n</article>'
         )
     maj = f'<p class="maj-annonces">Mis à jour le {fr_date(date.today())}</p>'
-    LEGACY_HTML_FILE.write_text("\n\n".join(cards) + "\n\n" + maj, encoding="utf-8")
+    lazy_script = (
+        '<script>\n'
+        'document.addEventListener("click", function (e) {\n'
+        '  var thumb = e.target.closest(".video-thumb[data-embed]");\n'
+        '  if (!thumb) return;\n'
+        '  var iframe = document.createElement("iframe");\n'
+        '  iframe.src = thumb.dataset.embed;\n'
+        '  iframe.title = thumb.querySelector("img") ? thumb.querySelector("img").alt : "Bande-annonce";\n'
+        '  iframe.loading = "lazy";\n'
+        '  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";\n'
+        '  iframe.allowFullscreen = true;\n'
+        '  thumb.replaceWith(iframe);\n'
+        '});\n'
+        '</script>'
+    )
+    atomic_write_text(LEGACY_HTML_FILE, "\n\n".join(cards) + "\n\n" + maj + "\n" + lazy_script)
 
 # ------------------------------
-# DÉDOUBLONNAGE / MÉLANGE
+# DÉDOUBLONNAGE, ENRICHISSEMENT & MÉLANGE
 # ------------------------------
 
 
@@ -923,14 +1212,45 @@ def interleave_sources(*sources: List[Dict]) -> List[Dict]:
     return result
 
 
-def dedupe(items: List[Dict], seen_titles: set, dropped: list) -> List[Dict]:
+def _enrich_existing_item(target: Dict, candidate: Dict) -> bool:
+    """Complète une fiche existante si le doublon apporte une date, un synopsis ou une vignette manquante."""
+    updated = False
+    if not target.get("release_iso") and candidate.get("release_iso"):
+        target["release_iso"] = candidate["release_iso"]
+        target["release_label"] = candidate["release_label"]
+        updated = True
+    if (not target.get("synopsis") or target["synopsis"] == "Pas de synopsis") and (
+        candidate.get("synopsis") and candidate["synopsis"] != "Pas de synopsis"
+    ):
+        target["synopsis"] = candidate["synopsis"]
+        updated = True
+    if not target.get("thumb") and candidate.get("thumb"):
+        target["thumb"] = candidate["thumb"]
+        updated = True
+    if not target.get("platform") and candidate.get("platform"):
+        target["platform"] = candidate["platform"]
+        updated = True
+    return updated
+
+
+def dedupe(
+    items: List[Dict],
+    seen_map: Dict[str, Dict],
+    dropped: list,
+    enriched_counter: Optional[List[int]] = None,
+) -> List[Dict]:
     kept = []
     for it in items:
         key = norm_title(it["title"])
-        if not key or key in seen_titles:
+        if not key:
             dropped.append(it["id"])
             continue
-        seen_titles.add(key)
+        if key in seen_map:
+            if _enrich_existing_item(seen_map[key], it) and enriched_counter is not None:
+                enriched_counter[0] += 1
+            dropped.append(it["id"])
+            continue
+        seen_map[key] = it
         kept.append(it)
     return kept
 
@@ -940,7 +1260,7 @@ def dedupe(items: List[Dict], seen_titles: set, dropped: list) -> List[Dict]:
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="Scraper de bandes-annonces v2.2 (sans push Git)")
+    p = argparse.ArgumentParser(description="Scraper de bandes-annonces v3.0")
     p.add_argument("--backfill", action="store_true", help="Reconstruit tout depuis --since (défaut : 1er janvier)")
     p.add_argument("--since", default=None, help="Date de départ YYYY-MM-DD (pour --backfill)")
     p.add_argument("--max-pages", type=int, default=None)
@@ -951,9 +1271,9 @@ def parse_args():
                    help="Aère immédiatement bande_annonces.json et bande_annonces_blocs.html sans scraper")
     p.add_argument("--catch-up-since", default=None,
                    help="Rattrapage sans écraser l'existant : envoie vers le Sheet les sorties "
-                        "à partir de cette date de sortie (ex: 2026-09-01) non présentes dans le log.")
+                        "à partir de cette date de sortie (ex : 2026-09-01) non présentes dans le log.")
     p.add_argument("--max-catchup", type=int, default=DEFAULT_MAX_CATCHUP,
-                   help=f"Nombre max de propositions envoyées en mode --catch-up-since (def: {DEFAULT_MAX_CATCHUP})")
+                   help=f"Nombre max de propositions envoyées en mode --catch-up-since (déf : {DEFAULT_MAX_CATCHUP})")
     p.add_argument("--sheet-only-catchup", action="store_true",
                    help="Avec --catch-up-since : envoie uniquement vers le Sheet sans modifier "
                         "bande_annonces.json ni bande_annonces_blocs.html")
@@ -965,7 +1285,15 @@ def run_sources(log_ids: set, mp_cine, mp_allo, mp_series, mp_tmdb,
     cine, allo, series, tmdb, yt = [], [], [], [], []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
+        context = browser.new_context(
+            locale="fr-FR",
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+        )
+        page = context.new_page()
+        page.route("**/*", _handle_route)
         for name, fn, args in (
             ("CineHorizons", scrape_cinehorizons, (log_ids, page, mp_cine, stop_when_no_new)),
             ("Allociné films", scrape_allocine, (log_ids, page, mp_allo, stop_when_no_new)),
@@ -974,7 +1302,7 @@ def run_sources(log_ids: set, mp_cine, mp_allo, mp_series, mp_tmdb,
             try:
                 res = fn(*args)
             except Exception as e:
-                logger.error(f"Échec {name}: {e}", exc_info=True)
+                logger.error(f"Échec {name} : {e}", exc_info=True)
                 res = []
             if name == "CineHorizons":
                 cine = res
@@ -982,20 +1310,21 @@ def run_sources(log_ids: set, mp_cine, mp_allo, mp_series, mp_tmdb,
                 allo = res
             else:
                 series = res
+        context.close()
         browser.close()
     try:
         tmdb = scrape_tmdb(log_ids, mp_tmdb, min_published=tmdb_min_published)
     except Exception as e:
-        logger.error(f"Échec TMDb: {e}", exc_info=True)
+        logger.error(f"Échec TMDb : {e}", exc_info=True)
     try:
         yt = scrape_youtube(log_ids)
     except Exception as e:
-        logger.error(f"Échec YouTube: {e}", exc_info=True)
+        logger.error(f"Échec YouTube : {e}", exc_info=True)
     return cine, allo, series, tmdb, yt
 
 
 def main():
-    logger.info("==== Début du script bandes-annonces v2.2 (sans push Git) ====")
+    logger.info("==== Début du script bandes-annonces v3.0 ====")
     args = parse_args()
 
     if args.purge_only:
@@ -1046,10 +1375,11 @@ def main():
 
     if catch_up_date:
         logger.info(f"MODE RATTRAPAGE (date de sortie >= {catch_up_date}, max {args.max_catchup} propositions)")
-        seen_titles = {norm_title(i["title"]) for i in existing}
+        seen_map = {norm_title(i["title"]): i for i in existing if norm_title(i["title"])}
         dropped: List[str] = []
+        enriched_count = [0]
         cine_d, tmdb_d, allo_d, series_d, yt_d = (
-            dedupe(s, seen_titles, dropped) for s in (cine, tmdb, allo, series, yt)
+            dedupe(s, seen_map, dropped, enriched_count) for s in (cine, tmdb, allo, series, yt)
         )
         interleaved = interleave_sources(cine_d, tmdb_d, allo_d, series_d, yt_d)
         candidates = []
@@ -1061,7 +1391,7 @@ def main():
                     break
 
         logger.info(f"{len(candidates)} éléments retenus pour rattrapage (date de sortie >= {catch_up_date})")
-        if not candidates:
+        if not candidates and enriched_count[0] == 0:
             if EXTRA_KNOWN or dropped:
                 save_log(log_list + sorted(EXTRA_KNOWN) + dropped)
             logger.info("Rien à rattraper.")
@@ -1087,10 +1417,13 @@ def main():
 
         cine, allo, series, tmdb, yt = ([i for i in s if keep(i)] for s in (cine, allo, series, tmdb, yt))
 
-    seen_titles = {norm_title(i["title"]) for i in existing}
+    seen_map = {norm_title(i["title"]): i for i in existing if norm_title(i["title"])}
     dropped: List[str] = []
-    cine, tmdb, allo, series, yt = (dedupe(s, seen_titles, dropped) for s in (cine, tmdb, allo, series, yt))
-    logger.info(f"{len(dropped)} doublons écartés")
+    enriched_count = [0]
+    cine, tmdb, allo, series, yt = (
+        dedupe(s, seen_map, dropped, enriched_count) for s in (cine, tmdb, allo, series, yt)
+    )
+    logger.info(f"{len(dropped)} doublons écartés ({enriched_count[0]} fiches existantes enrichies)")
 
     if not args.backfill:
         n = args.max_new_per_source
@@ -1099,7 +1432,7 @@ def main():
     nouveaux = interleave_sources(cine, tmdb, allo, series, yt)
     logger.info(f"{len(nouveaux)} bandes-annonces retenues pour ce run")
 
-    if not nouveaux and not args.backfill:
+    if not nouveaux and enriched_count[0] == 0 and not args.backfill:
         if EXTRA_KNOWN or dropped:
             save_log(log_list + sorted(EXTRA_KNOWN) + dropped)
         logger.info("Rien de nouveau, arrêt")
@@ -1125,5 +1458,5 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         logger.warning("Interruption utilisateur")
     except Exception as e:
-        logger.critical(f"Erreur critique: {e}", exc_info=True)
+        logger.critical(f"Erreur critique : {e}", exc_info=True)
         raise SystemExit(1)

@@ -1535,3 +1535,93 @@ Call log:
 2026-12-09 16:17:27,173 [INFO] 30/32 propositions envoyées vers Google Sheet
 2026-12-09 16:17:27,174 [INFO] Sauvegarde du log (589 identifiants)
 2026-12-09 16:17:27,174 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-09 23:48:25,320 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-09 23:48:25,333 [INFO] 589 identifiants chargés depuis le log
+2026-12-09 23:48:31,154 [INFO] Scraping CineHorizons…
+2026-12-09 23:48:34,442 [INFO] Scraping Allociné (films)…
+2026-12-09 23:48:34,726 [INFO] Scraping Allociné (séries)…
+2026-12-09 23:48:36,313 [INFO] Allociné (serie) : Poser (saison 1)
+2026-12-09 23:48:38,470 [INFO] Allociné (serie) : Dad’s House (saison 1)
+2026-12-09 23:48:39,508 [INFO] Allociné (serie) : The Rockford Files (saison 1)
+2026-12-09 23:48:40,541 [INFO] Allociné (serie) : Loups Garous (saison 3)
+2026-12-09 23:48:42,013 [INFO] Allociné (serie) : Sunshine Girls (saison 1)
+2026-12-09 23:48:43,081 [INFO] Allociné (serie) : Dégage (saison 1)
+2026-12-09 23:48:44,071 [INFO] Allociné (serie) : The Studio (saison 2)
+2026-12-09 23:48:45,113 [INFO] Allociné (serie) : La Cage (saison 2)
+2026-12-09 23:48:46,435 [INFO] Allociné (serie) : Messed Up (saison 2)
+2026-12-09 23:48:48,208 [INFO] Allociné (serie) : Einstein (saison 1)
+2026-12-09 23:48:49,546 [INFO] Allociné (serie) : Heated Rivalry (saison 1)
+2026-12-09 23:48:51,086 [INFO] Allociné (serie) : Sakamoto Days (saison 2)
+2026-12-09 23:48:52,385 [INFO] Allociné (serie) : Bad Monkey (saison 2)
+2026-12-09 23:48:54,796 [INFO] Allociné (serie) : Tantara (saison 1)
+2026-12-09 23:48:56,577 [INFO] Allociné (serie) : Sonnental (saison 1)
+2026-12-09 23:48:58,088 [INFO] Allociné (serie) : The Devil's Hour (saison 3)
+2026-12-09 23:48:59,867 [INFO] Allociné (serie) : Tantara (saison 1)
+2026-12-09 23:49:00,883 [INFO] Allociné (serie) : Sonnental (saison 1)
+2026-12-09 23:49:01,987 [INFO] Allociné (serie) : The Devil's Hour (saison 3)
+2026-12-09 23:49:03,356 [INFO] Allociné (serie) : Lil Kev (saison 2)
+2026-12-09 23:49:04,433 [INFO] Allociné (serie) : The Pendragon Cycle: Rise of the Merlin (saison 1)
+2026-12-09 23:49:05,886 [INFO] Allociné (serie) : Présumé innocent (saison 2)
+2026-12-09 23:49:07,621 [INFO] Allociné (serie) : Pony Girls (saison 1)
+2026-12-09 23:49:09,107 [INFO] Allociné (serie) : Invincible (saison 5)
+2026-12-09 23:49:10,167 [INFO] Allociné (serie) : The Day of the Jackal (saison 2)
+2026-12-09 23:49:12,376 [INFO] Allociné (serie) : La Grande Vie (saison 1)
+2026-12-09 23:49:13,242 [INFO] Allociné (serie) : Le Joyau sacré (saison 1)
+2026-12-09 23:49:14,385 [INFO] Allociné (serie) : Yaga (saison 1)
+2026-12-09 23:49:15,878 [INFO] Allociné (serie) : Frisco King (saison 1)
+2026-12-09 23:49:16,705 [INFO] Allociné (serie) : The Day (saison 1)
+2026-12-09 23:49:18,681 [INFO] Allociné (serie) : Garfield (saison 1)
+2026-12-09 23:49:20,136 [INFO] Allociné (serie) : Ted: The Animated Series (saison 1)
+2026-12-09 23:49:20,920 [INFO] Allociné (serie) : Only Murders In The Building (saison 6)
+2026-12-09 23:49:21,809 [INFO] Allociné (serie) : Koba LaD : Demain j’arrête (saison 1)
+2026-12-09 23:49:22,752 [INFO] Allociné (serie) : Astrid et Raphaëlle (saison 7)
+2026-12-09 23:49:24,073 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-09 23:49:25,255 [INFO] Allociné (serie) : The Librarians : L’héritage de Flynn Carson (saison 2)
+2026-12-09 23:49:26,160 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-09 23:49:27,371 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-09 23:49:28,882 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-09 23:49:30,558 [INFO] Allociné (serie) : Vienna Game (saison 1)
+2026-12-09 23:49:31,859 [INFO] Allociné (serie) : Brigade Anonyme (saison 2)
+2026-12-09 23:49:32,982 [INFO] Allociné (serie) : Les Autres Mondes : Une aventure Stranger Things (saison 1)
+2026-12-09 23:49:34,100 [INFO] Allociné (serie) : Sur une terre étrangère (saison 1)
+2026-12-09 23:49:35,026 [INFO] Allociné (serie) : Yellowjackets (saison 4)
+2026-12-09 23:49:36,425 [INFO] Allociné (serie) : Criminal (saison 1)
+2026-12-09 23:49:37,364 [INFO] Allociné (serie) : Fool Night (saison 1)
+2026-12-09 23:49:38,817 [INFO] Allociné (serie) : Criminal (saison 1)
+2026-12-09 23:49:39,671 [INFO] Allociné (serie) : Fool Night (saison 1)
+2026-12-09 23:49:41,091 [INFO] Allociné (serie) : Criminal (saison 1)
+2026-12-09 23:49:41,973 [INFO] Allociné (serie) : Fool Night (saison 1)
+2026-12-09 23:49:43,357 [INFO] Allociné (serie) : Criminal (saison 1)
+2026-12-09 23:49:44,300 [INFO] Allociné (serie) : Fool Night (saison 1)
+2026-12-09 23:49:44,510 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-09 23:49:45,683 [INFO] TMDb (movie/now_playing) : Les Braves (Coward) [BA du 2026-11-09]
+2026-12-09 23:49:45,806 [INFO] TMDb (movie/now_playing) : Puella Magi Madoka Magica Le Film - La Nuit de Walpurgis : Ressuscitée [BA du 2026-11-30]
+2026-12-09 23:49:46,047 [INFO] TMDb (movie/now_playing) : Astérix : Le Royaume de Nubie [BA du 2026-11-18]
+2026-12-09 23:49:46,290 [INFO] TMDb (movie/now_playing) : Everytime [BA du 2026-12-03]
+2026-12-09 23:49:46,413 [INFO] TMDb (movie/now_playing) : Un peu avant minuit [BA du 2026-11-16]
+2026-12-09 23:49:46,784 [INFO] TMDb (movie/now_playing) : 27 ans et demi [BA du 2026-11-12]
+2026-12-09 23:49:47,530 [INFO] TMDb (movie/now_playing) : Le Lièvre [BA du 2026-11-09]
+2026-12-09 23:49:48,681 [INFO] Scraping YouTube RSS…
+2026-12-09 23:49:50,872 [INFO] 9 doublons écartés (0 fiches existantes enrichies)
+2026-12-09 23:49:50,873 [INFO] 15 bandes-annonces retenues pour ce run
+2026-12-09 23:49:50,876 [INFO] 117 bandes-annonces écrites dans bande_annonces.json
+2026-12-09 23:49:54,721 [INFO] Proposition Sheet envoyée : Les Braves (Coward) (18/11/2026 — 🎥 Cinéma)
+2026-12-09 23:49:59,630 [INFO] Proposition Sheet envoyée : Poser (saison 1) (07/01/2027 — 📺 Série)
+2026-12-09 23:50:03,237 [INFO] Proposition Sheet envoyée : Puella Magi Madoka Magica Le Film - La Nuit de Walpurgis : Ressuscitée (07/12/2026 — 🎥 Cinéma)
+2026-12-09 23:50:06,542 [INFO] Proposition Sheet envoyée : Dad’s House (saison 1) (08/01/2027 — 📺 Série)
+2026-12-09 23:50:15,785 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'Astérix : Le Royaume de Nubie') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (Astérix et le royaume de Nubie (25/11/2026)) !
+2026-12-09 23:50:15,785 [WARNING] Échec proposition Sheet pour 'Astérix : Le Royaume de Nubie'
+2026-12-09 23:50:20,255 [INFO] Proposition Sheet envoyée : The Rockford Files (saison 1) (02/01/2027 — 📺 Série)
+2026-12-09 23:50:24,309 [INFO] Proposition Sheet envoyée : Everytime (11/11/2026 — 🎥 Cinéma)
+2026-12-09 23:50:28,847 [INFO] Proposition Sheet envoyée : Loups Garous (saison 3) (04/12/2026 — 📺 Série)
+2026-12-09 23:50:32,777 [INFO] Proposition Sheet envoyée : Un peu avant minuit (02/12/2026 — 🎥 Cinéma)
+2026-12-09 23:50:37,656 [INFO] Proposition Sheet envoyée : Sunshine Girls (saison 1) (15/12/2026 — 📺 Série)
+2026-12-09 23:50:41,542 [INFO] Proposition Sheet envoyée : 27 ans et demi (02/12/2026 — 🎥 Cinéma)
+2026-12-09 23:50:45,358 [INFO] Proposition Sheet envoyée : Dégage (saison 1) (18/12/2026 — 📺 Série)
+2026-12-09 23:50:49,696 [INFO] Proposition Sheet envoyée : Le Lièvre (02/12/2026 — 🎥 Cinéma)
+2026-12-09 23:50:58,661 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'The Studio (saison 2)') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (THE STUDIO Season 2 (17/03/2027)) !
+2026-12-09 23:50:58,662 [WARNING] Échec proposition Sheet pour 'The Studio (saison 2)'
+2026-12-09 23:51:03,288 [INFO] Proposition Sheet envoyée : La Cage (saison 2) (16/12/2026 — 📺 Série)
+2026-12-09 23:51:03,288 [INFO] 13/15 propositions envoyées vers Google Sheet
+2026-12-09 23:51:03,288 [INFO] Sauvegarde du log (618 identifiants)
+2026-12-09 23:51:03,289 [INFO] ==== Fin du script bandes-annonces ====
