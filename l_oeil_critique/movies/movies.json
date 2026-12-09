@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T02:29:19Z",
+  "generated_at": "2026-12-09T16:17:32Z",
   "catalog": [
     {
       "Name": "300",
@@ -701,11 +701,11 @@
     {
       "Name": "The Matrix",
       "Year": 1999,
-      "Date": "2024-10-12",
+      "Date": "2026-12-09",
       "Letterboxd URI": "https://boxd.it/2a1m",
-      "Rating": 4.0,
+      "Rating": 2.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/o3/er/ey/ie/matrix-1200-1200-675-675-crop-000000.jpg?v=eea86a2195",
+      "poster_url": "https://image.tmdb.org/t/p/w500/pEoqbqtLc4CcwDUDqxmEDSWpWTZ.jpg",
       "Director": "Lana Wachowski, Lilly Wachowski",
       "tmdb_id": 603,
       "poster_path": "/pEoqbqtLc4CcwDUDqxmEDSWpWTZ.jpg",
@@ -17937,6 +17937,27 @@
         "Comédie"
       ],
       "Runtime": 80
+    },
+    {
+      "Name": "The Matrix",
+      "Year": 1999,
+      "Date": "2026-12-09",
+      "LoggedDate": "2026-12-10",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-matrix/",
+      "Rating": 2.5,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Vu en classe mais ça ne change pas que c'est long a la mort.\nJtm Trinity",
+      "tmdb_id": 603,
+      "poster_path": "/pEoqbqtLc4CcwDUDqxmEDSWpWTZ.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/pEoqbqtLc4CcwDUDqxmEDSWpWTZ.jpg",
+      "Director": "Lana Wachowski, Lilly Wachowski",
+      "Actors": "Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss, Hugo Weaving",
+      "Genres": [
+        "Action",
+        "Science-Fiction"
+      ],
+      "Runtime": 136
     }
   ]
 }

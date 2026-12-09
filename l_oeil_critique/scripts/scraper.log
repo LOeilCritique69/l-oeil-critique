@@ -1164,3 +1164,374 @@ Call log:
 2026-12-09 02:29:15,513 [INFO] 30/32 propositions envoyées vers Google Sheet
 2026-12-09 02:29:15,513 [INFO] Sauvegarde du log (524 identifiants)
 2026-12-09 02:29:15,514 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-09 16:07:38,824 [INFO] ==== Début du script bandes-annonces v2.2 (sans push Git) ====
+2026-12-09 16:07:38,830 [INFO] 524 identifiants chargés depuis le log
+2026-12-09 16:07:39,638 [INFO] Scraping CineHorizons…
+2026-12-09 16:07:43,243 [INFO] CineHorizons : Godzilla x Kong: Supernova
+2026-12-09 16:07:45,264 [INFO] CineHorizons : Wildwood: La Prophétie de la forêt
+2026-12-09 16:07:45,930 [INFO] CineHorizons : En haut de la pile
+2026-12-09 16:07:48,236 [INFO] CineHorizons : Infirmary
+2026-12-09 16:07:48,948 [INFO] CineHorizons : Maudits Français
+2026-12-09 16:07:49,824 [INFO] CineHorizons : Claude
+2026-12-09 16:07:50,561 [INFO] CineHorizons : Carmen, l'oiseau rebelle
+2026-12-09 16:07:51,442 [INFO] CineHorizons : Le Noël d'Ernest et Célestine
+2026-12-09 16:07:52,210 [INFO] CineHorizons : River
+2026-12-09 16:07:52,851 [INFO] CineHorizons : Behemoth!
+2026-12-09 16:07:54,401 [INFO] CineHorizons : Demain je tombe amoureux
+2026-12-09 16:07:55,038 [INFO] CineHorizons : Paper Tiger
+2026-12-09 16:07:57,330 [INFO] CineHorizons : La bola negra
+2026-12-09 16:07:57,974 [INFO] CineHorizons : Changer l'eau des fleurs
+2026-12-09 16:07:59,015 [INFO] CineHorizons : Camembert
+2026-12-09 16:07:59,751 [INFO] CineHorizons : Du fioul dans les artères
+2026-12-09 16:08:00,840 [INFO] CineHorizons : Un bon patron
+2026-12-09 16:08:01,651 [INFO] CineHorizons : Il faut brûler Maman
+2026-12-09 16:08:03,071 [INFO] CineHorizons : Les braves
+2026-12-09 16:08:04,372 [INFO] CineHorizons : Club Kid
+2026-12-09 16:08:05,170 [INFO] CineHorizons : Une femme aujourd'hui
+2026-12-09 16:08:06,086 [INFO] CineHorizons : Minotaure
+2026-12-09 16:08:08,205 [INFO] CineHorizons : L'affaire Marie-Claire
+2026-12-09 16:08:08,928 [INFO] CineHorizons : Notre salut
+2026-12-09 16:08:10,151 [INFO] CineHorizons : Hunger Games : Lever de soleil sur la moisson
+2026-12-09 16:08:12,427 [INFO] CineHorizons : Le Faux Soir
+2026-12-09 16:08:13,213 [INFO] CineHorizons : Reste avec moi
+2026-12-09 16:08:14,094 [INFO] CineHorizons : THE SOCIAL RECKONING
+2026-12-09 16:08:15,584 [INFO] CineHorizons : UN BON PETIT SOLDAT
+2026-12-09 16:08:16,381 [INFO] CineHorizons : L'Espèce explosive
+2026-12-09 16:08:18,950 [INFO] CineHorizons : Mémoire de fille
+2026-12-09 16:08:20,055 [INFO] CineHorizons : Hope
+2026-12-09 16:08:22,342 [INFO] CineHorizons : 15/18
+2026-12-09 16:08:23,857 [INFO] CineHorizons : Rose
+2026-12-09 16:08:24,538 [INFO] CineHorizons : Jupiter
+2026-12-09 16:08:25,895 [INFO] CineHorizons : George Michael : The Faith Tour
+2026-12-09 16:08:26,539 [INFO] CineHorizons : Her Private Hell
+2026-12-09 16:08:27,665 [INFO] CineHorizons : Ni vue, ni connue
+2026-12-09 16:08:28,552 [INFO] CineHorizons : Garance
+2026-12-09 16:08:29,338 [INFO] CineHorizons : Histoires De La Nuit
+2026-12-09 16:08:30,121 [INFO] CineHorizons : Les Ensorceleuses 2
+2026-12-09 16:08:30,797 [INFO] CineHorizons : Nero, chat noir
+2026-12-09 16:08:33,002 [INFO] CineHorizons : Le Roi du game
+2026-12-09 16:08:33,774 [INFO] CineHorizons : Chien bleu et autres belles histoires de l'école des loisirs
+2026-12-09 16:08:34,488 [INFO] CineHorizons : Justin le Juste
+2026-12-09 16:08:35,143 [INFO] CineHorizons : L'Affaire Thomas Crown
+2026-12-09 16:08:35,897 [INFO] CineHorizons : Violent Night 2
+2026-12-09 16:08:36,730 [INFO] CineHorizons : I Play Rocky
+2026-12-09 16:08:38,155 [INFO] CineHorizons : Les Contrebandiers
+2026-12-09 16:08:38,925 [INFO] CineHorizons : Klara et le soleil
+2026-12-09 16:08:39,690 [INFO] CineHorizons : Le Royaume d'Orïsha
+2026-12-09 16:08:40,391 [INFO] CineHorizons : L'Île des souvenirs
+2026-12-09 16:08:43,292 [INFO] CineHorizons : La Vie d'une femme
+2026-12-09 16:08:44,034 [INFO] CineHorizons : Mochy
+2026-12-09 16:08:44,724 [INFO] CineHorizons : Jumanji 3
+2026-12-09 16:08:45,614 [INFO] CineHorizons : Scrooge
+2026-12-09 16:08:48,377 [INFO] CineHorizons : L'invitation
+2026-12-09 16:08:49,559 [INFO] CineHorizons : Primetime
+2026-12-09 16:08:52,340 [INFO] CineHorizons : Le Fantôme de l'Opéra
+2026-12-09 16:08:53,098 [INFO] CineHorizons : Bombonera
+2026-12-09 16:08:54,121 [INFO] CineHorizons : Les Héros du Louvre
+2026-12-09 16:08:55,322 [INFO] CineHorizons : The Dog Stars
+2026-12-09 16:08:58,747 [INFO] CineHorizons : Fantômas
+2026-12-09 16:09:00,213 [INFO] CineHorizons : Moulin
+2026-12-09 16:09:00,924 [INFO] CineHorizons : Malfaisante
+2026-12-09 16:09:02,005 [INFO] CineHorizons : Oklahoma Honey
+2026-12-09 16:09:02,789 [INFO] CineHorizons : Billie Melody
+2026-12-09 16:09:03,698 [INFO] CineHorizons : Dégel
+2026-12-09 16:09:04,806 [INFO] CineHorizons : Raison et sentiments
+2026-12-09 16:09:05,554 [INFO] CineHorizons : Si tu penses bien
+2026-12-09 16:09:09,526 [INFO] CineHorizons : Digger
+2026-12-09 16:09:10,202 [INFO] CineHorizons : L'Inconnue
+2026-12-09 16:09:10,992 [INFO] CineHorizons : Pressure
+2026-12-09 16:09:11,680 [INFO] CineHorizons : Les Misérables
+2026-12-09 16:09:12,879 [INFO] CineHorizons : La Nirvana
+2026-12-09 16:09:14,666 [INFO] CineHorizons : L'Aventure rêvée
+2026-12-09 16:09:15,676 [INFO] CineHorizons : Les Vacances de Golo & Ritchie
+2026-12-09 16:09:16,444 [INFO] CineHorizons : Angry Birds 3 - La Grande Envolée
+2026-12-09 16:09:18,595 [INFO] CineHorizons : Englouti
+2026-12-09 16:09:19,496 [INFO] CineHorizons : Astérix et le royaume de Nubie
+2026-12-09 16:09:20,281 [INFO] CineHorizons : Shrek 5
+2026-12-09 16:09:21,014 [INFO] CineHorizons : Billie à la croisée des mondes
+2026-12-09 16:09:21,918 [INFO] CineHorizons : Miss Mermaid
+2026-12-09 16:09:22,976 [INFO] CineHorizons : Spider-Man : Brand New Day
+2026-12-09 16:09:24,081 [INFO] CineHorizons : I Want Your Sex
+2026-12-09 16:09:26,106 [INFO] CineHorizons : Ghost Elephants
+2026-12-09 16:09:27,284 [INFO] CineHorizons : Fjord
+2026-12-09 16:09:28,077 [INFO] CineHorizons : Resident Evil
+2026-12-09 16:09:30,375 [INFO] CineHorizons : Mutiny
+2026-12-09 16:09:31,069 [INFO] CineHorizons : Le Passage
+2026-12-09 16:09:32,429 [INFO] CineHorizons : Kyma, l'onde mystérieuse
+2026-12-09 16:09:33,558 [INFO] CineHorizons : De la comédie française
+2026-12-09 16:09:34,314 [INFO] CineHorizons : L'Amant
+2026-12-09 16:09:35,073 [INFO] CineHorizons : Seuls les rebelles
+2026-12-09 16:09:35,789 [INFO] CineHorizons : Tombé du ciel
+2026-12-09 16:09:36,538 [INFO] CineHorizons : Comment braquer une banque
+2026-12-09 16:09:37,188 [INFO] CineHorizons : Supergirl : Woman of Tomorrow
+2026-12-09 16:09:40,038 [INFO] CineHorizons : Permis de détruire
+2026-12-09 16:09:40,725 [INFO] CineHorizons : Disclosure Day
+2026-12-09 16:09:42,012 [INFO] CineHorizons : Comète
+2026-12-09 16:09:42,861 [INFO] CineHorizons : Verity
+2026-12-09 16:09:43,925 [INFO] CineHorizons : L'étrangère
+2026-12-09 16:09:44,667 [INFO] CineHorizons : Le Vertige
+2026-12-09 16:09:45,348 [INFO] CineHorizons : Karma
+2026-12-09 16:09:46,975 [INFO] CineHorizons : Noise
+2026-12-09 16:09:48,115 [INFO] CineHorizons : Les Minions 3
+2026-12-09 16:09:49,183 [INFO] CineHorizons : Les Caprices de l'Enfant Roi
+2026-12-09 16:09:51,739 [INFO] CineHorizons : A Second Life
+2026-12-09 16:09:52,506 [INFO] CineHorizons : Tout va super
+2026-12-09 16:09:53,184 [INFO] CineHorizons : The Amazing Digital Circus : acte final
+2026-12-09 16:09:54,446 [INFO] CineHorizons : Toutes mes soeurs
+2026-12-09 16:09:55,190 [INFO] CineHorizons : Passenger
+2026-12-09 16:09:57,207 [INFO] CineHorizons : Les Parfait(s) : Arnaques en famille
+2026-12-09 16:09:58,436 [INFO] CineHorizons : L'illusion de Yakushima
+2026-12-09 16:09:59,075 [INFO] CineHorizons : The Furious
+2026-12-09 16:10:01,743 [INFO] CineHorizons : Le Virtuose
+2026-12-09 16:10:02,692 [INFO] CineHorizons : Colony
+2026-12-09 16:10:04,472 [INFO] CineHorizons : Autofiction
+2026-12-09 16:10:05,783 [INFO] CineHorizons : Charlie et les Kangourous
+2026-12-09 16:10:06,945 [INFO] CineHorizons : Top Gun 40th Anniversary
+2026-12-09 16:10:07,644 [INFO] CineHorizons : La Vénus électrique
+2026-12-09 16:10:08,733 [INFO] CineHorizons : L'Être aimé
+2026-12-09 16:10:09,367 [INFO] CineHorizons : De Gaulle - Partie 1 (La France libre)
+2026-12-09 16:10:11,032 [INFO] CineHorizons : Evil Dead Burn
+2026-12-09 16:10:12,023 [INFO] CineHorizons : Scary Movie 6
+2026-12-09 16:10:12,023 [INFO] Scraping Allociné (films)…
+2026-12-09 16:10:15,173 [INFO] Allociné (film) : Avengers: Doomsday
+2026-12-09 16:10:16,655 [INFO] Allociné (film) : Arcobaleno
+2026-12-09 16:10:18,023 [INFO] Allociné (film) : Entretien avec un requin
+2026-12-09 16:10:18,761 [INFO] Allociné (film) : Ma toute petite école
+2026-12-09 16:10:19,427 [INFO] Allociné (film) : 3670
+2026-12-09 16:10:20,050 [INFO] Allociné (film) : Ardèche
+2026-12-09 16:10:20,860 [INFO] Allociné (film) : Il y a les maquis
+2026-12-09 16:10:21,523 [INFO] Allociné (film) : La libertad doble
+2026-12-09 16:10:22,918 [INFO] Allociné (film) : Leaving Amerika
+2026-12-09 16:10:23,812 [INFO] Allociné (film) : À la poursuite de l’Affreunard
+2026-12-09 16:10:25,116 [INFO] Allociné (film) : Tu ne jugeras point
+2026-12-09 16:10:26,160 [INFO] Allociné (film) : Malika
+2026-12-09 16:10:27,063 [INFO] Allociné (film) : 100 Litres
+2026-12-09 16:10:27,733 [INFO] Allociné (film) : Mon fils président
+2026-12-09 16:10:28,771 [INFO] Allociné (film) : Faire Santé Commune
+2026-12-09 16:10:30,076 [INFO] Allociné (film) : 30 ans après... Mémoire d'une féria
+2026-12-09 16:10:30,716 [INFO] Allociné (film) : Forty Love
+2026-12-09 16:10:31,608 [INFO] Allociné (film) : Les Yeux Verts
+2026-12-09 16:10:32,417 [INFO] Allociné (film) : Obsession
+2026-12-09 16:10:34,449 [INFO] Allociné (film) : Fais-moi un signe
+2026-12-09 16:10:35,784 [INFO] Allociné (film) : Nadja
+2026-12-09 16:10:36,533 [INFO] Allociné (film) : Out of Place
+2026-12-09 16:10:37,478 [INFO] Allociné (film) : Centenaires
+2026-12-09 16:10:38,172 [INFO] Allociné (film) : L'Âge d'Or
+2026-12-09 16:10:38,870 [INFO] Allociné (film) : L’Arabe
+2026-12-09 16:10:39,581 [INFO] Allociné (film) : Gabin
+2026-12-09 16:10:40,273 [INFO] Allociné (film) : Viendra la révolution
+2026-12-09 16:10:41,382 [INFO] Allociné (film) : Ce qui nous mène à toi
+2026-12-09 16:10:43,637 [INFO] Allociné (film) : Le Printemps vint en riant
+2026-12-09 16:10:45,114 [INFO] Allociné (film) : La meilleure façon, c'est par accident
+2026-12-09 16:10:46,034 [INFO] Allociné (film) : Jailer 2
+2026-12-09 16:10:47,413 [INFO] Allociné (film) : Zones Troubles
+2026-12-09 16:10:48,207 [INFO] Allociné (film) : La Tentazione
+2026-12-09 16:10:49,258 [INFO] Allociné (film) : Le goût du vin de palme
+2026-12-09 16:10:50,076 [INFO] Allociné (film) : Carlo Acutis, un saint pour notre temps
+2026-12-09 16:10:50,821 [INFO] Allociné (film) : Violence du corps de l’autre
+2026-12-09 16:10:51,646 [INFO] Allociné (film) : Sanguine
+2026-12-09 16:10:53,502 [INFO] Allociné (film) : Le Lièvre
+2026-12-09 16:10:54,304 [INFO] Allociné (film) : Qui vit encore
+2026-12-09 16:10:55,061 [INFO] Allociné (film) : Leviticus
+2026-12-09 16:10:56,144 [INFO] Allociné (film) : Le Jour de son retour
+2026-12-09 16:10:56,931 [INFO] Allociné (film) : Le Merveilleux hiver de Tom le chat
+2026-12-09 16:10:57,809 [INFO] Allociné (film) : Weed Eaters
+2026-12-09 16:10:58,535 [INFO] Allociné (film) : NAZA
+2026-12-09 16:10:59,352 [INFO] Allociné (film) : Louve, une vie dans les Alpes
+2026-12-09 16:11:00,182 [INFO] Allociné (film) : Nos âmes libres
+2026-12-09 16:11:01,288 [INFO] Allociné (film) : Je veux bien
+2026-12-09 16:11:02,276 [INFO] Allociné (film) : La passion de la liberté, une histoire populaire de la Grèce
+2026-12-09 16:11:02,947 [INFO] Allociné (film) : Nina Roza
+2026-12-09 16:11:03,797 [INFO] Allociné (film) : Une femme aujourd’hui
+2026-12-09 16:11:04,575 [INFO] Allociné (film) : Gruffalo, de père en fils
+2026-12-09 16:11:05,394 [INFO] Allociné (film) : Kwibuka, se souvenir
+2026-12-09 16:11:06,910 [INFO] Allociné (film) : Shaun le Mouton : La Bêêête d'Halloween
+2026-12-09 16:11:07,666 [INFO] Allociné (film) : La Gradiva
+2026-12-09 16:11:08,846 [INFO] Allociné (film) : Imagine !
+2026-12-09 16:11:09,559 [INFO] Allociné (film) : Papa où t'es ?
+2026-12-09 16:11:11,738 [INFO] Allociné (film) : The Paradise
+2026-12-09 16:11:13,058 [INFO] Allociné (film) : Vvaan
+2026-12-09 16:11:14,283 [INFO] Allociné (film) : Fouilles
+2026-12-09 16:11:15,261 [INFO] Allociné (film) : La Montagne d'or
+2026-12-09 16:11:15,974 [INFO] Allociné (film) : Everybody Digs Bill Evans
+2026-12-09 16:11:16,808 [INFO] Allociné (film) : Izolyatsia
+2026-12-09 16:11:17,859 [INFO] Allociné (film) : Tanger blues
+2026-12-09 16:11:18,754 [INFO] Allociné (film) : Ma nudité ne sert à rien
+2026-12-09 16:11:20,135 [INFO] Allociné (film) : L’idée qu’on s’en faisait
+2026-12-09 16:11:21,458 [INFO] Allociné (film) : Volcans : Plongez au cœur du cratère
+2026-12-09 16:11:22,128 [INFO] Allociné (film) : Linkin Park: Unshatter
+2026-12-09 16:11:22,953 [INFO] Allociné (film) : Always Lalisa
+2026-12-09 16:11:23,755 [INFO] Allociné (film) : Peking Opera Blues
+2026-12-09 16:11:24,572 [INFO] Allociné (film) : Butterfly Jam
+2026-12-09 16:11:25,194 [INFO] Allociné (film) : Trop chaud ! Le combat des Aînées pour le climat
+2026-12-09 16:11:26,079 [INFO] Allociné (film) : Quelques mots d'amour
+2026-12-09 16:11:26,873 [INFO] Allociné (film) : Queer me
+2026-12-09 16:11:28,167 [INFO] Allociné (film) : Mais qui a tué Marcel ? Un été 76
+2026-12-09 16:11:29,259 [INFO] Allociné (film) : Silences
+2026-12-09 16:11:31,093 [INFO] Allociné (film) : Le Mystère Lucy Lost
+2026-12-09 16:11:31,884 [INFO] Allociné (film) : Supplique à nos fantômes
+2026-12-09 16:11:33,220 [INFO] Allociné (film) : Kadar The Sons of the Lord
+2026-12-09 16:11:33,977 [INFO] Allociné (film) : L’Himalaya Sans Filtre : Sur Les Routes De Lo
+2026-12-09 16:11:35,131 [INFO] Allociné (film) : Marie Madeleine
+2026-12-09 16:11:35,926 [INFO] Allociné (film) : Haute solitude, Jean Zay prisonnier politique
+2026-12-09 16:11:36,781 [INFO] Allociné (film) : Low Expectations
+2026-12-09 16:11:37,587 [INFO] Allociné (film) : Face à face
+2026-12-09 16:11:38,274 [INFO] Allociné (film) : Une femme comme Eva
+2026-12-09 16:11:39,118 [INFO] Allociné (film) : Ducobu et le fantôme de Saint-Potache
+2026-12-09 16:11:40,707 [INFO] Allociné (film) : Un hiver russe
+2026-12-09 16:11:41,656 [INFO] Allociné (film) : Petite Casbah
+2026-12-09 16:11:42,474 [INFO] Allociné (film) : Détective Conan : L'Ange déchu de l'asphalte
+2026-12-09 16:11:43,319 [INFO] Allociné (film) : Le Monde à l'endroit
+2026-12-09 16:11:43,994 [INFO] Allociné (film) : La Maison de nos rêves
+2026-12-09 16:11:44,824 [INFO] Allociné (film) : Irish Travellers
+2026-12-09 16:11:45,632 [INFO] Allociné (film) : Mandaadi
+2026-12-09 16:11:46,439 [INFO] Allociné (film) : Oasis: Don't Look Back In Anger
+2026-12-09 16:11:48,420 [INFO] Allociné (film) : Fausse note
+2026-12-09 16:11:49,630 [INFO] Allociné (film) : Khalifa
+2026-12-09 16:11:50,418 [INFO] Allociné (film) : The Good Boy
+2026-12-09 16:11:51,530 [INFO] Allociné (film) : Gods of Mexico
+2026-12-09 16:11:52,383 [INFO] Allociné (film) : Kraken
+2026-12-09 16:11:53,186 [INFO] Allociné (film) : Flush
+2026-12-09 16:11:53,998 [INFO] Allociné (film) : Les Éléphants dans la brume
+2026-12-09 16:11:55,544 [INFO] Allociné (film) : La Porte des dieux
+2026-12-09 16:11:56,751 [INFO] Allociné (film) : City Exterminator
+2026-12-09 16:11:57,520 [INFO] Allociné (film) : Heart Of The Beast
+2026-12-09 16:11:59,050 [INFO] Allociné (film) : The Opera!
+2026-12-09 16:11:59,904 [INFO] Allociné (film) : I'm Game
+2026-12-09 16:12:00,800 [INFO] Allociné (film) : La Ligne bleue
+2026-12-09 16:12:01,763 [INFO] Allociné (film) : Trois adieux
+2026-12-09 16:12:02,884 [INFO] Scraping Allociné (séries)…
+2026-12-09 16:12:06,599 [INFO] Allociné (serie) : Le Blues du Maestro (saison 4)
+2026-12-09 16:12:09,933 [INFO] Allociné (serie) : Grown Ups (saison 1)
+2026-12-09 16:12:13,095 [INFO] Allociné (serie) : The Killings: Parrish Station (saison 1)
+2026-12-09 16:12:15,909 [INFO] Allociné (serie) : Kennedy (saison 1)
+2026-12-09 16:12:18,396 [INFO] Allociné (serie) : Vought Rising (saison 1)
+2026-12-09 16:12:21,894 [INFO] Allociné (serie) : The Interrogator (saison 1)
+2026-12-09 16:12:25,601 [INFO] Allociné (serie) : Memory Of A Killer (saison 2)
+2026-12-09 16:12:28,498 [INFO] Allociné (serie) : Murder In A Small Town (saison 3)
+2026-12-09 16:12:31,542 [INFO] Allociné (serie) : Loups Garous (saison 3)
+2026-12-09 16:12:34,615 [INFO] Allociné (serie) : Sunshine Girls (saison 1)
+2026-12-09 16:12:37,360 [INFO] Allociné (serie) : Dégage (saison 1)
+2026-12-09 16:12:40,695 [INFO] Allociné (serie) : The Studio (saison 2)
+2026-12-09 16:12:43,301 [INFO] Allociné (serie) : La Cage (saison 2)
+2026-12-09 16:12:46,341 [INFO] Allociné (serie) : Messed Up (saison 2)
+2026-12-09 16:12:49,295 [INFO] Allociné (serie) : Einstein (saison 1)
+2026-12-09 16:12:53,197 [INFO] Allociné (serie) : Heated Rivalry (saison 1)
+2026-12-09 16:12:56,280 [INFO] Allociné (serie) : Sakamoto Days (saison 2)
+2026-12-09 16:12:59,371 [INFO] Allociné (serie) : Bad Monkey (saison 2)
+2026-12-09 16:13:02,305 [INFO] Allociné (serie) : Tantara (saison 1)
+2026-12-09 16:13:05,048 [INFO] Allociné (serie) : Sonnental (saison 1)
+2026-12-09 16:13:07,979 [INFO] Allociné (serie) : The Devil's Hour (saison 3)
+2026-12-09 16:13:10,757 [INFO] Allociné (serie) : Le Meurtre de JonBenét Ramsey (saison 1)
+2026-12-09 16:13:13,751 [INFO] Allociné (serie) : Gift (saison 1)
+2026-12-09 16:13:16,621 [INFO] Allociné (serie) : The Equalizer (2021) (saison 1)
+2026-12-09 16:13:19,212 [INFO] Allociné (serie) : Scrubs (saison 2)
+2026-12-09 16:13:22,381 [INFO] Allociné (serie) : Le Meurtre de JonBenét Ramsey (saison 1)
+2026-12-09 16:13:24,243 [INFO] Allociné (serie) : Gift (saison 1)
+2026-12-09 16:13:26,137 [INFO] Allociné (serie) : The Equalizer (2021) (saison 1)
+2026-12-09 16:13:28,082 [INFO] Allociné (serie) : Scrubs (saison 2)
+2026-12-09 16:13:31,861 [INFO] Allociné (serie) : Lil Kev (saison 2)
+2026-12-09 16:13:34,492 [INFO] Allociné (serie) : The Pendragon Cycle: Rise of the Merlin (saison 1)
+2026-12-09 16:13:37,732 [INFO] Allociné (serie) : Présumé innocent (saison 2)
+2026-12-09 16:13:40,672 [INFO] Allociné (serie) : Pony Girls (saison 1)
+2026-12-09 16:13:43,714 [INFO] Allociné (serie) : Invincible (saison 5)
+2026-12-09 16:13:46,523 [INFO] Allociné (serie) : The Day of the Jackal (saison 2)
+2026-12-09 16:13:50,210 [INFO] Allociné (serie) : La Grande Vie (saison 1)
+2026-12-09 16:13:52,564 [INFO] Allociné (serie) : Le Joyau sacré (saison 1)
+2026-12-09 16:13:55,220 [INFO] Allociné (serie) : Yaga (saison 1)
+2026-12-09 16:13:57,980 [INFO] Allociné (serie) : Frisco King (saison 1)
+2026-12-09 16:14:02,008 [INFO] Allociné (serie) : The Day (saison 1)
+2026-12-09 16:14:05,327 [INFO] Allociné (serie) : Garfield (saison 1)
+2026-12-09 16:14:08,302 [INFO] Allociné (serie) : Ted: The Animated Series (saison 1)
+2026-12-09 16:14:11,008 [INFO] Allociné (serie) : Only Murders In The Building (saison 6)
+2026-12-09 16:14:14,063 [INFO] Allociné (serie) : Koba LaD : Demain j’arrête (saison 1)
+2026-12-09 16:14:16,865 [INFO] Allociné (serie) : Astrid et Raphaëlle (saison 7)
+2026-12-09 16:14:20,201 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-09 16:14:23,323 [INFO] Allociné (serie) : The Librarians : L’héritage de Flynn Carson (saison 2)
+2026-12-09 16:14:25,699 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-09 16:14:28,468 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-09 16:14:31,974 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-09 16:14:34,716 [INFO] Allociné (serie) : Vienna Game (saison 1)
+2026-12-09 16:14:38,069 [INFO] Allociné (serie) : Brigade Anonyme (saison 2)
+2026-12-09 16:14:41,642 [INFO] Allociné (serie) : Les Autres Mondes : Une aventure Stranger Things (saison 1)
+2026-12-09 16:14:44,530 [INFO] Allociné (serie) : Sur une terre étrangère (saison 1)
+2026-12-09 16:14:47,577 [INFO] Allociné (serie) : Yellowjackets (saison 4)
+2026-12-09 16:14:50,312 [INFO] Allociné (serie) : Criminal (saison 1)
+2026-12-09 16:14:53,222 [INFO] Allociné (serie) : Fool Night (saison 1)
+2026-12-09 16:14:57,628 [INFO] Allociné (serie) : Toujours sur la brèche (saison 1)
+2026-12-09 16:15:00,234 [INFO] Allociné (serie) : Trinity (saison 1)
+2026-12-09 16:15:02,537 [INFO] Allociné (serie) : Alice (saison 1)
+2026-12-09 16:15:05,880 [INFO] Allociné (serie) : La Diplomate (saison 4)
+2026-12-09 16:15:08,966 [INFO] Allociné (serie) : Toujours sur la brèche (saison 1)
+2026-12-09 16:15:11,061 [INFO] Allociné (serie) : Trinity (saison 1)
+2026-12-09 16:15:13,191 [INFO] Allociné (serie) : Alice (saison 1)
+2026-12-09 16:15:15,493 [INFO] Allociné (serie) : La Diplomate (saison 4)
+2026-12-09 16:15:18,590 [INFO] Allociné (serie) : Toujours sur la brèche (saison 1)
+2026-12-09 16:15:20,728 [INFO] Allociné (serie) : Trinity (saison 1)
+2026-12-09 16:15:23,101 [INFO] Allociné (serie) : Alice (saison 1)
+2026-12-09 16:15:25,236 [INFO] Allociné (serie) : La Diplomate (saison 4)
+2026-12-09 16:15:28,208 [INFO] Allociné (serie) : Toujours sur la brèche (saison 1)
+2026-12-09 16:15:30,293 [INFO] Allociné (serie) : Trinity (saison 1)
+2026-12-09 16:15:32,215 [INFO] Allociné (serie) : Alice (saison 1)
+2026-12-09 16:15:34,469 [INFO] Allociné (serie) : La Diplomate (saison 4)
+2026-12-09 16:15:34,686 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-09 16:15:35,108 [INFO] TMDb (movie/upcoming) : Werwulf [BA du 2026-12-01]
+2026-12-09 16:15:35,202 [INFO] TMDb (movie/upcoming) : Tabloïd [BA du 2026-11-10]
+2026-12-09 16:15:35,479 [INFO] TMDb (movie/upcoming) : Le Fils idéal [BA du 2026-11-24]
+2026-12-09 16:15:35,629 [INFO] TMDb (movie/upcoming) : Roma Elastica [BA du 2026-11-27]
+2026-12-09 16:15:36,714 [INFO] TMDb (movie/now_playing) : Ghost Soldier [BA du 2026-11-27]
+2026-12-09 16:15:36,906 [INFO] TMDb (movie/now_playing) : Ramayana : L'avènement d'une légende [BA du 2026-11-28]
+2026-12-09 16:15:37,098 [INFO] TMDb (movie/now_playing) : Mon beau-père, ma belle-fille et moi [BA du 2026-12-07]
+2026-12-09 16:15:37,283 [INFO] TMDb (movie/now_playing) : Godzilla Minus Zero [BA du 2026-12-02]
+2026-12-09 16:15:37,472 [INFO] TMDb (movie/now_playing) : Wild Horse Nine [BA du 2026-12-08]
+2026-12-09 16:15:37,701 [INFO] TMDb (movie/now_playing) : Les Braves (Coward) [BA du 2026-11-09]
+2026-12-09 16:15:37,799 [INFO] TMDb (movie/now_playing) : Puella Magi Madoka Magica Le Film - La Nuit de Walpurgis : Ressuscitée [BA du 2026-11-30]
+2026-12-09 16:15:37,993 [INFO] TMDb (movie/now_playing) : Astérix : Le Royaume de Nubie [BA du 2026-11-18]
+2026-12-09 16:15:38,216 [INFO] TMDb (movie/now_playing) : Everytime [BA du 2026-12-03]
+2026-12-09 16:15:38,307 [INFO] TMDb (movie/now_playing) : Un peu avant minuit [BA du 2026-11-16]
+2026-12-09 16:15:38,637 [INFO] TMDb (movie/now_playing) : 27 ans et demi [BA du 2026-11-12]
+2026-12-09 16:15:39,485 [INFO] TMDb (movie/now_playing) : Le Lièvre [BA du 2026-11-09]
+2026-12-09 16:15:41,200 [INFO] Scraping YouTube RSS…
+2026-12-09 16:15:43,549 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : PAS SI SEULS | Bande-annonce officielle VF [Au cinéma le 14 avril 2027]
+2026-12-09 16:15:43,549 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : PAS SI SEULS | Bande-annonce officielle VOST [Au cinéma le 14 avril 2027]
+2026-12-09 16:15:43,549 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : PAS SI SEULS | Bande-annonce officielle VF [Au cinéma le 14 avril 2027]
+2026-12-09 16:15:44,605 [INFO] 23 doublons écartés
+2026-12-09 16:15:44,605 [INFO] 32 bandes-annonces retenues pour ce run
+2026-12-09 16:15:44,607 [INFO] 102 bandes-annonces écrites dans bande_annonces.json
+2026-12-09 16:15:50,019 [INFO] Proposition Sheet envoyée : Wildwood: La Prophétie de la forêt (09/12/2026)
+2026-12-09 16:15:53,060 [INFO] Proposition Sheet envoyée : Werwulf (06/01/2027)
+2026-12-09 16:15:55,562 [INFO] Proposition Sheet envoyée : Arcobaleno (12/08/2026)
+2026-12-09 16:15:58,185 [INFO] Proposition Sheet envoyée : Le Blues du Maestro (saison 4) (18/12/2026)
+2026-12-09 16:16:00,715 [INFO] Proposition Sheet envoyée : En haut de la pile (06/01/2027)
+2026-12-09 16:16:03,901 [INFO] Proposition Sheet envoyée : Le Fils idéal (06/01/2027)
+2026-12-09 16:16:06,213 [INFO] Proposition Sheet envoyée : Entretien avec un requin (12/09/2026)
+2026-12-09 16:16:08,458 [INFO] Proposition Sheet envoyée : Grown Ups (saison 1) (14/01/2027)
+2026-12-09 16:16:10,386 [INFO] Proposition Sheet envoyée : Infirmary (11/11/2026)
+2026-12-09 16:16:16,274 [INFO] Proposition Sheet envoyée : Roma Elastica (23/12/2026)
+2026-12-09 16:16:19,192 [INFO] Proposition Sheet envoyée : Ma toute petite école (04/11/2026)
+2026-12-09 16:16:22,580 [INFO] Proposition Sheet envoyée : The Killings: Parrish Station (saison 1) (24/06/2026)
+2026-12-09 16:16:25,769 [INFO] Proposition Sheet envoyée : Maudits Français (24/02/2026)
+2026-12-09 16:16:28,425 [INFO] Proposition Sheet envoyée : Ghost Soldier (04/11/2026)
+2026-12-09 16:16:30,891 [INFO] Proposition Sheet envoyée : 3670 (25/11/2026)
+2026-12-09 16:16:32,786 [INFO] Proposition Sheet envoyée : Kennedy (saison 1) (01/01/2027)
+2026-12-09 16:16:37,440 [INFO] Proposition Sheet envoyée : Claude (02/12/2026)
+2026-12-09 16:16:40,265 [INFO] Proposition Sheet envoyée : Ramayana : L'avènement d'une légende (06/11/2026)
+2026-12-09 16:16:42,829 [INFO] Proposition Sheet envoyée : Ardèche (02/12/2026)
+2026-12-09 16:16:45,608 [INFO] Proposition Sheet envoyée : Vought Rising (saison 1) (03/03/2027)
+2026-12-09 16:16:49,836 [INFO] Proposition Sheet envoyée : Carmen, l'oiseau rebelle (16/12/2026)
+2026-12-09 16:16:52,461 [INFO] Proposition Sheet envoyée : Mon beau-père, ma belle-fille et moi (26/11/2026)
+2026-12-09 16:16:55,076 [INFO] Proposition Sheet envoyée : Il y a les maquis (26/09/2026)
+2026-12-09 16:17:00,207 [INFO] Proposition Sheet envoyée : The Interrogator (saison 1) (09/02/2027)
+2026-12-09 16:17:02,353 [INFO] Proposition Sheet envoyée : Le Noël d'Ernest et Célestine (25/11/2026)
+2026-12-09 16:17:05,420 [INFO] Proposition Sheet envoyée : Godzilla Minus Zero (04/11/2026)
+2026-12-09 16:17:07,590 [INFO] Proposition Sheet envoyée : La libertad doble (25/11/2026)
+2026-12-09 16:17:10,691 [INFO] Proposition Sheet envoyée : Memory Of A Killer (saison 2) (01/02/2027)
+2026-12-09 16:17:13,071 [INFO] Proposition Sheet envoyée : River (20/01/2027)
+2026-12-09 16:17:15,665 [INFO] Proposition Sheet envoyée : Wild Horse Nine (04/11/2026)
+2026-12-09 16:17:21,817 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'Leaving Amerika'): Refus Apps Script : ⏳ Trop de propositions en peu de temps, réessaie dans un moment.
+2026-12-09 16:17:21,817 [WARNING] Échec proposition Sheet pour 'Leaving Amerika'
+2026-12-09 16:17:27,173 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'Murder In A Small Town (saison 3)'): Refus Apps Script : ⏳ Trop de propositions en peu de temps, réessaie dans un moment.
+2026-12-09 16:17:27,173 [WARNING] Échec proposition Sheet pour 'Murder In A Small Town (saison 3)'
+2026-12-09 16:17:27,173 [INFO] 30/32 propositions envoyées vers Google Sheet
+2026-12-09 16:17:27,174 [INFO] Sauvegarde du log (589 identifiants)
+2026-12-09 16:17:27,174 [INFO] ==== Fin du script bandes-annonces ====
