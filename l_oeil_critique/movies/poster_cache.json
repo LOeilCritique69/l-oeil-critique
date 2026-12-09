@@ -735,5 +735,16 @@
       "Comédie"
     ],
     "Runtime": 7
+  },
+  "the dinner game|1998": {
+    "tmdb_id": 9421,
+    "poster_path": "/7ukFDHExWul2Zz3L0OH8CaZCp2Z.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/7ukFDHExWul2Zz3L0OH8CaZCp2Z.jpg",
+    "Director": "Francis Veber",
+    "Actors": "Jacques Villeret, Thierry Lhermitte, Francis Huster, Daniel Prévost",
+    "Genres": [
+      "Comédie"
+    ],
+    "Runtime": 80
   }
 }
