@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T04:06:39Z",
+  "generated_at": "2026-12-09T02:29:19Z",
   "catalog": [
     {
       "Name": "300",
@@ -11426,6 +11426,23 @@
         "Comédie"
       ],
       "Runtime": 7
+    },
+    {
+      "Name": "The Dinner Game",
+      "Year": 1998,
+      "Date": "2026-12-08",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-dinner-game/",
+      "Rating": 3.5,
+      "RewatchCount": 1,
+      "tmdb_id": 9421,
+      "poster_path": "/7ukFDHExWul2Zz3L0OH8CaZCp2Z.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/7ukFDHExWul2Zz3L0OH8CaZCp2Z.jpg",
+      "Director": "Francis Veber",
+      "Actors": "Jacques Villeret, Thierry Lhermitte, Francis Huster, Daniel Prévost",
+      "Genres": [
+        "Comédie"
+      ],
+      "Runtime": 80
     }
   ],
   "diary": [
@@ -17900,6 +17917,26 @@
         "Comédie"
       ],
       "Runtime": 7
+    },
+    {
+      "Name": "The Dinner Game",
+      "Year": 1998,
+      "Date": "2026-12-08",
+      "LoggedDate": "2026-12-09",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-dinner-game/",
+      "Rating": 3.5,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "c''est pour ça que j'aime le cinéma français. C'est bon, c'est con, c'est efficace.",
+      "tmdb_id": 9421,
+      "poster_path": "/7ukFDHExWul2Zz3L0OH8CaZCp2Z.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/7ukFDHExWul2Zz3L0OH8CaZCp2Z.jpg",
+      "Director": "Francis Veber",
+      "Actors": "Jacques Villeret, Thierry Lhermitte, Francis Huster, Daniel Prévost",
+      "Genres": [
+        "Comédie"
+      ],
+      "Runtime": 80
     }
   ]
 }
