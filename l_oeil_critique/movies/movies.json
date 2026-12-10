@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:39:02Z",
+  "generated_at": "2026-12-10T23:53:12Z",
   "catalog": [
     {
       "Name": "300",
@@ -11443,6 +11443,24 @@
         "Comédie"
       ],
       "Runtime": 80
+    },
+    {
+      "Name": "The Gallerist",
+      "Year": 2026,
+      "Date": "2026-12-10",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-gallerist-2026/",
+      "Rating": 1.5,
+      "RewatchCount": 1,
+      "tmdb_id": 1379537,
+      "poster_path": "/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+      "Director": "Cathy Yan",
+      "Actors": "Natalie Portman, Jenna Ortega, Catherine Zeta-Jones, Da'Vine Joy Randolph",
+      "Genres": [
+        "Comédie",
+        "Drame"
+      ],
+      "Runtime": 89
     }
   ],
   "diary": [
@@ -17958,6 +17976,27 @@
         "Science-Fiction"
       ],
       "Runtime": 136
+    },
+    {
+      "Name": "The Gallerist",
+      "Year": 2026,
+      "Date": "2026-12-10",
+      "LoggedDate": "2026-12-11",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/the-gallerist-2026/",
+      "Rating": 1.5,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": ".\n\nC'est tellement mauvais omg..\nDeja Natalie Portman en \"cheffe d'art\" j'y crois pas du tout et je n'y ai pas cru UNE FOIS durant le film, ses gestes, postures, expressions étaient dans la limite de l'abus.\nJenna Ortega était ok (et c'est vraiment dommage), son role etait genre sympa sans plus.\nJe n'ai pas rigoler, ni meme sourit UNE FOIS mdrr je n'en pouvais plus.\n\nQuelques idées de réalisation comme les transitions miroir ou les plans qui se transforment en plans séquences sont interessants et visuellement beaux mais sinon le reste c'est plat.\nL'histoire n'est pas attractive et joue sur des longueurs, de part la tension principalement, mal joués. Il y a un coté flou, tres brilliant pour montrer un style d'art dans les piéces mais ça ne fonctionne pas avec le style du film. C'est trop brilliant alors que le film parle clairement d'un meurtre deguisé en art, j'aurais aimé voir un coté sombre dans le film.\n\nBref c'est une vraie déception",
+      "tmdb_id": 1379537,
+      "poster_path": "/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+      "Director": "Cathy Yan",
+      "Actors": "Natalie Portman, Jenna Ortega, Catherine Zeta-Jones, Da'Vine Joy Randolph",
+      "Genres": [
+        "Comédie",
+        "Drame"
+      ],
+      "Runtime": 89
     }
   ]
 }

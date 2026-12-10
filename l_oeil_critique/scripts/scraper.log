@@ -1693,3 +1693,71 @@ Call log:
 2026-12-10 06:38:59,251 [INFO] 4/8 propositions envoyées vers Google Sheet
 2026-12-10 06:38:59,251 [INFO] Sauvegarde du log (630 identifiants)
 2026-12-10 06:38:59,252 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-10 23:50:51,752 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-10 23:50:51,767 [INFO] 630 identifiants chargés depuis le log
+2026-12-10 23:50:52,107 [INFO] Scraping CineHorizons…
+2026-12-10 23:50:55,705 [INFO] CineHorizons : Sonic the hedgehog 4
+2026-12-10 23:50:57,666 [INFO] Scraping Allociné (films)…
+2026-12-10 23:50:58,120 [INFO] Scraping Allociné (séries)…
+2026-12-10 23:51:00,306 [INFO] Allociné (serie) : Bloodaxe (saison 1)
+2026-12-10 23:51:01,465 [INFO] Allociné (serie) : Bloodaxe (saison 1)
+2026-12-10 23:51:03,046 [INFO] Allociné (serie) : Chroniques d'un chevalier errant (saison 2)
+2026-12-10 23:51:04,283 [INFO] Allociné (serie) : Chroniques d'un chevalier errant (saison 2)
+2026-12-10 23:51:07,395 [INFO] Allociné (serie) : Sakamoto Days (saison 2)
+2026-12-10 23:51:09,146 [INFO] Allociné (serie) : Bad Monkey (saison 2)
+2026-12-10 23:51:11,806 [INFO] Allociné (serie) : Lil Kev (saison 2)
+2026-12-10 23:51:14,074 [INFO] Allociné (serie) : The Pendragon Cycle: Rise of the Merlin (saison 1)
+2026-12-10 23:51:16,817 [INFO] Allociné (serie) : Présumé innocent (saison 2)
+2026-12-10 23:51:19,401 [INFO] Allociné (serie) : Pony Girls (saison 1)
+2026-12-10 23:51:21,263 [INFO] Allociné (serie) : Invincible (saison 5)
+2026-12-10 23:51:23,135 [INFO] Allociné (serie) : The Day of the Jackal (saison 2)
+2026-12-10 23:51:25,780 [INFO] Allociné (serie) : La Grande Vie (saison 1)
+2026-12-10 23:51:27,519 [INFO] Allociné (serie) : Le Joyau sacré (saison 1)
+2026-12-10 23:51:29,538 [INFO] Allociné (serie) : Yaga (saison 1)
+2026-12-10 23:51:31,702 [INFO] Allociné (serie) : Frisco King (saison 1)
+2026-12-10 23:51:33,937 [INFO] Allociné (serie) : The Day (saison 1)
+2026-12-10 23:51:36,254 [INFO] Allociné (serie) : Garfield (saison 1)
+2026-12-10 23:51:38,648 [INFO] Allociné (serie) : Ted: The Animated Series (saison 1)
+2026-12-10 23:51:40,435 [INFO] Allociné (serie) : Only Murders In The Building (saison 6)
+2026-12-10 23:51:42,369 [INFO] Allociné (serie) : Koba LaD : Demain j’arrête (saison 1)
+2026-12-10 23:51:43,767 [INFO] Allociné (serie) : Astrid et Raphaëlle (saison 7)
+2026-12-10 23:51:45,484 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-10 23:51:48,558 [INFO] Allociné (serie) : The Librarians : L’héritage de Flynn Carson (saison 2)
+2026-12-10 23:51:50,317 [INFO] Allociné (serie) : Le Palais des secrets (saison 1)
+2026-12-10 23:51:52,009 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-10 23:51:53,545 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-10 23:51:56,105 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-10 23:51:59,246 [INFO] Allociné (serie) : Vienna Game (saison 1)
+2026-12-10 23:52:01,700 [INFO] Allociné (serie) : Brigade Anonyme (saison 2)
+2026-12-10 23:52:04,070 [INFO] Allociné (serie) : Les Autres Mondes : Une aventure Stranger Things (saison 1)
+2026-12-10 23:52:06,114 [INFO] Allociné (serie) : Vienna Game (saison 1)
+2026-12-10 23:52:07,246 [INFO] Allociné (serie) : Brigade Anonyme (saison 2)
+2026-12-10 23:52:08,301 [INFO] Allociné (serie) : Les Autres Mondes : Une aventure Stranger Things (saison 1)
+2026-12-10 23:52:10,495 [INFO] Allociné (serie) : Vienna Game (saison 1)
+2026-12-10 23:52:11,651 [INFO] Allociné (serie) : Brigade Anonyme (saison 2)
+2026-12-10 23:52:12,716 [INFO] Allociné (serie) : Les Autres Mondes : Une aventure Stranger Things (saison 1)
+2026-12-10 23:52:14,563 [INFO] Allociné (serie) : Vienna Game (saison 1)
+2026-12-10 23:52:15,644 [INFO] Allociné (serie) : Brigade Anonyme (saison 2)
+2026-12-10 23:52:17,023 [INFO] Allociné (serie) : Les Autres Mondes : Une aventure Stranger Things (saison 1)
+2026-12-10 23:52:17,199 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-10 23:52:19,549 [INFO] Scraping YouTube RSS…
+2026-12-10 23:52:21,662 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : DRAGONS 2 | Bande-annonce officielle VF [Au cinéma en 2027] [film / 🎥 Cinéma]
+2026-12-10 23:52:21,663 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : DRAGONS 2 | Bande-annonce officielle VF [Au cinéma en 2027] [film / 🎥 Cinéma]
+2026-12-10 23:52:21,664 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : DRAGONS 2 | Bande-annonce officielle VOST [Au cinéma en 2027] [film / 🎥 Cinéma]
+2026-12-10 23:52:22,647 [INFO] 13 doublons écartés (0 fiches existantes enrichies)
+2026-12-10 23:52:22,647 [INFO] 10 bandes-annonces retenues pour ce run
+2026-12-10 23:52:22,649 [INFO] 132 bandes-annonces écrites dans bande_annonces.json
+2026-12-10 23:52:27,868 [INFO] Proposition Sheet envoyée : Sonic the hedgehog 4 (24/03/2027 — 🎥 Cinéma)
+2026-12-10 23:52:32,217 [INFO] Proposition Sheet envoyée : Bloodaxe (saison 1) (20/01/2027 — 📺 Série)
+2026-12-10 23:52:41,459 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'DRAGONS 2') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (Dragons 2 (09/06/2027)) !
+2026-12-10 23:52:41,459 [WARNING] Échec proposition Sheet pour 'DRAGONS 2'
+2026-12-10 23:52:45,286 [INFO] Proposition Sheet envoyée : Chroniques d'un chevalier errant (saison 2) (22/02/2027 — 📺 Série)
+2026-12-10 23:52:48,550 [INFO] Proposition Sheet envoyée : Sakamoto Days (saison 2) (18/01/2027 — 📺 Série)
+2026-12-10 23:52:51,616 [INFO] Proposition Sheet envoyée : Bad Monkey (saison 2) (02/12/2026 — 📺 Série)
+2026-12-10 23:52:56,217 [INFO] Proposition Sheet envoyée : Lil Kev (saison 2) (09/12/2026 — 📺 Série)
+2026-12-10 23:52:59,115 [INFO] Proposition Sheet envoyée : The Pendragon Cycle: Rise of the Merlin (saison 1) (22/01/2026 — 📺 Série)
+2026-12-10 23:53:03,554 [INFO] Proposition Sheet envoyée : Présumé innocent (saison 2) (19/02/2027 — 📺 Série)
+2026-12-10 23:53:07,676 [INFO] Proposition Sheet envoyée : Pony Girls (saison 1) (01/01/2026 — 📺 Série)
+2026-12-10 23:53:07,677 [INFO] 9/10 propositions envoyées vers Google Sheet
+2026-12-10 23:53:07,677 [INFO] Sauvegarde du log (664 identifiants)
+2026-12-10 23:53:07,677 [INFO] ==== Fin du script bandes-annonces ====
