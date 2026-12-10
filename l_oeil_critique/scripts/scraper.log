@@ -1625,3 +1625,71 @@ Call log:
 2026-12-09 23:51:03,288 [INFO] 13/15 propositions envoyées vers Google Sheet
 2026-12-09 23:51:03,288 [INFO] Sauvegarde du log (618 identifiants)
 2026-12-09 23:51:03,289 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-10 06:37:17,106 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-10 06:37:17,120 [INFO] 618 identifiants chargés depuis le log
+2026-12-10 06:37:18,871 [INFO] Scraping CineHorizons…
+2026-12-10 06:37:20,205 [INFO] Scraping Allociné (films)…
+2026-12-10 06:37:20,687 [INFO] Scraping Allociné (séries)…
+2026-12-10 06:37:22,075 [INFO] Allociné (serie) : Criminal (saison 1)
+2026-12-10 06:37:23,206 [INFO] Allociné (serie) : Gachiakuta (saison 2)
+2026-12-10 06:37:24,258 [INFO] Allociné (serie) : Criminal (saison 1)
+2026-12-10 06:37:25,353 [INFO] Allociné (serie) : The Wanted Man (saison 1)
+2026-12-10 06:37:26,455 [INFO] Allociné (serie) : The Wanted Man (saison 1)
+2026-12-10 06:37:27,544 [INFO] Allociné (serie) : Véto des villes (saison 2)
+2026-12-10 06:37:29,549 [INFO] Allociné (serie) : Le Jumeau (saison 1)
+2026-12-10 06:37:31,118 [INFO] Allociné (serie) : Messed Up (saison 2)
+2026-12-10 06:37:32,310 [INFO] Allociné (serie) : Einstein (saison 1)
+2026-12-10 06:37:33,648 [INFO] Allociné (serie) : Heated Rivalry (saison 1)
+2026-12-10 06:37:36,037 [INFO] Allociné (serie) : Sakamoto Days (saison 2)
+2026-12-10 06:37:37,126 [INFO] Allociné (serie) : Bad Monkey (saison 2)
+2026-12-10 06:37:38,590 [INFO] Allociné (serie) : Lil Kev (saison 2)
+2026-12-10 06:37:39,657 [INFO] Allociné (serie) : The Pendragon Cycle: Rise of the Merlin (saison 1)
+2026-12-10 06:37:41,279 [INFO] Allociné (serie) : Présumé innocent (saison 2)
+2026-12-10 06:37:43,393 [INFO] Allociné (serie) : Pony Girls (saison 1)
+2026-12-10 06:37:44,548 [INFO] Allociné (serie) : Invincible (saison 5)
+2026-12-10 06:37:45,679 [INFO] Allociné (serie) : The Day of the Jackal (saison 2)
+2026-12-10 06:37:47,189 [INFO] Allociné (serie) : La Grande Vie (saison 1)
+2026-12-10 06:37:48,276 [INFO] Allociné (serie) : Le Joyau sacré (saison 1)
+2026-12-10 06:37:49,397 [INFO] Allociné (serie) : Yaga (saison 1)
+2026-12-10 06:37:50,488 [INFO] Allociné (serie) : Frisco King (saison 1)
+2026-12-10 06:37:51,882 [INFO] Allociné (serie) : The Day (saison 1)
+2026-12-10 06:37:53,088 [INFO] Allociné (serie) : Garfield (saison 1)
+2026-12-10 06:37:54,146 [INFO] Allociné (serie) : Ted: The Animated Series (saison 1)
+2026-12-10 06:37:55,236 [INFO] Allociné (serie) : Only Murders In The Building (saison 6)
+2026-12-10 06:37:56,605 [INFO] Allociné (serie) : Koba LaD : Demain j’arrête (saison 1)
+2026-12-10 06:37:57,716 [INFO] Allociné (serie) : Astrid et Raphaëlle (saison 7)
+2026-12-10 06:37:58,843 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-10 06:38:00,018 [INFO] Allociné (serie) : The Librarians : L’héritage de Flynn Carson (saison 2)
+2026-12-10 06:38:01,119 [INFO] Allociné (serie) : Le Palais des secrets (saison 1)
+2026-12-10 06:38:02,215 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-10 06:38:03,457 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-10 06:38:05,324 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-10 06:38:06,391 [INFO] Allociné (serie) : Vienna Game (saison 1)
+2026-12-10 06:38:07,503 [INFO] Allociné (serie) : Brigade Anonyme (saison 2)
+2026-12-10 06:38:09,078 [INFO] Allociné (serie) : Les Autres Mondes : Une aventure Stranger Things (saison 1)
+2026-12-10 06:38:11,728 [INFO] Allociné (serie) : Sur une terre étrangère (saison 1)
+2026-12-10 06:38:13,373 [INFO] Allociné (serie) : Yellowjackets (saison 4)
+2026-12-10 06:38:15,325 [INFO] Allociné (serie) : Sur une terre étrangère (saison 1)
+2026-12-10 06:38:16,473 [INFO] Allociné (serie) : Yellowjackets (saison 4)
+2026-12-10 06:38:18,430 [INFO] Allociné (serie) : Sur une terre étrangère (saison 1)
+2026-12-10 06:38:19,732 [INFO] Allociné (serie) : Yellowjackets (saison 4)
+2026-12-10 06:38:21,578 [INFO] Allociné (serie) : Sur une terre étrangère (saison 1)
+2026-12-10 06:38:22,696 [INFO] Allociné (serie) : Yellowjackets (saison 4)
+2026-12-10 06:38:22,866 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-10 06:38:23,380 [INFO] Scraping YouTube RSS…
+2026-12-10 06:38:25,631 [INFO] 8 doublons écartés (0 fiches existantes enrichies)
+2026-12-10 06:38:25,631 [INFO] 8 bandes-annonces retenues pour ce run
+2026-12-10 06:38:25,632 [INFO] Purge glissante (365j) : 3 anciennes bandes-annonces retirées
+2026-12-10 06:38:25,633 [INFO] 122 bandes-annonces écrites dans bande_annonces.json
+2026-12-10 06:38:31,830 [INFO] Proposition Sheet envoyée : Criminal (saison 1) (13/01/2027 — 📺 Série)
+2026-12-10 06:38:31,830 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Gachiakuta (saison 2)' (Série 2025)
+2026-12-10 06:38:40,691 [INFO] Proposition Sheet envoyée : The Wanted Man (saison 1) (06/01/2027 — 📺 Série)
+2026-12-10 06:38:44,009 [INFO] Proposition Sheet envoyée : Véto des villes (saison 2) (01/01/2027 — 📺 Série)
+2026-12-10 06:38:49,323 [INFO] Proposition Sheet envoyée : Le Jumeau (saison 1) (01/01/2027 — 📺 Série)
+2026-12-10 06:38:49,323 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Messed Up (saison 2)' (3 novembre 2025)
+2026-12-10 06:38:59,250 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'Einstein (saison 1)') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (EINSTEIN (12/02/2027)) !
+2026-12-10 06:38:59,251 [WARNING] Échec proposition Sheet pour 'Einstein (saison 1)'
+2026-12-10 06:38:59,251 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Heated Rivalry (saison 1)' (28 novembre 2025)
+2026-12-10 06:38:59,251 [INFO] 4/8 propositions envoyées vers Google Sheet
+2026-12-10 06:38:59,251 [INFO] Sauvegarde du log (630 identifiants)
+2026-12-10 06:38:59,252 [INFO] ==== Fin du script bandes-annonces ====
