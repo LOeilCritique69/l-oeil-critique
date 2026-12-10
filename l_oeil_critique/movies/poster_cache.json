@@ -758,5 +758,17 @@
       "Science-Fiction"
     ],
     "Runtime": 136
+  },
+  "the gallerist|2026": {
+    "tmdb_id": 1379537,
+    "poster_path": "/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+    "Director": "Cathy Yan",
+    "Actors": "Natalie Portman, Jenna Ortega, Catherine Zeta-Jones, Da'Vine Joy Randolph",
+    "Genres": [
+      "Comédie",
+      "Drame"
+    ],
+    "Runtime": 89
   }
 }
