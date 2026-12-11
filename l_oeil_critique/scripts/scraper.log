@@ -1761,3 +1761,149 @@ Call log:
 2026-12-10 23:53:07,677 [INFO] 9/10 propositions envoyées vers Google Sheet
 2026-12-10 23:53:07,677 [INFO] Sauvegarde du log (664 identifiants)
 2026-12-10 23:53:07,677 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-11 14:15:06,729 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-11 14:15:06,760 [INFO] 664 identifiants chargés depuis le log
+2026-12-11 14:15:07,301 [INFO] Scraping CineHorizons…
+2026-12-11 14:15:10,939 [INFO] Scraping Allociné (films)…
+2026-12-11 14:15:12,344 [INFO] Allociné (film) : Godzilla Minus Zero/Minus Color
+2026-12-11 14:15:13,264 [INFO] Allociné (film) : À la poursuite de l’Affreunard
+2026-12-11 14:15:14,035 [INFO] Allociné (film) : Tu ne jugeras point
+2026-12-11 14:15:14,790 [INFO] Allociné (film) : Malika
+2026-12-11 14:15:15,518 [INFO] Allociné (film) : 100 Litres
+2026-12-11 14:15:16,346 [INFO] Allociné (film) : Mon fils président
+2026-12-11 14:15:17,004 [INFO] Allociné (film) : Faire Santé Commune
+2026-12-11 14:15:17,774 [INFO] Allociné (film) : 30 ans après... Mémoire d'une féria
+2026-12-11 14:15:18,531 [INFO] Allociné (film) : Forty Love
+2026-12-11 14:15:19,225 [INFO] Allociné (film) : Les Yeux Verts
+2026-12-11 14:15:20,468 [INFO] Allociné (film) : Obsession
+2026-12-11 14:15:21,216 [INFO] Allociné (film) : Fais-moi un signe
+2026-12-11 14:15:22,001 [INFO] Allociné (film) : Nadja
+2026-12-11 14:15:22,734 [INFO] Allociné (film) : Out of Place
+2026-12-11 14:15:23,469 [INFO] Allociné (film) : Centenaires
+2026-12-11 14:15:24,134 [INFO] Allociné (film) : L'Âge d'Or
+2026-12-11 14:15:24,772 [INFO] Allociné (film) : L’Arabe
+2026-12-11 14:15:25,467 [INFO] Allociné (film) : Gabin
+2026-12-11 14:15:26,125 [INFO] Allociné (film) : Viendra la révolution
+2026-12-11 14:15:26,811 [INFO] Allociné (film) : Ce qui nous mène à toi
+2026-12-11 14:15:27,538 [INFO] Allociné (film) : Le Printemps vint en riant
+2026-12-11 14:15:28,795 [INFO] Allociné (film) : La meilleure façon, c'est par accident
+2026-12-11 14:15:29,433 [INFO] Allociné (film) : Jailer 2
+2026-12-11 14:15:30,509 [INFO] Allociné (film) : Zones Troubles
+2026-12-11 14:15:31,162 [INFO] Allociné (film) : La Tentazione
+2026-12-11 14:15:32,218 [INFO] Allociné (film) : Le goût du vin de palme
+2026-12-11 14:15:32,835 [INFO] Allociné (film) : Carlo Acutis, un saint pour notre temps
+2026-12-11 14:15:33,497 [INFO] Allociné (film) : Violence du corps de l’autre
+2026-12-11 14:15:34,856 [INFO] Allociné (film) : Sanguine
+2026-12-11 14:15:35,868 [INFO] Allociné (film) : Qui vit encore
+2026-12-11 14:15:36,570 [INFO] Allociné (film) : Leviticus
+2026-12-11 14:15:37,346 [INFO] Allociné (film) : Le Jour de son retour
+2026-12-11 14:15:38,103 [INFO] Allociné (film) : Le Merveilleux hiver de Tom le chat
+2026-12-11 14:15:39,824 [INFO] Allociné (film) : Weed Eaters
+2026-12-11 14:15:40,507 [INFO] Allociné (film) : NAZA
+2026-12-11 14:15:41,155 [INFO] Allociné (film) : Louve, une vie dans les Alpes
+2026-12-11 14:15:41,823 [INFO] Allociné (film) : Nos âmes libres
+2026-12-11 14:15:42,500 [INFO] Allociné (film) : Je veux bien
+2026-12-11 14:15:43,714 [INFO] Allociné (film) : La passion de la liberté, une histoire populaire de la Grèce
+2026-12-11 14:15:44,480 [INFO] Allociné (film) : Nina Roza
+2026-12-11 14:15:45,169 [INFO] Allociné (film) : Une femme aujourd’hui
+2026-12-11 14:15:45,821 [INFO] Allociné (film) : Gruffalo, de père en fils
+2026-12-11 14:15:46,836 [INFO] Allociné (film) : Kwibuka, se souvenir
+2026-12-11 14:15:47,442 [INFO] Allociné (film) : Shaun le Mouton : La Bêêête d'Halloween
+2026-12-11 14:15:48,211 [INFO] Allociné (film) : La Gradiva
+2026-12-11 14:15:49,707 [INFO] Allociné (film) : Imagine !
+2026-12-11 14:15:50,688 [INFO] Allociné (film) : Papa où t'es ?
+2026-12-11 14:15:51,314 [INFO] Allociné (film) : The Paradise
+2026-12-11 14:15:52,814 [INFO] Allociné (film) : Vvaan
+2026-12-11 14:15:54,122 [INFO] Allociné (film) : Fouilles
+2026-12-11 14:15:54,981 [INFO] Allociné (film) : La Montagne d'or
+2026-12-11 14:15:55,671 [INFO] Allociné (film) : Everybody Digs Bill Evans
+2026-12-11 14:15:56,431 [INFO] Allociné (film) : Izolyatsia
+2026-12-11 14:15:57,109 [INFO] Allociné (film) : Tanger blues
+2026-12-11 14:15:57,744 [INFO] Allociné (film) : Ma nudité ne sert à rien
+2026-12-11 14:15:58,905 [INFO] Allociné (film) : L’idée qu’on s’en faisait
+2026-12-11 14:15:59,629 [INFO] Allociné (film) : Volcans : Plongez au cœur du cratère
+2026-12-11 14:16:00,382 [INFO] Allociné (film) : Linkin Park: Unshatter
+2026-12-11 14:16:01,011 [INFO] Allociné (film) : Always Lalisa
+2026-12-11 14:16:02,016 [INFO] Allociné (film) : Peking Opera Blues
+2026-12-11 14:16:02,640 [INFO] Allociné (film) : Trop chaud ! Le combat des Aînées pour le climat
+2026-12-11 14:16:03,380 [INFO] Allociné (film) : Quelques mots d'amour
+2026-12-11 14:16:04,622 [INFO] Allociné (film) : Queer me
+2026-12-11 14:16:05,336 [INFO] Allociné (film) : Mais qui a tué Marcel ? Un été 76
+2026-12-11 14:16:06,132 [INFO] Allociné (film) : Silences
+2026-12-11 14:16:07,571 [INFO] Allociné (film) : Le Mystère Lucy Lost
+2026-12-11 14:16:08,283 [INFO] Allociné (film) : Supplique à nos fantômes
+2026-12-11 14:16:09,651 [INFO] Allociné (film) : Kadar The Sons of the Lord
+2026-12-11 14:16:10,362 [INFO] Allociné (film) : L’Himalaya Sans Filtre : Sur Les Routes De Lo
+2026-12-11 14:16:11,045 [INFO] Allociné (film) : Marie Madeleine
+2026-12-11 14:16:11,785 [INFO] Allociné (film) : Haute solitude, Jean Zay prisonnier politique
+2026-12-11 14:16:12,577 [INFO] Allociné (film) : Low Expectations
+2026-12-11 14:16:13,369 [INFO] Allociné (film) : Face à face
+2026-12-11 14:16:14,025 [INFO] Allociné (film) : Une femme comme Eva
+2026-12-11 14:16:14,696 [INFO] Allociné (film) : Ducobu et le fantôme de Saint-Potache
+2026-12-11 14:16:15,340 [INFO] Allociné (film) : Un hiver russe
+2026-12-11 14:16:15,987 [INFO] Allociné (film) : Petite Casbah
+2026-12-11 14:16:16,674 [INFO] Allociné (film) : Détective Conan : L'Ange déchu de l'asphalte
+2026-12-11 14:16:17,391 [INFO] Allociné (film) : Le Monde à l'endroit
+2026-12-11 14:16:18,040 [INFO] Allociné (film) : La Maison de nos rêves
+2026-12-11 14:16:18,858 [INFO] Allociné (film) : Irish Travellers
+2026-12-11 14:16:19,490 [INFO] Allociné (film) : Mandaadi
+2026-12-11 14:16:20,555 [INFO] Allociné (film) : Oasis: Don't Look Back In Anger
+2026-12-11 14:16:21,265 [INFO] Allociné (film) : Fausse note
+2026-12-11 14:16:21,901 [INFO] Allociné (film) : Khalifa
+2026-12-11 14:16:22,564 [INFO] Allociné (film) : The Good Boy
+2026-12-11 14:16:23,292 [INFO] Allociné (film) : Gods of Mexico
+2026-12-11 14:16:23,919 [INFO] Allociné (film) : Kraken
+2026-12-11 14:16:24,580 [INFO] Allociné (film) : Flush
+2026-12-11 14:16:25,477 [INFO] Allociné (film) : Les Éléphants dans la brume
+2026-12-11 14:16:26,248 [INFO] Allociné (film) : La Porte des dieux
+2026-12-11 14:16:26,917 [INFO] Allociné (film) : City Exterminator
+2026-12-11 14:16:27,614 [INFO] Allociné (film) : Heart Of The Beast
+2026-12-11 14:16:28,266 [INFO] Allociné (film) : The Opera!
+2026-12-11 14:16:29,017 [INFO] Allociné (film) : I'm Game
+2026-12-11 14:16:29,616 [INFO] Allociné (film) : La Ligne bleue
+2026-12-11 14:16:30,258 [INFO] Allociné (film) : Trois adieux
+2026-12-11 14:16:30,568 [INFO] Scraping Allociné (séries)…
+2026-12-11 14:16:32,860 [INFO] Allociné (serie) : Le Coup du destin (saison 1)
+2026-12-11 14:16:35,542 [INFO] Allociné (serie) : Invincible (saison 5)
+2026-12-11 14:16:37,095 [INFO] Allociné (serie) : The Day of the Jackal (saison 2)
+2026-12-11 14:16:39,512 [INFO] Allociné (serie) : La Grande Vie (saison 1)
+2026-12-11 14:16:42,175 [INFO] Allociné (serie) : Le Joyau sacré (saison 1)
+2026-12-11 14:16:44,730 [INFO] Allociné (serie) : Yaga (saison 1)
+2026-12-11 14:16:46,760 [INFO] Allociné (serie) : Frisco King (saison 1)
+2026-12-11 14:16:48,716 [INFO] Allociné (serie) : The Day (saison 1)
+2026-12-11 14:16:51,526 [INFO] Allociné (serie) : Garfield (saison 1)
+2026-12-11 14:16:52,917 [INFO] Allociné (serie) : Ted: The Animated Series (saison 1)
+2026-12-11 14:16:55,487 [INFO] Allociné (serie) : Only Murders In The Building (saison 6)
+2026-12-11 14:16:57,709 [INFO] Allociné (serie) : Koba LaD : Demain j’arrête (saison 1)
+2026-12-11 14:16:59,821 [INFO] Allociné (serie) : Astrid et Raphaëlle (saison 7)
+2026-12-11 14:17:02,188 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-11 14:17:04,844 [INFO] Allociné (serie) : The Librarians : L’héritage de Flynn Carson (saison 2)
+2026-12-11 14:17:07,218 [INFO] Allociné (serie) : Le Palais des secrets (saison 1)
+2026-12-11 14:17:07,847 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-11 14:17:09,087 [INFO] Scraping YouTube RSS…
+2026-12-11 14:17:10,401 [INFO] YouTube (@SonyPicturesFR) : Witch on the Holy Night - Bande-annonce officielle VF [film / 🎥 Cinéma]
+2026-12-11 14:17:11,431 [INFO] 0 doublons écartés (0 fiches existantes enrichies)
+2026-12-11 14:17:11,432 [INFO] 17 bandes-annonces retenues pour ce run
+2026-12-11 14:17:11,433 [INFO] Purge glissante (365j) : 1 anciennes bandes-annonces retirées
+2026-12-11 14:17:11,435 [INFO] 148 bandes-annonces écrites dans bande_annonces.json
+2026-12-11 14:17:16,834 [INFO] Proposition Sheet envoyée : Godzilla Minus Zero/Minus Color (11/12/2026 — 🎥 Cinéma)
+2026-12-11 14:17:21,241 [INFO] Proposition Sheet envoyée : Le Coup du destin (saison 1) (27/01/2027 — 📺 Série)
+2026-12-11 14:17:26,410 [INFO] Proposition Sheet envoyée : Witch on the Holy Night (27/01/2027 — 🎥 Cinéma)
+2026-12-11 14:17:30,330 [INFO] Proposition Sheet envoyée : À la poursuite de l’Affreunard (18/11/2026 — 🎥 Cinéma)
+2026-12-11 14:17:39,867 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'Invincible (saison 5)') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (INVINCIBLE Season 5. (17/02/2027)) !
+2026-12-11 14:17:39,867 [WARNING] Échec proposition Sheet pour 'Invincible (saison 5)'
+2026-12-11 14:17:45,706 [INFO] Proposition Sheet envoyée : Tu ne jugeras point (18/11/2026 — 🎥 Cinéma)
+2026-12-11 14:17:45,706 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'The Day of the Jackal (saison 2)' (Série 2024)
+2026-12-11 14:17:50,781 [INFO] Proposition Sheet envoyée : Malika (18/11/2026 — 🎥 Cinéma)
+2026-12-11 14:17:53,955 [INFO] Proposition Sheet envoyée : La Grande Vie (saison 1) (18/12/2026 — 📺 Série)
+2026-12-11 14:17:57,666 [INFO] Proposition Sheet envoyée : 100 Litres (02/12/2026 — 🎥 Cinéma)
+2026-12-11 14:18:01,714 [INFO] Proposition Sheet envoyée : Le Joyau sacré (saison 1) (05/12/2026 — 📺 Série)
+2026-12-11 14:18:06,370 [INFO] Proposition Sheet envoyée : Mon fils président (02/12/2026 — 🎥 Cinéma)
+2026-12-11 14:18:09,959 [INFO] Proposition Sheet envoyée : Yaga (saison 1) (23/10/2026 — 📺 Série)
+2026-12-11 14:18:13,568 [INFO] Proposition Sheet envoyée : Faire Santé Commune (12/11/2026 — 🎥 Cinéma)
+2026-12-11 14:18:16,870 [INFO] Proposition Sheet envoyée : Frisco King (saison 1) (18/12/2026 — 📺 Série)
+2026-12-11 14:18:20,431 [INFO] Proposition Sheet envoyée : 30 ans après... Mémoire d'une féria (04/11/2026 — 🎥 Cinéma)
+2026-12-11 14:18:24,360 [INFO] Proposition Sheet envoyée : The Day (saison 1) (31/12/2026 — 📺 Série)
+2026-12-11 14:18:24,360 [INFO] 15/17 propositions envoyées vers Google Sheet
+2026-12-11 14:18:24,360 [INFO] Sauvegarde du log (691 identifiants)
+2026-12-11 14:18:24,361 [INFO] ==== Fin du script bandes-annonces ====
