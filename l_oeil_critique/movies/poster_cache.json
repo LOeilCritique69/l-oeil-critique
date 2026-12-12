@@ -770,5 +770,18 @@
       "Drame"
     ],
     "Runtime": 89
+  },
+  "deadpool & wolverine|2024": {
+    "tmdb_id": 533535,
+    "poster_path": "/pvL67t81kJv2FiT8lZcfjQ6bzu6.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/pvL67t81kJv2FiT8lZcfjQ6bzu6.jpg",
+    "Director": "Shawn Levy",
+    "Actors": "Ryan Reynolds, Hugh Jackman, Emma Corrin, Matthew Macfadyen",
+    "Genres": [
+      "Action",
+      "Comédie",
+      "Science-Fiction"
+    ],
+    "Runtime": 128
   }
 }

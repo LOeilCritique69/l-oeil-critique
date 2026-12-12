@@ -1907,3 +1907,57 @@ Call log:
 2026-12-11 14:18:24,360 [INFO] 15/17 propositions envoyées vers Google Sheet
 2026-12-11 14:18:24,360 [INFO] Sauvegarde du log (691 identifiants)
 2026-12-11 14:18:24,361 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-12 07:28:33,952 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-12 07:28:33,968 [INFO] 691 identifiants chargés depuis le log
+2026-12-12 07:28:34,575 [INFO] Scraping CineHorizons…
+2026-12-12 07:28:36,033 [INFO] Scraping Allociné (films)…
+2026-12-12 07:28:36,584 [INFO] Scraping Allociné (séries)…
+2026-12-12 07:28:38,197 [INFO] Allociné (serie) : Secret Level (saison 2)
+2026-12-12 07:28:39,424 [INFO] Allociné (serie) : Fallout (saison 3)
+2026-12-12 07:28:40,687 [INFO] Allociné (serie) : The Spot (saison 1)
+2026-12-12 07:28:41,914 [INFO] Allociné (serie) : The Spot (saison 1)
+2026-12-12 07:28:43,134 [INFO] Allociné (serie) : Einstein (saison 1)
+2026-12-12 07:28:44,361 [INFO] Allociné (serie) : Fallout (saison 3)
+2026-12-12 07:28:45,985 [INFO] Allociné (serie) : Garfield (saison 1)
+2026-12-12 07:28:48,008 [INFO] Allociné (serie) : Ted: The Animated Series (saison 1)
+2026-12-12 07:28:49,605 [INFO] Allociné (serie) : Only Murders In The Building (saison 6)
+2026-12-12 07:28:51,506 [INFO] Allociné (serie) : Koba LaD : Demain j’arrête (saison 1)
+2026-12-12 07:28:52,943 [INFO] Allociné (serie) : Astrid et Raphaëlle (saison 7)
+2026-12-12 07:28:54,882 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-12 07:28:56,668 [INFO] Allociné (serie) : The Librarians : L’héritage de Flynn Carson (saison 2)
+2026-12-12 07:28:57,969 [INFO] Allociné (serie) : Le Palais des secrets (saison 1)
+2026-12-12 07:28:59,643 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-12 07:29:00,997 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-12 07:29:02,205 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-12 07:29:04,232 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-12 07:29:05,574 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-12 07:29:06,918 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-12 07:29:08,960 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-12 07:29:10,295 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-12 07:29:11,470 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-12 07:29:13,488 [INFO] Allociné (serie) : Mascarade (saison 1)
+2026-12-12 07:29:14,861 [INFO] Allociné (serie) : Maxton Hall - Le monde qui nous sépare (saison 3)
+2026-12-12 07:29:16,070 [INFO] Allociné (serie) : It's Florida, Man (saison 3)
+2026-12-12 07:29:16,206 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-12 07:29:16,634 [INFO] Scraping YouTube RSS…
+2026-12-12 07:29:21,315 [WARNING] Échec après 3 tentatives (flux @AlloCine) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCwXc5G-RAKu9oC2yO4cXmuw
+2026-12-12 07:29:25,749 [WARNING] Échec après 3 tentatives (flux @warnerbrosfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCZ0o1IeuSSceEixZbSATWtw
+2026-12-12 07:29:30,070 [WARNING] Échec après 3 tentatives (flux @SonyPicturesFR) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UC2I1RkNIDzTCAWB8M7BbAQw
+2026-12-12 07:29:34,203 [WARNING] Échec après 3 tentatives (flux UChbOoefuXz17nioY3sgvZxQ) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UChbOoefuXz17nioY3sgvZxQ
+2026-12-12 07:29:38,580 [WARNING] Échec après 3 tentatives (flux @disneyfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCakQLdwrxuo0KhJ49Sq2csA
+2026-12-12 07:29:43,135 [WARNING] Échec après 3 tentatives (flux @NetflixFrance) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCroNr00O68n25IqSNapMK8w
+2026-12-12 07:29:43,138 [INFO] 12 doublons écartés (0 fiches existantes enrichies)
+2026-12-12 07:29:43,139 [INFO] 8 bandes-annonces retenues pour ce run
+2026-12-12 07:29:43,140 [INFO] Purge glissante (365j) : 2 anciennes bandes-annonces retirées
+2026-12-12 07:29:43,142 [INFO] 154 bandes-annonces écrites dans bande_annonces.json
+2026-12-12 07:29:43,145 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Secret Level (saison 2)' (Série 2024)
+2026-12-12 07:29:43,145 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Fallout (saison 3)' (Série 2024)
+2026-12-12 07:29:48,693 [INFO] Proposition Sheet envoyée : The Spot (saison 1) (13/01/2027 — 📺 Série)
+2026-12-12 07:29:55,044 [INFO] Proposition Sheet envoyée : Garfield (saison 1) (11/12/2026 — 📺 Série)
+2026-12-12 07:29:58,709 [INFO] Proposition Sheet envoyée : Ted: The Animated Series (saison 1) (17/12/2026 — 📺 Série)
+2026-12-12 07:30:02,068 [INFO] Proposition Sheet envoyée : Only Murders In The Building (saison 6) (08/12/2026 — 📺 Série)
+2026-12-12 07:30:05,973 [INFO] Proposition Sheet envoyée : Koba LaD : Demain j’arrête (saison 1) (14/11/2026 — 📺 Série)
+2026-12-12 07:30:10,214 [INFO] Proposition Sheet envoyée : Astrid et Raphaëlle (saison 7) (13/11/2026 — 📺 Série)
+2026-12-12 07:30:10,215 [INFO] 6/8 propositions envoyées vers Google Sheet
+2026-12-12 07:30:10,215 [INFO] Sauvegarde du log (708 identifiants)
+2026-12-12 07:30:10,216 [INFO] ==== Fin du script bandes-annonces ====
