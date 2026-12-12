@@ -1961,3 +1961,19 @@ Call log:
 2026-12-12 07:30:10,215 [INFO] 6/8 propositions envoyées vers Google Sheet
 2026-12-12 07:30:10,215 [INFO] Sauvegarde du log (708 identifiants)
 2026-12-12 07:30:10,216 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-12 23:49:35,747 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-12 23:49:35,764 [INFO] 708 identifiants chargés depuis le log
+2026-12-12 23:49:36,152 [INFO] Scraping CineHorizons…
+2026-12-12 23:49:39,267 [INFO] CineHorizons : Dragons 2
+2026-12-12 23:49:40,678 [INFO] Scraping Allociné (films)…
+2026-12-12 23:49:41,160 [INFO] Scraping Allociné (séries)…
+2026-12-12 23:49:41,647 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-12 23:49:42,066 [INFO] TMDb (movie/now_playing) : The Influencer [BA du 2026-11-25]
+2026-12-12 23:49:42,554 [INFO] Scraping YouTube RSS…
+2026-12-12 23:49:44,944 [INFO] 1 doublons écartés (0 fiches existantes enrichies)
+2026-12-12 23:49:44,944 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-12 23:49:44,946 [INFO] 155 bandes-annonces écrites dans bande_annonces.json
+2026-12-12 23:49:50,683 [INFO] Proposition Sheet envoyée : The Influencer (26/11/2026 — 🎥 Cinéma)
+2026-12-12 23:49:50,684 [INFO] 1/1 propositions envoyées vers Google Sheet
+2026-12-12 23:49:50,685 [INFO] Sauvegarde du log (740 identifiants)
+2026-12-12 23:49:50,685 [INFO] ==== Fin du script bandes-annonces ====
