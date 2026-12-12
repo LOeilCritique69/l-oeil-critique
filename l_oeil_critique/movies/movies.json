@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T14:18:27Z",
+  "generated_at": "2026-12-12T07:30:12Z",
   "catalog": [
     {
       "Name": "300",
@@ -439,11 +439,11 @@
     {
       "Name": "Deadpool & Wolverine",
       "Year": 2024,
-      "Date": "2024-10-12",
+      "Date": "2026-12-11",
       "Letterboxd URI": "https://boxd.it/jq8s",
       "Rating": 3.5,
       "RewatchCount": 1,
-      "poster_url": "https://a.ltrbxd.com/resized/sm/upload/sx/jl/oa/c4/yDHYTfA3R0jFYba16jBB1ef8oIt-1200-1200-675-675-crop-000000.jpg?v=aaa4c9000d",
+      "poster_url": "https://image.tmdb.org/t/p/w500/pvL67t81kJv2FiT8lZcfjQ6bzu6.jpg",
       "Director": "Shawn Levy",
       "tmdb_id": 533535,
       "poster_path": "/7CtRdKd5hQPB2b1apKCqxxQUKSf.jpg",
@@ -17997,6 +17997,28 @@
         "Drame"
       ],
       "Runtime": 89
+    },
+    {
+      "Name": "Deadpool & Wolverine",
+      "Year": 2024,
+      "Date": "2026-12-11",
+      "LoggedDate": "2026-12-12",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/deadpool-wolverine/",
+      "Rating": 3.5,
+      "Rewatch": true,
+      "Tags": [],
+      "Review": "je garde la meme note car c'est fun",
+      "tmdb_id": 533535,
+      "poster_path": "/pvL67t81kJv2FiT8lZcfjQ6bzu6.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/pvL67t81kJv2FiT8lZcfjQ6bzu6.jpg",
+      "Director": "Shawn Levy",
+      "Actors": "Ryan Reynolds, Hugh Jackman, Emma Corrin, Matthew Macfadyen",
+      "Genres": [
+        "Action",
+        "Comédie",
+        "Science-Fiction"
+      ],
+      "Runtime": 128
     }
   ]
 }
