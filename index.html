@@ -192,6 +192,46 @@
     </div>
   </div>
 
+  <div id="hp-player-modal" class="hp-player" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="hp-player-title">
+    <div class="hp-player__backdrop" data-hp-player-close></div>
+    <section class="hp-player__dialog" role="document">
+      <header class="hp-player__header">
+        <div class="hp-player__meta">
+          <span id="hp-player-kind" class="hp-player__tag">Film</span>
+          <span id="hp-player-platform" class="hp-player__platform" hidden></span>
+          <span id="hp-player-release" class="hp-player__release"></span>
+        </div>
+        <button type="button" class="hp-player__close" data-hp-player-close aria-label="Fermer le lecteur">✕</button>
+      </header>
+      <div class="hp-player__frame"><iframe id="hp-player-iframe" src="" title="Bande-annonce" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <footer class="hp-player__footer">
+        <div><h2 id="hp-player-title"></h2><p id="hp-player-synopsis"></p></div>
+        <a id="hp-player-external" href="#" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo ↗</a>
+      </footer>
+    </section>
+  </div>
+  <style>
+    .hp-player{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,32px)}
+    .hp-player.is-open{display:flex}
+    .hp-player__backdrop{position:absolute;inset:0;background:rgba(5,7,10,.88);backdrop-filter:blur(8px)}
+    .hp-player__dialog{position:relative;width:min(100%,1040px);max-height:92vh;overflow:auto;background:#15191f;color:#f5f7fa;border:1px solid rgba(242,205,134,.24);border-radius:14px;box-shadow:0 24px 90px rgba(0,0,0,.55)}
+    .hp-player__header,.hp-player__footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+    .hp-player__meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.82rem;color:#c5cbd4}
+    .hp-player__tag{padding:5px 9px;border-radius:4px;background:#f2cd86;color:#17191d;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .hp-player__close{border:0;background:transparent;color:#f5f7fa;font-size:1.5rem;cursor:pointer;padding:4px 8px}
+    .hp-player__frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+    .hp-player__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .hp-player__footer{align-items:flex-start;border-top:1px solid rgba(255,255,255,.08)}
+    .hp-player__footer h2{margin:0 0 7px;font-size:clamp(1.05rem,2vw,1.45rem)}
+    .hp-player__footer p{margin:0;color:#c0c6ce;line-height:1.55;font-size:.92rem}
+    .hp-player__footer a{flex:none;color:#f2cd86;text-decoration:none;font-size:.85rem}
+    .hp-player__footer a:hover{text-decoration:underline}
+    body.hp-player-open{overflow:hidden}
+    .hp-trailer-card .hp-yt__btn{cursor:pointer}
+    .hp-trailer-card .hp-yt__btn img{display:block;width:100%;height:100%;object-fit:cover}
+    .hp-trailer-card .hp-yt__btn iframe{width:100%;height:100%;border:0}
+    @media(max-width:640px){.hp-player{padding:8px}.hp-player__dialog{max-height:96vh;border-radius:9px}.hp-player__header,.hp-player__footer{padding:12px}.hp-player__footer{display:block}.hp-player__footer a{display:inline-block;margin-top:12px}}
+  </style>
   <script src="l_oeil_critique/assets/js/header.js"></script>
   <script src="l_oeil_critique/assets/js/main.js"></script>
   <script>
@@ -208,12 +248,12 @@
         GAS_URL: "https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec",
         TMDB_KEY: "2cf75db44f938aeaf1e7d873a38fdcaa",
         OMDB_KEY: "23538300",
-        SCHEDULE_CACHE_KEY: "calendrier_sorties_cache_v5",
+        SCHEDULE_CACHE_KEY: "calendrier_sorties_cache_v7",
         VISUALS_KEY: "loeil_visuels_v1",            // partagé avec la page calendrier
         VISUALS_MISS_TTL: 24 * 60 * 60 * 1000,      // un titre introuvable n'est pas re-cherché pendant 24 h
         UPCOMING_COUNT: 6,
         TRAILERS_COUNT: 3,
-        TRAILERS_SOURCE: "l_oeil_critique/bande_annonces_blocs.html",
+        TRAILERS_SOURCE: "l_oeil_critique/bande_annonces.json",
         CALENDAR_URL: "l_oeil_critique/pages/calendrier.html"
       };
 
@@ -251,15 +291,45 @@
       const pad = n => String(n).padStart(2, "0");
       const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-      function parseItemDate(s) {
-        if (s.isoDate) {
-          const m = s.isoDate.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-          if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12);
+      function parseCalendarLabel(value) {
+        if (!value) return null;
+        const raw = String(value).trim();
+        let m = raw.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+        if (m) return new Date(+m[3], +m[2] - 1, +m[1], 12);
+        m = raw.match(/^(\d{1,2})\s+([a-zà-ÿ]+)\s+(\d{4})$/i);
+        if (m) {
+          const months = {janvier:0, février:1, fevrier:1, mars:2, avril:3, mai:4, juin:5, juillet:6, août:7, aout:7, septembre:8, octobre:9, novembre:10, décembre:11, decembre:11};
+          const month = months[norm(m[2])];
+          if (month !== undefined) return new Date(+m[3], month, +m[1], 12);
         }
-        if (s.annee && s.mois && s.jour) return new Date(+s.annee, +s.mois - 1, +s.jour, 12);
+        m = raw.match(/^([a-zà-ÿ]+)\s+(\d{4})$/i);
+        if (m) {
+          const months = {janvier:0, février:1, fevrier:1, mars:2, avril:3, mai:4, juin:5, juillet:6, août:7, aout:7, septembre:8, octobre:9, novembre:10, décembre:11, decembre:11};
+          const month = months[norm(m[1])];
+          if (month !== undefined) return new Date(+m[2], month, 1, 12);
+        }
+        m = raw.match(/^(\d{1,2})\/(\d{4})$/);
+        if (m) return new Date(+m[2], +m[1] - 1, 1, 12);
+        m = raw.match(/^(\d{4})$/);
+        if (m) return new Date(+m[1], 0, 1, 12);
         return null;
       }
 
+      function parseItemDate(s) {
+        // Format actuel de l'API calendrier : isoDate + annee/mois/jour + periode/saison.
+        if (s.isoDate) {
+          const m = String(s.isoDate).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+          if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12);
+        }
+        if (s.annee && s.mois && s.jour && s.jour !== "?") {
+          return new Date(+s.annee, +s.mois - 1, +s.jour, 12);
+        }
+        if (s.periode) return parseCalendarLabel(s.periode);
+        if (s.dateFormatee) return parseCalendarLabel(s.dateFormatee);
+        // Compatibilité avec les anciens objets déjà stockés.
+        if (s.date) return parseCalendarLabel(s.date);
+        return null;
+      }
       /* ======================================================================
          ÉCRAN DE CHARGEMENT + PRÉCHARGEMENT INTELLIGENT DU SITE
          ====================================================================== */
@@ -427,11 +497,11 @@
           const upcoming = rawItems
             .map(s => {
               const dt = parseItemDate(s);
-              const propre = (s.titrePropre || clean(s.titre || "")).toString();
+              const propre = (s.titrePropre || s.titre || "").toString().replace(/\s*\[[^\]]*\]\s*/g, " ").replace(/\s+/g, " ").trim();
               const ryt = s.rythme || (/\[quotidien/i.test(s.titre) ? "quotidien" : /\[hebdo/i.test(s.titre) ? "hebdo" : "unique");
               return { ...s, dt, propre, ryt };
             })
-            .filter(it => it.dt && !isNaN(it.dt) && Math.round((it.dt - today) / 864e5) >= 0)
+            .filter(it => it.dt && !isNaN(it.dt) && (it.isoDate || (it.annee && it.mois && it.jour && it.jour !== "?")) && Math.round((it.dt - today) / 864e5) >= 0)
             .sort((a, b) => (a.dt - b.dt) || (rank(a) - rank(b)))
             .filter(it => {
               const k = norm(searchTitle(it.propre));
@@ -449,7 +519,7 @@
           }
 
           box.innerHTML = upcoming.map(it => {
-            const diff = Math.round((it.dt - today) / 864e5);
+            const diff = typeof it.joursRestants === "number" ? it.joursRestants : Math.round((it.dt - today) / 864e5);
             const cdText = diff === 0 ? "Auj." : `J-${diff}`;
             const cdClass = diff === 0 ? "is-now" : diff <= 7 ? "is-soon" : "";
             const dateStr = `${it.dt.getDate()} ${MONTHS_SHORT[it.dt.getMonth()]}`;
@@ -527,91 +597,157 @@
       }
 
       /* ======================================================================
-         BANDES-ANNONCES — miniatures cliquables (iframe créée au clic)
+         BANDES-ANNONCES — lecteur intégré L'Œil Critique
          ====================================================================== */
-      function liteYouTube(id, title) {
-        const wrap = document.createElement("div");
-        wrap.className = "hp-yt";
+      const playerModal = document.getElementById("hp-player-modal");
+      const playerIframe = document.getElementById("hp-player-iframe");
+      const playerTitle = document.getElementById("hp-player-title");
+      const playerKind = document.getElementById("hp-player-kind");
+      const playerPlatform = document.getElementById("hp-player-platform");
+      const playerRelease = document.getElementById("hp-player-release");
+      const playerSynopsis = document.getElementById("hp-player-synopsis");
+      const playerExternal = document.getElementById("hp-player-external");
+      let playerLastFocus = null;
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "hp-yt__btn";
-        btn.setAttribute("aria-label", `Lire la bande-annonce : ${title}`);
-        btn.innerHTML = `<img class="hp-yt__thumb" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="hp-yt__play" aria-hidden="true"></span>`;
-
-        btn.addEventListener("click", () => {
-          const iframe = document.createElement("iframe");
-          iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-          iframe.title = `Bande-annonce : ${title}`;
-          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-          iframe.allowFullscreen = true;
-          wrap.replaceChildren(iframe);
-        });
-
-        wrap.appendChild(btn);
-        return wrap;
+      function cleanTrailerTitle(value) {
+        return String(value || "Bande-annonce").replace(/\s*[|–—-]\s*(?:nouvelle|nouveau|bande[- ]?annonce(?:\s+officielle)?|teaser(?:\s+officiel)?|trailer)\s*$/i, "").trim() || "Bande-annonce";
       }
+
+      function resolveTrailerVideo(value) {
+        let raw = String(value || "").trim();
+        try { raw = decodeURIComponent(raw); } catch (_) {}
+        try {
+          const url = new URL(raw, window.location.href);
+          if (!/^https?:$/.test(url.protocol)) return null;
+          const yt = url.href.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+          if (yt) return { embed: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0&modestbranding=1`, external: `https://www.youtube.com/watch?v=${yt[1]}` };
+          // Les autres fournisseurs (Dailymotion, etc.) conservent leur URL d'intégration.
+          return { embed: url.href, external: url.href };
+        } catch (_) { return null; }
+      }
+
+      function openTrailerPlayer(item, trigger) {
+        const video = resolveTrailerVideo(item.video);
+        if (!video) return;
+        playerLastFocus = trigger || document.activeElement;
+        const title = cleanTrailerTitle(item.title);
+        playerTitle.textContent = title;
+        playerKind.textContent = item.kind === "serie" ? "Série" : item.kind === "film" ? "Film" : "Bande-annonce";
+        const platform = String(item.platform || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+        playerPlatform.textContent = platform;
+        playerPlatform.hidden = !platform;
+        playerRelease.textContent = item.release_label && item.release_label !== "Date inconnue" ? item.release_label : "";
+        playerSynopsis.textContent = item.synopsis && item.synopsis !== "Pas de synopsis" ? item.synopsis : "";
+        playerExternal.href = video.external;
+        playerIframe.title = `Bande-annonce : ${title}`;
+        playerIframe.src = video.embed;
+        playerModal.classList.add("is-open");
+        playerModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("hp-player-open");
+        playerModal.querySelector(".hp-player__close")?.focus();
+      }
+
+      function closeTrailerPlayer() {
+        playerModal.classList.remove("is-open");
+        playerModal.setAttribute("aria-hidden", "true");
+        playerIframe.src = "";
+        document.body.classList.remove("hp-player-open");
+        if (playerLastFocus && typeof playerLastFocus.focus === "function") playerLastFocus.focus();
+        playerLastFocus = null;
+      }
+      playerModal.querySelectorAll("[data-hp-player-close]").forEach(el => el.addEventListener("click", closeTrailerPlayer));
+      document.addEventListener("keydown", event => {
+        if (playerModal.classList.contains("is-open") && event.key === "Escape") closeTrailerPlayer();
+      });
 
       function initTrailers() {
         const box = document.getElementById("hp-trailers-box");
         if (!box) return;
-
         (async () => {
           try {
-            const res = await fetch(CONFIG.TRAILERS_SOURCE);
-            if (!res.ok) throw new Error("Impossible de charger les bandes-annonces.");
-            const doc = new DOMParser().parseFromString(await res.text(), "text/html");
-
+            const res = await fetch(`${CONFIG.TRAILERS_SOURCE}?_=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`Flux bandes-annonces : HTTP ${res.status}`);
+            const data = await res.json();
+            if (!Array.isArray(data.items)) throw new Error("Format du flux bandes-annonces invalide.");
+            const items = [...data.items].sort((a, b) => String(b.added_iso || "").localeCompare(String(a.added_iso || ""))).slice(0, CONFIG.TRAILERS_COUNT);
             box.replaceChildren();
-            [...doc.querySelectorAll("article.card-bande")].slice(0, CONFIG.TRAILERS_COUNT).forEach(card => {
-              const titleEl = card.querySelector("h2, h3");
-              const mediaEl = card.querySelector("iframe, video");
-              const descEl = card.querySelector(".synopsis, p:not(.ajout-site)");
-              const title = titleEl ? titleEl.textContent.trim() : "Bande-annonce";
 
+            items.forEach(item => {
+              const title = cleanTrailerTitle(item.title);
               const article = document.createElement("article");
               article.className = "hp-trailer-card";
+              const heading = document.createElement("h3");
+              heading.textContent = title;
+              article.appendChild(heading);
 
-              if (titleEl) {
-                const h3 = document.createElement("h3");
-                h3.textContent = title;
-                article.appendChild(h3);
+              const media = document.createElement("div");
+              media.className = "hp-yt";
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "hp-yt__btn";
+              button.setAttribute("aria-label", `Lire la bande-annonce : ${title}`);
+              const video = resolveTrailerVideo(item.video);
+              let thumb = "";
+              try { if (item.thumb) { const u = new URL(item.thumb, window.location.href); if (/^https?:$/.test(u.protocol)) thumb = u.href; } } catch (_) {}
+              if (!thumb && video) {
+                const yt = video.embed.match(/youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})/);
+                if (yt) thumb = `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`;
               }
-
-              if (mediaEl) {
-                const ytMatch = mediaEl.tagName === "IFRAME" ? (mediaEl.getAttribute("src") || "").match(YT_RE) : null;
-                if (ytMatch) {
-                  article.appendChild(liteYouTube(ytMatch[1], title));
-                } else {
-                  const clone = mediaEl.cloneNode(true);
-                  if (clone.tagName === "IFRAME") clone.setAttribute("loading", "lazy");
-                  article.appendChild(clone);
-                }
+              if (thumb) {
+                const image = document.createElement("img");
+                image.className = "hp-yt__thumb";
+                image.src = thumb;
+                image.alt = "";
+                image.loading = "lazy";
+                image.decoding = "async";
+                button.appendChild(image);
               }
+              const play = document.createElement("span");
+              play.className = "hp-yt__play";
+              play.setAttribute("aria-hidden", "true");
+              button.appendChild(play);
+              button.disabled = !video;
+              if (video) button.addEventListener("click", () => openTrailerPlayer(item, button));
+              media.appendChild(button);
+              article.appendChild(media);
 
-              if (descEl && descEl.textContent.trim()) {
-                const p = document.createElement("p");
-                p.textContent = descEl.textContent.trim();
-                article.appendChild(p);
+              const meta = document.createElement("p");
+              const kind = item.kind === "serie" ? "Série" : item.kind === "film" ? "Film" : "Bande-annonce";
+              const release = item.release_label && item.release_label !== "Date inconnue" ? item.release_label : "";
+              const platform = String(item.platform || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+              meta.textContent = [kind, platform, release].filter(Boolean).join(" · ");
+              if (meta.textContent) article.appendChild(meta);
+              if (item.synopsis && item.synopsis !== "Pas de synopsis") {
+                const description = document.createElement("p");
+                description.textContent = item.synopsis;
+                article.appendChild(description);
               }
-
               box.appendChild(article);
             });
-
-            if (!box.children.length) throw new Error("Aucune bande-annonce trouvée.");
+            if (!box.children.length) throw new Error("Aucune bande-annonce disponible dans le flux.");
             box.setAttribute("aria-busy", "false");
           } catch (err) {
-            console.error(err);
+            console.error("Chargement des bandes-annonces :", err);
             box.setAttribute("aria-busy", "false");
-            box.innerHTML = '<p class="hp-empty">Bandes-annonces indisponibles.</p>';
+            box.innerHTML = '<p class="hp-empty">Bandes-annonces indisponibles pour le moment. <a href="l_oeil_critique/bande-annonces.html">Voir toutes les bandes-annonces</a>.</p>';
           }
         })();
       }
-
       /* ======================================================================
          INIT
          ====================================================================== */
-      const start = () => { initSiteLoader(); initUpcoming(); initTrailers(); };
+      const start = () => {
+        initSiteLoader();
+        initUpcoming();
+        initTrailers();
+        // Les deux flux sont actualisés périodiquement sans recharger la page.
+        setInterval(() => {
+          if (document.visibilityState === "visible") {
+            initUpcoming();
+            initTrailers();
+          }
+        }, 5 * 60 * 1000);
+      };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
       else start();
     })();
