@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T04:13:09Z",
+  "generated_at": "2026-12-14T22:08:32Z",
   "catalog": [
     {
       "Name": "300",
@@ -11461,6 +11461,26 @@
         "Drame"
       ],
       "Runtime": 89
+    },
+    {
+      "Name": "How to Train Your Dragon",
+      "Year": 2010,
+      "Date": "2026-12-14",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/how-to-train-your-dragon/",
+      "Rating": 4.0,
+      "RewatchCount": 1,
+      "tmdb_id": 10191,
+      "poster_path": "/a2xXAG8QuFZYt4ElbDrUd0IC3Ge.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/a2xXAG8QuFZYt4ElbDrUd0IC3Ge.jpg",
+      "Director": "Dean DeBlois, Chris Sanders",
+      "Actors": "Jay Baruchel, Gerard Butler, Craig Ferguson, America Ferrera",
+      "Genres": [
+        "Fantastique",
+        "Aventure",
+        "Animation",
+        "Familial"
+      ],
+      "Runtime": 98
     }
   ],
   "diary": [
@@ -18019,6 +18039,29 @@
         "Science-Fiction"
       ],
       "Runtime": 128
+    },
+    {
+      "Name": "How to Train Your Dragon",
+      "Year": 2010,
+      "Date": "2026-12-14",
+      "LoggedDate": "2026-12-15",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/how-to-train-your-dragon/",
+      "Rating": 4.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "GROS COUP DE COEUR (j'aime la musique, j'aime les personnages, j'aime l'univers, j'aime Toothless, j'aime Harold, j'aime Astrid, j'aime le film et puis voila) il manque peut-être quelques plans séquences pour des combats mais sinon J'AI TROP KIFFE\n\nTrès belle découverte ! J'ai hâte du 2 !",
+      "tmdb_id": 10191,
+      "poster_path": "/a2xXAG8QuFZYt4ElbDrUd0IC3Ge.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/a2xXAG8QuFZYt4ElbDrUd0IC3Ge.jpg",
+      "Director": "Dean DeBlois, Chris Sanders",
+      "Actors": "Jay Baruchel, Gerard Butler, Craig Ferguson, America Ferrera",
+      "Genres": [
+        "Fantastique",
+        "Aventure",
+        "Animation",
+        "Familial"
+      ],
+      "Runtime": 98
     }
   ]
 }

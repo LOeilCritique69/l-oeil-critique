@@ -783,5 +783,19 @@
       "Science-Fiction"
     ],
     "Runtime": 128
+  },
+  "how to train your dragon|2010": {
+    "tmdb_id": 10191,
+    "poster_path": "/a2xXAG8QuFZYt4ElbDrUd0IC3Ge.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/a2xXAG8QuFZYt4ElbDrUd0IC3Ge.jpg",
+    "Director": "Dean DeBlois, Chris Sanders",
+    "Actors": "Jay Baruchel, Gerard Butler, Craig Ferguson, America Ferrera",
+    "Genres": [
+      "Fantastique",
+      "Aventure",
+      "Animation",
+      "Familial"
+    ],
+    "Runtime": 98
   }
 }
