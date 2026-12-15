@@ -2118,3 +2118,34 @@ Call log:
 2026-12-14 22:08:28,366 [INFO] 10/11 propositions envoyées vers Google Sheet
 2026-12-14 22:08:28,366 [INFO] Sauvegarde du log (781 identifiants)
 2026-12-14 22:08:28,367 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-15 16:30:26,343 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-15 16:30:26,349 [INFO] 781 identifiants chargés depuis le log
+2026-12-15 16:30:26,640 [INFO] Scraping CineHorizons…
+2026-12-15 16:31:01,085 [INFO] Scraping Allociné (films)…
+2026-12-15 16:31:02,216 [INFO] Allociné (film) : Carmen, l’oiseau rebelle
+2026-12-15 16:31:02,445 [INFO] Scraping Allociné (séries)…
+2026-12-15 16:31:05,671 [INFO] Allociné (serie) : Line Of Duty (saison 7)
+2026-12-15 16:31:07,554 [INFO] Allociné (serie) : Votre fidèle serviteur Spider-Man (saison 2)
+2026-12-15 16:31:09,291 [INFO] Allociné (serie) : Votre fidèle serviteur Spider-Man (saison 2)
+2026-12-15 16:31:11,306 [INFO] Allociné (serie) : PSG: Changing the Game (saison 1)
+2026-12-15 16:31:13,750 [INFO] Allociné (serie) : SPY x FAMILY (saison 4)
+2026-12-15 16:31:15,209 [INFO] Allociné (serie) : Saltimbanques (saison 1)
+2026-12-15 16:31:16,240 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-15 16:31:16,811 [INFO] TMDb (tv/on_the_air) : Eşref Tek (saison 1) [BA du 2026-12-02]
+2026-12-15 16:31:16,915 [INFO] TMDb (tv/on_the_air) : Eşref Tek (saison 1) [BA du 2026-12-02]
+2026-12-15 16:31:17,066 [INFO] Scraping YouTube RSS…
+2026-12-15 16:31:21,573 [INFO] YouTube (@NetflixFrance) : Narnia : Le neveu du magicien | Nouvelle bande-annonce officielle VF | Netflix France [film / Netflix]
+2026-12-15 16:31:21,576 [INFO] 4 doublons écartés (1 fiches existantes enrichies)
+2026-12-15 16:31:21,576 [INFO] 6 bandes-annonces retenues pour ce run
+2026-12-15 16:31:21,576 [INFO] Purge glissante (365j) : 2 anciennes bandes-annonces retirées
+2026-12-15 16:31:21,578 [INFO] 170 bandes-annonces écrites dans bande_annonces.json
+2026-12-15 16:31:28,184 [INFO] Proposition Sheet envoyée : Eşref Tek (saison 1) (15/12/2026 — Prime Video)
+2026-12-15 16:31:28,184 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Line Of Duty (saison 7)' (Série 2012)
+2026-12-15 16:31:38,587 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'Narnia : Le neveu du magicien') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (Narnia : le neveu du magicien (02/04/2027)) !
+2026-12-15 16:31:38,587 [WARNING] Échec proposition Sheet pour 'Narnia : Le neveu du magicien'
+2026-12-15 16:31:43,367 [INFO] Proposition Sheet envoyée : Votre fidèle serviteur Spider-Man (saison 2) (13/01/2027 — 📺 Série)
+2026-12-15 16:31:54,466 [INFO] Proposition Sheet envoyée : PSG: Changing the Game (saison 1) (29/01/2027 — 📺 Série)
+2026-12-15 16:31:54,466 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'SPY x FAMILY (saison 4)' (Série 2022)
+2026-12-15 16:31:54,467 [INFO] 3/6 propositions envoyées vers Google Sheet
+2026-12-15 16:31:54,467 [INFO] Sauvegarde du log (799 identifiants)
+2026-12-15 16:31:54,467 [INFO] ==== Fin du script bandes-annonces ====
