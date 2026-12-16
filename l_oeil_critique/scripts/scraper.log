@@ -2287,3 +2287,19 @@ Call log:
 2026-12-16 07:59:29,003 [INFO] 13/16 propositions envoyées vers Google Sheet
 2026-12-16 07:59:29,003 [INFO] Sauvegarde du log (841 identifiants)
 2026-12-16 07:59:29,004 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-16 18:44:31,885 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-16 18:44:31,892 [INFO] 841 identifiants chargés depuis le log
+2026-12-16 18:44:32,228 [INFO] Scraping CineHorizons…
+2026-12-16 18:44:34,269 [INFO] Scraping Allociné (films)…
+2026-12-16 18:44:34,769 [INFO] Scraping Allociné (séries)…
+2026-12-16 18:44:36,781 [INFO] Allociné (serie) : Will Trent (saison 5)
+2026-12-16 18:44:38,757 [INFO] Allociné (serie) : High Potential (saison 3)
+2026-12-16 18:44:39,795 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-16 18:44:41,253 [INFO] Scraping YouTube RSS…
+2026-12-16 18:44:44,178 [INFO] 1 doublons écartés (1 fiches existantes enrichies)
+2026-12-16 18:44:44,178 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-16 18:44:44,183 [INFO] 187 bandes-annonces écrites dans bande_annonces.json
+2026-12-16 18:44:57,786 [INFO] Proposition Sheet envoyée : High Potential (saison 3) (05/01/2027 — 📺 Série)
+2026-12-16 18:44:57,788 [INFO] 1/1 propositions envoyées vers Google Sheet
+2026-12-16 18:44:57,788 [INFO] Sauvegarde du log (860 identifiants)
+2026-12-16 18:44:57,789 [INFO] ==== Fin du script bandes-annonces ====
