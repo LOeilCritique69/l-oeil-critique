@@ -797,5 +797,17 @@
       "Familial"
     ],
     "Runtime": 98
+  },
+  "dune: part three|2026": {
+    "tmdb_id": 1170608,
+    "poster_path": "/kAGuZsiwtwerp1ilWBBLqpWuQ6W.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/kAGuZsiwtwerp1ilWBBLqpWuQ6W.jpg",
+    "Director": "Denis Villeneuve",
+    "Actors": "Timothée Chalamet, Zendaya, Jason Momoa, Florence Pugh",
+    "Genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "Runtime": 150
   }
 }

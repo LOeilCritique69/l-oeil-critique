@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T16:31:57Z",
+  "generated_at": "2026-12-16T07:59:33Z",
   "catalog": [
     {
       "Name": "300",
@@ -11481,6 +11481,24 @@
         "Familial"
       ],
       "Runtime": 98
+    },
+    {
+      "Name": "Dune: Part Three",
+      "Year": 2026,
+      "Date": "2026-12-15",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/dune-part-three/",
+      "Rating": 3.0,
+      "RewatchCount": 1,
+      "tmdb_id": 1170608,
+      "poster_path": "/kAGuZsiwtwerp1ilWBBLqpWuQ6W.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/kAGuZsiwtwerp1ilWBBLqpWuQ6W.jpg",
+      "Director": "Denis Villeneuve",
+      "Actors": "Timothée Chalamet, Zendaya, Jason Momoa, Florence Pugh",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 150
     }
   ],
   "diary": [
@@ -18062,6 +18080,27 @@
         "Familial"
       ],
       "Runtime": 98
+    },
+    {
+      "Name": "Dune: Part Three",
+      "Year": 2026,
+      "Date": "2026-12-15",
+      "LoggedDate": "2026-12-16",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/dune-part-three/",
+      "Rating": 3.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": ".\n\nTrès décevant mais ça garde une D.A de dune. Les musiques sont excellentes, les plans sont monstrueux mais punaise le scenario, les personnages et le développement dans le film c'est duuuuuur d'accepter ça quand tu sais que tu as Dune 2 a coté..\n\nIl y a des bons points au film mais je suis trop déçu de Paul Atreides, Chani et la soeur de Paul.. Je m'attendais sincèrement a mieux en terme de personnage. Je voulais un vrai conflit entre les trois, sur lequel a la meilleure vision de \"l'avenir\". Au final le conflit ne dure que 10 minutes max.\n\nLe coté relationnel avec les enfants de Paul et Chani est trop mal abordé, voir inexistant.\nLa femme de Paul n'est pas intéressante et ne représente plus rien pour le monde. Il n'y a même pas d'importance a son personnage.\nLe film a un bon rythme dans sa globalité, accompagné des plans ENORME de Villeneuve et de la musique de Zimmer.\nLes scènes d'actions sur les vers de sable sont ILLISIBLE omggg j'en pouvais plus, entre les cuts immonde, le sable (donc on ne voyait rien). Un plan séquence aurait DINGUE pour ces combats.\n\nLa fin est sympa sans plus, elle n'est pas marquante, je m'attendais a voir un Paul enragé, être pire que ce qu'il est deja. Mais il a justement accepté que c'etait le seul moyen de rendre la liberté aux Fremens. Mais bon, ça aurait été cool de revoir le même Paul que Dune 2, le même aura, la même prestance, le même impact.\n\nEnfin bref, le film reste bon sur certains points mais qu'est-ce que je suis déçu de cette conclusion.",
+      "tmdb_id": 1170608,
+      "poster_path": "/kAGuZsiwtwerp1ilWBBLqpWuQ6W.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/kAGuZsiwtwerp1ilWBBLqpWuQ6W.jpg",
+      "Director": "Denis Villeneuve",
+      "Actors": "Timothée Chalamet, Zendaya, Jason Momoa, Florence Pugh",
+      "Genres": [
+        "Science-Fiction",
+        "Aventure"
+      ],
+      "Runtime": 150
     }
   ]
 }
