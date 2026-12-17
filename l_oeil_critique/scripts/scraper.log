@@ -2369,3 +2369,19 @@ Call log:
 2026-12-17 19:36:51,881 [INFO] 2/2 propositions envoyées vers Google Sheet
 2026-12-17 19:36:51,881 [INFO] Sauvegarde du log (881 identifiants)
 2026-12-17 19:36:51,882 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-17 23:27:17,153 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-17 23:27:17,202 [INFO] 881 identifiants chargés depuis le log
+2026-12-17 23:27:17,707 [INFO] Scraping CineHorizons…
+2026-12-17 23:27:19,123 [INFO] Scraping Allociné (films)…
+2026-12-17 23:27:19,482 [INFO] Scraping Allociné (séries)…
+2026-12-17 23:27:20,850 [INFO] Allociné (serie) : Landman (saison 3)
+2026-12-17 23:27:21,122 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-17 23:27:21,298 [INFO] Scraping YouTube RSS…
+2026-12-17 23:27:23,396 [INFO] 0 doublons écartés (0 fiches existantes enrichies)
+2026-12-17 23:27:23,396 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-17 23:27:23,397 [INFO] Purge glissante (365j) : 1 anciennes bandes-annonces retirées
+2026-12-17 23:27:23,399 [INFO] 191 bandes-annonces écrites dans bande_annonces.json
+2026-12-17 23:27:23,401 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Landman (saison 3)' (Série 2024)
+2026-12-17 23:27:23,401 [INFO] 0/1 propositions envoyées vers Google Sheet
+2026-12-17 23:27:23,401 [INFO] Sauvegarde du log (883 identifiants)
+2026-12-17 23:27:23,402 [INFO] ==== Fin du script bandes-annonces ====
