@@ -2314,3 +2314,24 @@ Call log:
 2026-12-17 00:48:13,577 [INFO] 0 bandes-annonces retenues pour ce run
 2026-12-17 00:48:13,577 [INFO] Sauvegarde du log (863 identifiants)
 2026-12-17 00:48:13,578 [INFO] Rien de nouveau, arrêt
+2026-12-17 06:58:13,142 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-17 06:58:13,157 [INFO] 863 identifiants chargés depuis le log
+2026-12-17 06:58:13,488 [INFO] Scraping CineHorizons…
+2026-12-17 06:58:15,699 [INFO] Scraping Allociné (films)…
+2026-12-17 06:58:16,890 [INFO] Allociné (film) : Kimi no Iro
+2026-12-17 06:58:17,157 [INFO] Scraping Allociné (séries)…
+2026-12-17 06:58:17,461 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-17 06:58:18,425 [INFO] Scraping YouTube RSS…
+2026-12-17 06:58:23,652 [WARNING] Échec après 3 tentatives (flux @AlloCine) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCwXc5G-RAKu9oC2yO4cXmuw
+2026-12-17 06:58:28,416 [WARNING] Échec après 3 tentatives (flux @warnerbrosfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCZ0o1IeuSSceEixZbSATWtw
+2026-12-17 06:58:32,934 [WARNING] Échec après 3 tentatives (flux @SonyPicturesFR) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UC2I1RkNIDzTCAWB8M7BbAQw
+2026-12-17 06:58:37,452 [WARNING] Échec après 3 tentatives (flux UChbOoefuXz17nioY3sgvZxQ) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UChbOoefuXz17nioY3sgvZxQ
+2026-12-17 06:58:41,991 [WARNING] Échec après 3 tentatives (flux @disneyfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCakQLdwrxuo0KhJ49Sq2csA
+2026-12-17 06:58:46,881 [WARNING] Échec après 3 tentatives (flux @NetflixFrance) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCroNr00O68n25IqSNapMK8w
+2026-12-17 06:58:46,884 [INFO] 0 doublons écartés (0 fiches existantes enrichies)
+2026-12-17 06:58:46,884 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-17 06:58:46,888 [INFO] 188 bandes-annonces écrites dans bande_annonces.json
+2026-12-17 06:58:55,141 [INFO] Proposition Sheet envoyée : Kimi no Iro (16/12/2026 — 🎥 Cinéma)
+2026-12-17 06:58:55,142 [INFO] 1/1 propositions envoyées vers Google Sheet
+2026-12-17 06:58:55,142 [INFO] Sauvegarde du log (864 identifiants)
+2026-12-17 06:58:55,149 [INFO] ==== Fin du script bandes-annonces ====
