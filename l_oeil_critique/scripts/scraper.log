@@ -2335,3 +2335,18 @@ Call log:
 2026-12-17 06:58:55,142 [INFO] 1/1 propositions envoyées vers Google Sheet
 2026-12-17 06:58:55,142 [INFO] Sauvegarde du log (864 identifiants)
 2026-12-17 06:58:55,149 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-17 14:09:10,943 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-17 14:09:11,018 [INFO] 864 identifiants chargés depuis le log
+2026-12-17 14:09:11,370 [INFO] Scraping CineHorizons…
+2026-12-17 14:09:12,770 [INFO] Scraping Allociné (films)…
+2026-12-17 14:09:13,201 [INFO] Scraping Allociné (séries)…
+2026-12-17 14:09:14,542 [INFO] Allociné (serie) : The Rookie : le flic de Los Angeles (saison 9)
+2026-12-17 14:09:14,823 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-17 14:09:15,141 [INFO] Scraping YouTube RSS…
+2026-12-17 14:09:17,267 [INFO] 0 doublons écartés (0 fiches existantes enrichies)
+2026-12-17 14:09:17,268 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-17 14:09:17,271 [INFO] 189 bandes-annonces écrites dans bande_annonces.json
+2026-12-17 14:09:24,690 [INFO] Proposition Sheet envoyée : The Rookie : le flic de Los Angeles (saison 9) (06/01/2027 — 📺 Série)
+2026-12-17 14:09:24,691 [INFO] 1/1 propositions envoyées vers Google Sheet
+2026-12-17 14:09:24,691 [INFO] Sauvegarde du log (871 identifiants)
+2026-12-17 14:09:24,692 [INFO] ==== Fin du script bandes-annonces ====
