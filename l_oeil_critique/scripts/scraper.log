@@ -2350,3 +2350,22 @@ Call log:
 2026-12-17 14:09:24,691 [INFO] 1/1 propositions envoyées vers Google Sheet
 2026-12-17 14:09:24,691 [INFO] Sauvegarde du log (871 identifiants)
 2026-12-17 14:09:24,692 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-17 19:36:29,444 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-17 19:36:29,461 [INFO] 871 identifiants chargés depuis le log
+2026-12-17 19:36:29,913 [INFO] Scraping CineHorizons…
+2026-12-17 19:36:31,407 [INFO] Scraping Allociné (films)…
+2026-12-17 19:36:31,961 [INFO] Scraping Allociné (séries)…
+2026-12-17 19:36:33,600 [INFO] Allociné (serie) : Nous, les arnaqueurs (saison 1)
+2026-12-17 19:36:34,002 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-17 19:36:34,235 [INFO] Scraping YouTube RSS…
+2026-12-17 19:36:35,683 [INFO] YouTube (@SonyPicturesFR) : JUMANJI : BIENVENUE DANS NOTRE MONDE - Bande-annonce finale VOSTFR [film / 🎥 Cinéma]
+2026-12-17 19:36:35,683 [INFO] YouTube (@SonyPicturesFR) : JUMANJI : BIENVENUE DANS NOTRE MONDE - Bande-annonce finale [film / 🎥 Cinéma]
+2026-12-17 19:36:36,739 [INFO] YouTube (@NetflixFrance) : NFL Christmas Gameday 2026 | Bande-annonce officielle VOSTFR | Netflix France [film / Netflix]
+2026-12-17 19:36:36,743 [INFO] 2 doublons écartés (1 fiches existantes enrichies)
+2026-12-17 19:36:36,743 [INFO] 2 bandes-annonces retenues pour ce run
+2026-12-17 19:36:36,747 [INFO] 191 bandes-annonces écrites dans bande_annonces.json
+2026-12-17 19:36:45,681 [INFO] Proposition Sheet envoyée : Nous, les arnaqueurs (saison 1) (09/12/2026 — 📺 Série)
+2026-12-17 19:36:51,879 [INFO] Proposition Sheet envoyée : NFL Christmas Gameday 2026 (25/12/2026 — Netflix)
+2026-12-17 19:36:51,881 [INFO] 2/2 propositions envoyées vers Google Sheet
+2026-12-17 19:36:51,881 [INFO] Sauvegarde du log (881 identifiants)
+2026-12-17 19:36:51,882 [INFO] ==== Fin du script bandes-annonces ====
