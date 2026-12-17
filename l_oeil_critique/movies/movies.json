@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T18:45:02Z",
+  "generated_at": "2026-12-17T00:48:17Z",
   "catalog": [
     {
       "Name": "300",
@@ -11499,6 +11499,27 @@
         "Aventure"
       ],
       "Runtime": 150
+    },
+    {
+      "Name": "How to Train Your Dragon 2",
+      "Year": 2014,
+      "Date": "2026-12-16",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/how-to-train-your-dragon-2/",
+      "Rating": 3.5,
+      "RewatchCount": 1,
+      "tmdb_id": 82702,
+      "poster_path": "/q6UtQBNwyfRa5WDQqQOnvwsPOB2.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/q6UtQBNwyfRa5WDQqQOnvwsPOB2.jpg",
+      "Director": "Dean DeBlois",
+      "Actors": "Jay Baruchel, Cate Blanchett, Gerard Butler, Craig Ferguson",
+      "Genres": [
+        "Fantastique",
+        "Action",
+        "Aventure",
+        "Animation",
+        "Familial"
+      ],
+      "Runtime": 102
     }
   ],
   "diary": [
@@ -18101,6 +18122,30 @@
         "Aventure"
       ],
       "Runtime": 150
+    },
+    {
+      "Name": "How to Train Your Dragon 2",
+      "Year": 2014,
+      "Date": "2026-12-16",
+      "LoggedDate": "2026-12-17",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/how-to-train-your-dragon-2/",
+      "Rating": 3.5,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": ".\n\nMiskine le daron",
+      "tmdb_id": 82702,
+      "poster_path": "/q6UtQBNwyfRa5WDQqQOnvwsPOB2.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/q6UtQBNwyfRa5WDQqQOnvwsPOB2.jpg",
+      "Director": "Dean DeBlois",
+      "Actors": "Jay Baruchel, Cate Blanchett, Gerard Butler, Craig Ferguson",
+      "Genres": [
+        "Fantastique",
+        "Action",
+        "Aventure",
+        "Animation",
+        "Familial"
+      ],
+      "Runtime": 102
     }
   ]
 }

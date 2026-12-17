@@ -809,5 +809,20 @@
       "Aventure"
     ],
     "Runtime": 150
+  },
+  "how to train your dragon 2|2014": {
+    "tmdb_id": 82702,
+    "poster_path": "/q6UtQBNwyfRa5WDQqQOnvwsPOB2.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/q6UtQBNwyfRa5WDQqQOnvwsPOB2.jpg",
+    "Director": "Dean DeBlois",
+    "Actors": "Jay Baruchel, Cate Blanchett, Gerard Butler, Craig Ferguson",
+    "Genres": [
+      "Fantastique",
+      "Action",
+      "Aventure",
+      "Animation",
+      "Familial"
+    ],
+    "Runtime": 102
   }
 }
