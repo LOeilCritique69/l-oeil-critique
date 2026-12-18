@@ -2407,3 +2407,23 @@ Call log:
 2026-12-18 10:59:49,609 [INFO] 0 bandes-annonces retenues pour ce run
 2026-12-18 10:59:49,609 [INFO] Sauvegarde du log (892 identifiants)
 2026-12-18 10:59:49,610 [INFO] Rien de nouveau, arrêt
+2026-12-18 16:42:49,321 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-18 16:42:49,337 [INFO] 892 identifiants chargés depuis le log
+2026-12-18 16:42:49,868 [INFO] Scraping CineHorizons…
+2026-12-18 16:42:53,141 [INFO] CineHorizons : Fantômas
+2026-12-18 16:42:53,953 [INFO] Scraping Allociné (films)…
+2026-12-18 16:42:54,513 [INFO] Scraping Allociné (séries)…
+2026-12-18 16:42:56,182 [INFO] Allociné (serie) : Docteur Foster (saison 3)
+2026-12-18 16:42:57,357 [INFO] Allociné (serie) : Free Bert (saison 2)
+2026-12-18 16:42:57,788 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-18 16:42:58,108 [INFO] Scraping YouTube RSS…
+2026-12-18 16:43:00,131 [INFO] 0 doublons écartés (0 fiches existantes enrichies)
+2026-12-18 16:43:00,132 [INFO] 3 bandes-annonces retenues pour ce run
+2026-12-18 16:43:00,133 [INFO] Purge glissante (365j) : 1 anciennes bandes-annonces retirées
+2026-12-18 16:43:00,136 [INFO] 193 bandes-annonces écrites dans bande_annonces.json
+2026-12-18 16:43:06,888 [INFO] Proposition Sheet envoyée : Fantômas (03/02/2027 — 🎥 Cinéma)
+2026-12-18 16:43:06,888 [INFO] Proposition Sheet ignorée (date de sortie absente ou < 2026) : 'Docteur Foster (saison 3)' (Série 2015)
+2026-12-18 16:43:11,659 [INFO] Proposition Sheet envoyée : Free Bert (saison 2) (28/01/2027 — 📺 Série)
+2026-12-18 16:43:11,661 [INFO] 2/3 propositions envoyées vers Google Sheet
+2026-12-18 16:43:11,661 [INFO] Sauvegarde du log (901 identifiants)
+2026-12-18 16:43:11,662 [INFO] ==== Fin du script bandes-annonces ====
