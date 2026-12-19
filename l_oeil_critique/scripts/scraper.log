@@ -2449,3 +2449,21 @@ Call log:
 2026-12-19 00:18:11,617 [INFO] 0 bandes-annonces retenues pour ce run
 2026-12-19 00:18:11,617 [INFO] Sauvegarde du log (909 identifiants)
 2026-12-19 00:18:11,618 [INFO] Rien de nouveau, arrêt
+2026-12-19 05:59:48,470 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-19 05:59:48,476 [INFO] 909 identifiants chargés depuis le log
+2026-12-19 05:59:48,889 [INFO] Scraping CineHorizons…
+2026-12-19 05:59:51,088 [INFO] Scraping Allociné (films)…
+2026-12-19 05:59:52,035 [INFO] Allociné (film) : Angry Birds - La grande envolée
+2026-12-19 05:59:52,249 [INFO] Scraping Allociné (séries)…
+2026-12-19 05:59:52,696 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-19 05:59:53,807 [INFO] Scraping YouTube RSS…
+2026-12-19 05:59:58,702 [WARNING] Échec après 3 tentatives (flux @AlloCine) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCwXc5G-RAKu9oC2yO4cXmuw
+2026-12-19 06:00:03,334 [WARNING] Échec après 3 tentatives (flux @warnerbrosfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCZ0o1IeuSSceEixZbSATWtw
+2026-12-19 06:00:07,821 [WARNING] Échec après 3 tentatives (flux @SonyPicturesFR) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UC2I1RkNIDzTCAWB8M7BbAQw
+2026-12-19 06:00:16,891 [WARNING] Échec après 3 tentatives (flux @disneyfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCakQLdwrxuo0KhJ49Sq2csA
+2026-12-19 06:00:21,778 [WARNING] Échec après 3 tentatives (flux @NetflixFrance) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCroNr00O68n25IqSNapMK8w
+2026-12-19 06:00:21,781 [INFO] 1 doublons écartés (1 fiches existantes enrichies)
+2026-12-19 06:00:21,781 [INFO] 0 bandes-annonces retenues pour ce run
+2026-12-19 06:00:21,784 [INFO] 193 bandes-annonces écrites dans bande_annonces.json
+2026-12-19 06:00:21,786 [INFO] Sauvegarde du log (910 identifiants)
+2026-12-19 06:00:21,786 [INFO] ==== Fin du script bandes-annonces ====
