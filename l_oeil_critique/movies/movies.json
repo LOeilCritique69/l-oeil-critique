@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T11:53:25Z",
+  "generated_at": "2026-12-19T16:44:26Z",
   "catalog": [
     {
       "Name": "300",
@@ -11520,6 +11520,25 @@
         "Familial"
       ],
       "Runtime": 102
+    },
+    {
+      "Name": "Avengers: Doomsday",
+      "Year": 2026,
+      "Date": "2026-12-19",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/avengers-doomsday/1/",
+      "Rating": 3.0,
+      "RewatchCount": 2,
+      "tmdb_id": 1003596,
+      "poster_path": "/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+      "Director": "Joe Russo, Anthony Russo",
+      "Actors": "Robert Downey Jr., Chris Evans, Chris Hemsworth, Pedro Pascal",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 165
     }
   ],
   "diary": [
@@ -18146,6 +18165,50 @@
         "Familial"
       ],
       "Runtime": 102
+    },
+    {
+      "Name": "Avengers: Doomsday",
+      "Year": 2026,
+      "Date": "2026-12-19",
+      "LoggedDate": "2026-12-20",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/avengers-doomsday/1/",
+      "Rating": 3.0,
+      "Rewatch": true,
+      "Tags": [],
+      "Review": "Good",
+      "tmdb_id": 1003596,
+      "poster_path": "/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+      "Director": "Joe Russo, Anthony Russo",
+      "Actors": "Robert Downey Jr., Chris Evans, Chris Hemsworth, Pedro Pascal",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 165
+    },
+    {
+      "Name": "Avengers: Doomsday",
+      "Year": 2026,
+      "Date": "2026-12-19",
+      "LoggedDate": "2026-12-20",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/avengers-doomsday/",
+      "Rating": 0.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Good",
+      "tmdb_id": 1003596,
+      "poster_path": "/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+      "Director": "Joe Russo, Anthony Russo",
+      "Actors": "Robert Downey Jr., Chris Evans, Chris Hemsworth, Pedro Pascal",
+      "Genres": [
+        "Science-Fiction",
+        "Action",
+        "Aventure"
+      ],
+      "Runtime": 165
     }
   ]
 }

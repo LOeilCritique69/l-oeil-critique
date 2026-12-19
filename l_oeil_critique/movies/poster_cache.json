@@ -824,5 +824,18 @@
       "Familial"
     ],
     "Runtime": 102
+  },
+  "avengers: doomsday|2026": {
+    "tmdb_id": 1003596,
+    "poster_path": "/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/xKkL4f32x48xDD9Js7OAeHaAp4S.jpg",
+    "Director": "Joe Russo, Anthony Russo",
+    "Actors": "Robert Downey Jr., Chris Evans, Chris Hemsworth, Pedro Pascal",
+    "Genres": [
+      "Science-Fiction",
+      "Action",
+      "Aventure"
+    ],
+    "Runtime": 165
   }
 }
