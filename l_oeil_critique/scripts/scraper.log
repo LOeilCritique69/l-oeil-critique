@@ -2489,3 +2489,16 @@ Call log:
 2026-12-19 16:44:22,829 [INFO] 0 bandes-annonces retenues pour ce run
 2026-12-19 16:44:22,830 [INFO] Sauvegarde du log (933 identifiants)
 2026-12-19 16:44:22,830 [INFO] Rien de nouveau, arrêt
+2026-12-19 20:06:10,859 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-19 20:06:10,874 [INFO] 933 identifiants chargés depuis le log
+2026-12-19 20:06:11,189 [INFO] Scraping CineHorizons…
+2026-12-19 20:06:14,513 [INFO] CineHorizons : Lord of War 2
+2026-12-19 20:06:15,469 [INFO] Scraping Allociné (films)…
+2026-12-19 20:06:16,352 [INFO] Scraping Allociné (séries)…
+2026-12-19 20:06:16,825 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-19 20:06:17,656 [INFO] TMDb (tv/on_the_air) : Frisco King (saison 1) [BA du 2026-12-11]
+2026-12-19 20:06:17,790 [INFO] Scraping YouTube RSS…
+2026-12-19 20:06:21,632 [INFO] 2 doublons écartés (0 fiches existantes enrichies)
+2026-12-19 20:06:21,632 [INFO] 0 bandes-annonces retenues pour ce run
+2026-12-19 20:06:21,633 [INFO] Sauvegarde du log (938 identifiants)
+2026-12-19 20:06:21,633 [INFO] Rien de nouveau, arrêt
