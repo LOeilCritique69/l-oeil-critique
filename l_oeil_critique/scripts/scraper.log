@@ -2601,3 +2601,28 @@ Call log:
 2026-12-21 12:45:17,717 [INFO] 1/1 propositions envoyées vers Google Sheet
 2026-12-21 12:45:17,717 [INFO] Sauvegarde du log (965 identifiants)
 2026-12-21 12:45:17,718 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-21 21:31:36,824 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-21 21:31:36,838 [INFO] 965 identifiants chargés depuis le log
+2026-12-21 21:31:37,115 [INFO] Scraping CineHorizons…
+2026-12-21 21:31:40,573 [INFO] Scraping Allociné (films)…
+2026-12-21 21:31:41,043 [INFO] Scraping Allociné (séries)…
+2026-12-21 21:31:43,039 [INFO] Allociné (serie) : Les Brumes (saison 1)
+2026-12-21 21:31:43,880 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-21 21:31:44,231 [INFO] TMDb (movie/upcoming) : Call Me Queen [BA du 2026-11-24]
+2026-12-21 21:31:45,683 [INFO] Scraping YouTube RSS…
+2026-12-21 21:31:47,499 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : L'EXORCISTE : MARTYRS | Nouvelle bande-annonce officielle VF [Au cinéma le 10 mars 2027] [film / 🎥 Cinéma]
+2026-12-21 21:31:47,499 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : L'EXORCISTE : MARTYRS | Nouvelle bande-annonce officielle VF [Au cinéma le 10 mars 2027] [film / 🎥 Cinéma]
+2026-12-21 21:31:47,500 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : PAS SI SEULS | Bande-annonce finale VF [Au cinéma le 14 avril 2027] [film / 🎥 Cinéma]
+2026-12-21 21:31:47,500 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : PAS SI SEULS | Nouvelle bande-annonce officielle VOST [Au cinéma le 14 avril 2027] [film / 🎥 Cinéma]
+2026-12-21 21:31:47,501 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : PAS SI SEULS | Nouvelle bande-annonce officielle VF [Au cinéma le 14 avril 2027] [film / 🎥 Cinéma]
+2026-12-21 21:31:48,345 [INFO] 4 doublons écartés (1 fiches existantes enrichies)
+2026-12-21 21:31:48,345 [INFO] 3 bandes-annonces retenues pour ce run
+2026-12-21 21:31:48,368 [INFO] 197 bandes-annonces écrites dans bande_annonces.json
+2026-12-21 21:31:57,046 [INFO] Proposition Sheet envoyée : Call Me Queen (13/01/2027 — 🎥 Cinéma)
+2026-12-21 21:32:06,327 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'Les Brumes (saison 1)') : Refus Apps Script : ⏳ Cette sortie a déjà été proposée et attend déjà validation !
+2026-12-21 21:32:06,327 [WARNING] Échec proposition Sheet pour 'Les Brumes (saison 1)'
+2026-12-21 21:32:16,608 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'L'EXORCISTE : MARTYRS') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (The Exorcist: Martyrs (10/03/2027)) !
+2026-12-21 21:32:16,608 [WARNING] Échec proposition Sheet pour 'L'EXORCISTE : MARTYRS'
+2026-12-21 21:32:16,608 [INFO] 1/3 propositions envoyées vers Google Sheet
+2026-12-21 21:32:16,608 [INFO] Sauvegarde du log (982 identifiants)
+2026-12-21 21:32:16,609 [INFO] ==== Fin du script bandes-annonces ====
