@@ -2585,3 +2585,19 @@ Call log:
 2026-12-21 04:43:05,442 [INFO] 0 bandes-annonces retenues pour ce run
 2026-12-21 04:43:05,442 [INFO] Sauvegarde du log (954 identifiants)
 2026-12-21 04:43:05,443 [INFO] Rien de nouveau, arrêt
+2026-12-21 12:45:01,941 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-21 12:45:01,956 [INFO] 954 identifiants chargés depuis le log
+2026-12-21 12:45:02,361 [INFO] Scraping CineHorizons…
+2026-12-21 12:45:04,110 [INFO] Scraping Allociné (films)…
+2026-12-21 12:45:04,983 [INFO] Scraping Allociné (séries)…
+2026-12-21 12:45:05,364 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-21 12:45:05,643 [INFO] TMDb (movie/upcoming) : Everest : The Other Side [BA du 2026-12-03]
+2026-12-21 12:45:06,444 [INFO] Scraping YouTube RSS…
+2026-12-21 12:45:08,870 [INFO] YouTube (@NetflixFrance) : LES BRUMES | Teaser officiel VF | Netflix France [film / Netflix]
+2026-12-21 12:45:08,874 [INFO] 1 doublons écartés (1 fiches existantes enrichies)
+2026-12-21 12:45:08,874 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-21 12:45:08,878 [INFO] 194 bandes-annonces écrites dans bande_annonces.json
+2026-12-21 12:45:17,715 [INFO] Proposition Sheet envoyée : LES BRUMES (25/02/2027 — Netflix)
+2026-12-21 12:45:17,717 [INFO] 1/1 propositions envoyées vers Google Sheet
+2026-12-21 12:45:17,717 [INFO] Sauvegarde du log (965 identifiants)
+2026-12-21 12:45:17,718 [INFO] ==== Fin du script bandes-annonces ====
