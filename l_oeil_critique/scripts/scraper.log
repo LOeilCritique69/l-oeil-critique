@@ -2568,3 +2568,20 @@ Call log:
 2026-12-20 23:14:17,629 [INFO] 0 bandes-annonces retenues pour ce run
 2026-12-20 23:14:17,629 [INFO] Sauvegarde du log (952 identifiants)
 2026-12-20 23:14:17,630 [INFO] Rien de nouveau, arrêt
+2026-12-21 04:42:35,924 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-21 04:42:35,950 [INFO] 952 identifiants chargés depuis le log
+2026-12-21 04:42:36,529 [INFO] Scraping CineHorizons…
+2026-12-21 04:42:38,134 [INFO] Scraping Allociné (films)…
+2026-12-21 04:42:38,665 [INFO] Scraping Allociné (séries)…
+2026-12-21 04:42:39,007 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-21 04:42:39,289 [INFO] Scraping YouTube RSS…
+2026-12-21 04:42:43,779 [WARNING] Échec après 3 tentatives (flux @AlloCine) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCwXc5G-RAKu9oC2yO4cXmuw
+2026-12-21 04:42:48,167 [WARNING] Échec après 3 tentatives (flux @warnerbrosfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCZ0o1IeuSSceEixZbSATWtw
+2026-12-21 04:42:52,431 [WARNING] Échec après 3 tentatives (flux @SonyPicturesFR) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UC2I1RkNIDzTCAWB8M7BbAQw
+2026-12-21 04:42:56,559 [WARNING] Échec après 3 tentatives (flux UChbOoefuXz17nioY3sgvZxQ) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UChbOoefuXz17nioY3sgvZxQ
+2026-12-21 04:43:00,931 [WARNING] Échec après 3 tentatives (flux @disneyfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCakQLdwrxuo0KhJ49Sq2csA
+2026-12-21 04:43:05,438 [WARNING] Échec après 3 tentatives (flux @NetflixFrance) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCroNr00O68n25IqSNapMK8w
+2026-12-21 04:43:05,442 [INFO] 0 doublons écartés (0 fiches existantes enrichies)
+2026-12-21 04:43:05,442 [INFO] 0 bandes-annonces retenues pour ce run
+2026-12-21 04:43:05,442 [INFO] Sauvegarde du log (954 identifiants)
+2026-12-21 04:43:05,443 [INFO] Rien de nouveau, arrêt
