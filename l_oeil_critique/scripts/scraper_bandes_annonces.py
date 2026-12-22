@@ -57,15 +57,7 @@ LIST_ALLOCINE_URL = "https://www.allocine.fr/video/bandes-annonces/plus-recentes
 LIST_ALLOCINE_SERIES_URL = "https://www.allocine.fr/series/video/recentes/"
 
 
-def _load_tmdb_key() -> str:
-    key = os.environ.get("TMDB_API_KEY", "").strip()
-    if key:
-        return key
-    f = SCRIPT_DIR / "tmdb_key.txt"
-    return f.read_text(encoding="utf-8").strip() if f.exists() else ""
-
-
-TMDB_API_KEY = _load_tmdb_key()
+TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "").strip()
 TMDB_BASE_URL = "https://api.themoviedb.org/3"
 TMDB_IMG = "https://image.tmdb.org/t/p/w780"
 TMDB_MOVIE_ENDPOINTS = ["upcoming", "now_playing"]
@@ -855,7 +847,7 @@ def fetch_tmdb_tv_latest_release(session: requests.Session, tv_id: int) -> tuple
 
 def scrape_tmdb(log_ids: set, max_pages: int, min_published: Optional[date] = None) -> List[Dict]:
     if not TMDB_API_KEY:
-        logger.warning("Clé TMDb absente (variable TMDB_API_KEY ou fichier scripts/tmdb_key.txt) : source TMDb ignorée")
+        logger.warning("Clé TMDb absente (variable TMDB_API_KEY) : source TMDb ignorée")
         return []
     logger.info("Scraping TMDb (nouvelles bandes-annonces)…")
     if min_published is None:
