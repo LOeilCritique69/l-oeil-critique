@@ -1,4 +1,5 @@
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -18,7 +19,7 @@ TARGET_ROOT = next((d for d in CANDIDATE_DIRS if (d / "assets").exists()), SCRIP
 OUTPUT_FILE = TARGET_ROOT / "assets" / "data" / "jeux.json"
 CACHE_FILE = SCRIPT_DIR / "sgdb_posters_cache.json"
 
-SGDB_API_KEY = "7fa6fbc92089665376b8f9e79c219d15"
+SGDB_API_KEY = os.environ.get("STEAMGRIDDB_API_KEY", "").strip()
 
 PLATFORM_MAP = {
     "pc": "PC",
@@ -123,6 +124,8 @@ def http_get_json(url: str, headers: dict | None = None) -> dict | None:
 
 
 def fetch_sgdb_poster(title: str) -> str:
+    if not SGDB_API_KEY:
+        return ""
     headers = {
         "Authorization": f"Bearer {SGDB_API_KEY}",
         "User-Agent": "LOeilCritique/1.0",
