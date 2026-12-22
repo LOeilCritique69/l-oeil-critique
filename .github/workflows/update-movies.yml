@@ -32,7 +32,6 @@ jobs:
 
       - name: Générer movies.json et enrichir les métadonnées
         env:
-          OMDB_KEY: ${{ secrets.OMDB_KEY }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python l_oeil_critique/movies/lb.py
 

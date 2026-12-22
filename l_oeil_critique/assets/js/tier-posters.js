@@ -13,13 +13,6 @@
 
   var API = '/.netlify/functions/poster'; // adapte si ta fonction est ailleurs
 
-  // Mode local (Live Server) : la fonction Netlify n'existe pas, donc on appelle OMDb directement
-  // avec une clé stockée UNIQUEMENT dans ton navigateur (jamais dans le code, jamais sur le site).
-  // À faire une fois, dans la console du navigateur (F12) sur ta page locale :
-  //   localStorage.setItem('OMDB_DEV_KEY', 'TA_CLE')
-  var IS_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var DEV_KEY = null;
-  try { DEV_KEY = IS_LOCAL ? localStorage.getItem('OMDB_DEV_KEY') : null; } catch (e) { /* ignore */ }
   var CACHE_KEY = 'omdbPosterCache_v2';
   var cache = {};
   try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch (e) { cache = {}; }
@@ -46,10 +39,7 @@
 
   // Un appel à la fonction. Retourne { poster } (ou null) ; throw si erreur transitoire.
   async function query(params) {
-    var url = DEV_KEY
-      ? 'https://www.omdbapi.com/?apikey=' + encodeURIComponent(DEV_KEY) + '&' + params.toString()
-      : API + '?' + params.toString();
-    var res = await fetch(url);
+    var res = await fetch(API + '?' + params.toString());
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var data = await res.json();
     if (data.Response === 'True') {

@@ -3431,7 +3431,7 @@
 /* ═══ Config ═══ */
 const GAS_URL="https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec";
 const TOKEN="";
-OMDB_KEY="23538300",IMG="https://image.tmdb.org/t/p/w500";
+IMG="https://image.tmdb.org/t/p/w500";
 const IGDB_CLIENT_ID="";
 const IGDB_CLIENT_SECRET="";
 const IGDB_PROXY="";
@@ -3645,7 +3645,8 @@ const cdHTML=it=>{const[t,c]=cd(it);return`<span class="cd ${c}">${esc(t)}</span
 
 /* ═══ Visuels : priorité aux métadonnées API, puis TMDB / AniList / IGDB / OMDb / Wiki / YT ═══ */
 const tmdbProxy=(path,params={})=>{const q=new URLSearchParams({path});Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")q.set(k,v)});return fetch("/.netlify/functions/tmdb?"+q)};
-const tmdb=(path,params)=>path==="omdb"?fetch("https://www.omdbapi.com/?"+new URLSearchParams({apikey:OMDB_KEY,...params})):tmdbProxy(path,params);
+const omdbProxy=(params={})=>{const q=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")q.set(k,v)});return fetch("/.netlify/functions/poster?"+q)};
+const tmdb=(path,params)=>path==="omdb"?omdbProxy(params):tmdbProxy(path,params);
 const dc=new Map();
 function fetchDetails(id,type){const k=type+id;if(!dc.has(k))dc.set(k,(async()=>{try{const r=await tmdb(`${type}/${id}`,{language:"fr-FR",append_to_response:"videos",include_video_language:"fr,en,null"});if(!r.ok)return null;const d=await r.json(),v=((d.videos&&d.videos.results)||[]).filter(x=>x.site==="YouTube"&&x.type==="Trailer").sort((a,b)=>(b.iso_639_1==="fr")-(a.iso_639_1==="fr"))[0];return{overview:d.overview||"",trailer:v?"https://www.youtube.com/watch?v="+v.key:""}}catch(e){return null}})());return dc.get(k)}
 
@@ -3708,7 +3709,7 @@ async function viaTMDBSearch(t,annee,prefer){
     const h=(annee&&res.find(x=>x.media_type===prefer&&Math.abs(yr(x)-annee)<=1))||(annee&&res.find(x=>Math.abs(yr(x)-annee)<=1))||res.find(x=>x.media_type===prefer)||res[0];
     if(h)return{poster:IMG+h.poster_path,score:r1(h.vote_average),id:h.id,type:h.media_type}}
   return null}
-async function viaOMDb(t,annee){const r=await qOMDB(()=>jfetch("https://www.omdbapi.com/?"+new URLSearchParams({apikey:OMDB_KEY,t,...(annee?{y:annee}:{})})));
+async function viaOMDb(t,annee){const r=await qOMDB(()=>jfetch("/.netlify/functions/poster?"+new URLSearchParams({t,...(annee?{y:annee}:{})})));
   if(!r.ok)return null;const d=await r.json();return d.Response==="True"&&d.Poster&&d.Poster!=="N/A"?{poster:d.Poster,score:d.imdbRating&&d.imdbRating!=="N/A"?parseFloat(d.imdbRating):null}:null}
 async function viaWiki(t,hint){
   const r=await qWIKI(()=>jfetch("https://en.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrsearch:`${t} ${hint}`,gsrlimit:"5",prop:"pageimages",piprop:"thumbnail",pithumbsize:"500",pilimit:"5"})));
