@@ -91,20 +91,12 @@ jobs:
       # =========================
       # COMMIT
       # ------------------------------------------------------------------
-      # IMPORTANT : liste explicite (pas de wildcard `git add .`), scopée
-      # au dossier Spideytrack. Le bug de l'ancien SpideyTrack venait de
-      # fichiers de données jamais ajoutés ici (donc jamais commit, donc
-      # figés) — chaque fichier que tweet.py peut modifier doit apparaître
-      # explicitement ci-dessous.
+      # Seuls les deux fichiers de données modifiés par tweet.py sont ajoutés.
       # =========================
       - name: 🔁 Commit & push
         if: steps.changes.outputs.changes == 'true'
         run: |
-          # Stage the specific folder
-          git add l_oeil_critique/Spideytrack/marveldle/
-          
-          # Stage any other changes to avoid "unstaged changes" error during pull
-          git add -A
+          git add l_oeil_critique/Spideytrack/marveldle/state.json l_oeil_critique/Spideytrack/marveldle/database.json
           
           DAY=$(python3 -c "import json; print(json.load(open('l_oeil_critique/Spideytrack/marveldle/state.json'))['current_day']-1)")
           git commit -m "🕷️ SpideyTrack — Day $DAY (#${{ github.run_number }})"
