@@ -198,7 +198,7 @@ def clean_title(raw_title):
 # =========================================================
 # AJOUT D'UN ARTICLE OU D'UNE PAGE
 # =========================================================
-def parse_html_file(file_path, url_base, item_type, include_rating=False, fallback_image=None, search_aliases=None):
+def parse_html_file(file_path, url_base, item_type, include_rating=False, fallback_image=None, search_aliases=None, poster_title=None, poster_year=None):
     with open(file_path, "r", encoding="utf-8") as f:
         soup = BeautifulSoup(f, "html.parser")
 
@@ -219,7 +219,7 @@ def parse_html_file(file_path, url_base, item_type, include_rating=False, fallba
     author = extract_author(soup)
     rating = extract_rating(soup) if include_rating else None
 
-    articles_index.append({
+    entry = {
         "title": title,
         "type": item_type,
         "url": url_base,
@@ -228,7 +228,12 @@ def parse_html_file(file_path, url_base, item_type, include_rating=False, fallba
         "description": description,
         "author": author,
         "rating": rating
-    })
+    }
+    if poster_title:
+        entry["posterTitle"] = poster_title
+    if poster_year:
+        entry["posterYear"] = poster_year
+    articles_index.append(entry)
 
 
 # =========================================================
@@ -310,8 +315,13 @@ if os.path.exists(TIER_LIST_INDEX):
     for card in tier_index_soup.select("a.tierlist-card"):
         href = card.get("href", "")
         heading = card.find("h2")
+        poster = card.find("img", class_="tierlist-card__image")
         if href and heading:
-            tier_list_aliases[os.path.basename(href)] = heading.get_text(" ", strip=True)
+            tier_list_aliases[os.path.basename(href)] = {
+                "title": heading.get_text(" ", strip=True),
+                "poster_title": poster.get("data-title", "") if poster else "",
+                "poster_year": poster.get("data-year", "") if poster else ""
+            }
 
     parse_html_file(
         TIER_LIST_INDEX,
@@ -331,7 +341,9 @@ if os.path.isdir(TIER_LIST_DIR):
             f"/l_oeil_critique/pages/tier-list/{file_name}",
             "Tier list",
             fallback_image=DEFAULT_LOGO,
-            search_aliases=["tierlist", tier_list_aliases.get(file_name, "")]
+            search_aliases=["tierlist", tier_list_aliases.get(file_name, {}).get("title", "")],
+            poster_title=tier_list_aliases.get(file_name, {}).get("poster_title"),
+            poster_year=tier_list_aliases.get(file_name, {}).get("poster_year")
         )
 
 

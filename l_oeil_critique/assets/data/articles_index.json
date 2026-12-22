@@ -844,7 +844,9 @@
     "date": null,
     "description": "tierlist Saga 28",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "28 Days Later",
+    "posterYear": "2002"
   },
   {
     "id": 78,
@@ -855,7 +857,9 @@
     "date": null,
     "description": "tierlist DCAMU",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Batman vs. Robin",
+    "posterYear": "2015"
   },
   {
     "id": 79,
@@ -866,7 +870,9 @@
     "date": null,
     "description": "tierlist Destination Finale",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Final Destination",
+    "posterYear": "2000"
   },
   {
     "id": 80,
@@ -877,7 +883,9 @@
     "date": null,
     "description": "tierlist Harry Potter",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Harry Potter and the Order of the Phoenix",
+    "posterYear": "2007"
   },
   {
     "id": 81,
@@ -888,7 +896,9 @@
     "date": null,
     "description": "tierlist Hunger Games",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "The Hunger Games: Catching Fire",
+    "posterYear": "2013"
   },
   {
     "id": 82,
@@ -899,7 +909,9 @@
     "date": null,
     "description": "tierlist Jurassic",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Jurassic Park",
+    "posterYear": "1993"
   },
   {
     "id": 83,
@@ -910,7 +922,9 @@
     "date": null,
     "description": "tierlist Marvel",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Avengers: Infinity War",
+    "posterYear": "2018"
   },
   {
     "id": 84,
@@ -921,7 +935,9 @@
     "date": null,
     "description": "tierlist Spider-Man",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Spider-Man 2",
+    "posterYear": "2004"
   },
   {
     "id": 85,
@@ -932,7 +948,9 @@
     "date": null,
     "description": "tierlist Le Seigneur des Anneaux & Le Hobbit",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "The Lord of the Rings: The Fellowship of the Ring",
+    "posterYear": "2001"
   },
   {
     "id": 86,
@@ -943,7 +961,9 @@
     "date": null,
     "description": "tierlist Toy Story",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Toy Story 3",
+    "posterYear": "2010"
   },
   {
     "id": 87,
@@ -954,6 +974,8 @@
     "date": null,
     "description": "tierlist Transformers",
     "author": null,
-    "rating": null
+    "rating": null,
+    "posterTitle": "Transformers One",
+    "posterYear": "2024"
   }
 ]

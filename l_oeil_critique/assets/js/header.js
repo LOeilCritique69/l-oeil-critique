@@ -458,6 +458,39 @@ document.addEventListener("DOMContentLoaded", () => {
     return null;
   }
 
+  const POSTER_CACHE_KEY = "omdbPosterCache_v2";
+  let posterCache = {};
+  const posterRequests = new Map();
+  try { posterCache = JSON.parse(localStorage.getItem(POSTER_CACHE_KEY) || "{}"); } catch (_) { posterCache = {}; }
+
+  async function getTierListPoster(article) {
+    if (!article.posterTitle) return getImageSrc(article.image);
+    const cacheKey = ["any", article.posterTitle, article.posterYear || ""].join("|");
+    if (Object.prototype.hasOwnProperty.call(posterCache, cacheKey)) {
+      return posterCache[cacheKey] || getImageSrc(article.image);
+    }
+    if (posterRequests.has(cacheKey)) return posterRequests.get(cacheKey);
+    const request = (async () => {
+      try {
+      const params = new URLSearchParams({ t: article.posterTitle });
+      if (article.posterYear) params.set("y", article.posterYear);
+      const response = await fetch(`/.netlify/functions/poster?${params}`);
+      if (!response.ok) throw new Error("Poster request failed");
+      const data = await response.json();
+      const poster = data.Response === "True" && data.Poster && data.Poster !== "N/A" ? data.Poster : null;
+      posterCache[cacheKey] = poster;
+      try { localStorage.setItem(POSTER_CACHE_KEY, JSON.stringify(posterCache)); } catch (_) {}
+      return poster || getImageSrc(article.image);
+      } catch (_) {
+        return getImageSrc(article.image);
+      } finally {
+        posterRequests.delete(cacheKey);
+      }
+    })();
+    posterRequests.set(cacheKey, request);
+    return request;
+  }
+
   function updateActiveSearchResult() {
     if (!resultsContainer) return;
     const items = resultsContainer.querySelectorAll(".search-link");
@@ -512,7 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return `
           <a href="${escapeHTML(url)}" class="search-link" role="option" aria-selected="false" data-idx="${idx}">
             <div class="search-item">
-              <div class="search-thumb">${imgSrc ? `<img src="${escapeHTML(imgSrc)}" alt="">` : ""}</div>
+              <div class="search-thumb">${imgSrc ? `<img src="${escapeHTML(imgSrc)}" alt=""${a.type === "Tier list" && a.posterTitle ? ` data-tier-poster="${idx}"` : ""}>` : ""}</div>
               <div class="search-text">
                 <div class="search-title">${escapeHTML(a.title || "Sans titre")}</div>
                 <div class="search-meta">${escapeHTML(a.type || "")}${a.rating ? ` · ${escapeHTML(a.rating)}` : ""}</div>
@@ -522,6 +555,15 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       })
       .join("");
+
+    filtered.forEach((article, idx) => {
+      if (article.type !== "Tier list" || !article.posterTitle) return;
+      const image = resultsContainer.querySelector(`[data-tier-poster="${idx}"]`);
+      if (!image) return;
+      getTierListPoster(article).then((poster) => {
+        if (poster && image.isConnected) image.src = poster;
+      });
+    });
 
     handleBrokenImages(resultsContainer);
   }
