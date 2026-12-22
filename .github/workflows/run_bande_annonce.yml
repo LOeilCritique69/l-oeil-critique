@@ -123,9 +123,10 @@ jobs:
       - name: 🔁 Commit & push
         if: steps.changes.outputs.changes == 'true'
         run: |
-          git add .
+          git add l_oeil_critique/bande_annonces.json l_oeil_critique/bande_annonces_blocs.html l_oeil_critique/scripts/bande_annonces_log.json l_oeil_critique/movies/movies.json l_oeil_critique/movies/poster_cache.json sitemap.xml
           git commit -m "🎬 Auto update media (#${{ github.run_number }})"
-          git push origin main -f
+          git pull --rebase origin main
+          git push origin main
 
       # =========================
       # SUMMARY
