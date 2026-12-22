@@ -3431,7 +3431,7 @@
 /* ═══ Config ═══ */
 const GAS_URL="https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec";
 const TOKEN="";
-IMG="https://image.tmdb.org/t/p/w500";
+const IMG="https://image.tmdb.org/t/p/w500";
 const IGDB_CLIENT_ID="";
 const IGDB_CLIENT_SECRET="";
 const IGDB_PROXY="";
@@ -3470,22 +3470,23 @@ async function loadSiteReviews(){
     }
   }catch(e){}
   try{
-    const r=await fetch("../sitemap.xml");
+    const r=await fetch("/sitemap.xml");
     if(!r.ok)return;
     const xml=await r.text();
     const locs=[...xml.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(m=>m[1].trim());
     const parsed=[];
     for(const loc of locs){
-      const m=loc.match(/\/articles\/(critiques|theories)\/([^/?#]+)\.html/i);
+      const m=loc.match(/\/articles\/(reviews\/(?:films|SERIES)|theories)\/([^/?#]+)\.html/i);
       if(!m)continue;
-      const type=m[1].toLowerCase();
+      const typePath=m[1];
+      const type=typePath.toLowerCase();
       const rawSlug=decodeURIComponent(m[2]);
       const cleanSlug=slugNorm(rawSlug.replace(/^(critique|avis|analyse|nos-predictions)-/i,""));
       if(cleanSlug.length>=3){
         parsed.push({
           type,
           slug:cleanSlug,
-          relUrl:`../articles/${type}/${encodeURIComponent(m[2])}.html`
+          relUrl:`../articles/${typePath}/${encodeURIComponent(rawSlug)}.html`
         });
       }
     }

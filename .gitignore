@@ -12,3 +12,4 @@ site-packages/
 # Local API keys
 l_oeil_critique/movies/tmdb_key.txt
 l_oeil_critique/scripts/tmdb_key.txt
+.env
