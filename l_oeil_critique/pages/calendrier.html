@@ -3431,7 +3431,7 @@
 /* ═══ Config ═══ */
 const GAS_URL="https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec";
 const TOKEN="";
-const TMDB_KEY="2cf75db44f938aeaf1e7d873a38fdcaa",OMDB_KEY="23538300",IMG="https://image.tmdb.org/t/p/w500";
+OMDB_KEY="23538300",IMG="https://image.tmdb.org/t/p/w500";
 const IGDB_CLIENT_ID="";
 const IGDB_CLIENT_SECRET="";
 const IGDB_PROXY="";
@@ -3644,7 +3644,8 @@ function cd(it){
 const cdHTML=it=>{const[t,c]=cd(it);return`<span class="cd ${c}">${esc(t)}</span>`};
 
 /* ═══ Visuels : priorité aux métadonnées API, puis TMDB / AniList / IGDB / OMDb / Wiki / YT ═══ */
-const tmdb=(path,params)=>path==="omdb"?fetch("https://www.omdbapi.com/?"+new URLSearchParams({apikey:OMDB_KEY,...params})):fetch("https://api.themoviedb.org/3/"+path+"?"+new URLSearchParams({api_key:TMDB_KEY,...params}));
+const tmdbProxy=(path,params={})=>{const q=new URLSearchParams({path});Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")q.set(k,v)});return fetch("/.netlify/functions/tmdb?"+q)};
+const tmdb=(path,params)=>path==="omdb"?fetch("https://www.omdbapi.com/?"+new URLSearchParams({apikey:OMDB_KEY,...params})):tmdbProxy(path,params);
 const dc=new Map();
 function fetchDetails(id,type){const k=type+id;if(!dc.has(k))dc.set(k,(async()=>{try{const r=await tmdb(`${type}/${id}`,{language:"fr-FR",append_to_response:"videos",include_video_language:"fr,en,null"});if(!r.ok)return null;const d=await r.json(),v=((d.videos&&d.videos.results)||[]).filter(x=>x.site==="YouTube"&&x.type==="Trailer").sort((a,b)=>(b.iso_639_1==="fr")-(a.iso_639_1==="fr"))[0];return{overview:d.overview||"",trailer:v?"https://www.youtube.com/watch?v="+v.key:""}}catch(e){return null}})());return dc.get(k)}
 
@@ -3685,7 +3686,7 @@ function queue(gap,conc){let run=0,last=0;const q=[];
   return f=>new Promise((res,rej)=>{q.push({f,res,rej});pump()})}
 const qTMDB=queue(30,4),qANI=queue(750,1),qOMDB=queue(120,2),qWIKI=queue(100,3);
 async function jfetch(url,opt,tries=2){for(let i=0;i<=tries;i++){const r=await fetch(url,opt);if(r.status===429&&i<tries){const ra=+r.headers.get("Retry-After")||1.5;await new Promise(z=>setTimeout(z,Math.min(ra,8)*1000));continue}return r}}
-const tq=(path,params)=>qTMDB(()=>jfetch("https://api.themoviedb.org/3/"+path+"?"+new URLSearchParams({api_key:TMDB_KEY,...params})));
+const tq=(path,params)=>qTMDB(()=>jfetch("/.netlify/functions/tmdb?"+new URLSearchParams({path,...params})));
 const ytId=u=>{const m=(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);return m?m[1]:""};
 const hasVisual=it=>!!it.affiche||!!it.resume||!!it.trailer||it.note!==null||POSTERS.has(it.categorie)||!!ytId(it.lien);
 const r1=n=>n?Math.round(n*10)/10:null;

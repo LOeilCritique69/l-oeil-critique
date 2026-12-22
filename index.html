@@ -246,7 +246,6 @@
          ====================================================================== */
       const CONFIG = {
         GAS_URL: "https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec",
-        TMDB_KEY: "2cf75db44f938aeaf1e7d873a38fdcaa",
         OMDB_KEY: "23538300",
         SCHEDULE_CACHE_KEY: "calendrier_sorties_cache_v7",
         VISUALS_KEY: "loeil_visuels_v1",            // partagé avec la page calendrier
@@ -466,7 +465,9 @@
             }
             if (!poster && /Films|Séries|Anim/.test(cat)) {
               const type = /Séries/.test(cat) ? "tv" : "movie";
-              const r = await fetch(`https://api.themoviedb.org/3/search/${type}?` + new URLSearchParams({ api_key: CONFIG.TMDB_KEY, query: base, language: "fr-FR", year }));
+              const params = new URLSearchParams({ path: `search/${type}`, query: base, language: "fr-FR" });
+              if (year) params.set("year", year);
+              const r = await fetch("/.netlify/functions/tmdb?" + params);
               if (checkStatus(r)) {
                 const found = ((await r.json()).results || []).find(x => x.poster_path);
                 if (found) poster = "https://image.tmdb.org/t/p/w500" + found.poster_path;

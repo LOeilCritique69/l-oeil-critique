@@ -1,9 +1,14 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const API_KEY = 'c733ef0d6713d6a5b282beff57cd6343';
-const BASE = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p/w500';
+const tmdbUrl = (path, params = {}) => {
+  const query = new URLSearchParams({ path });
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") query.set(key, value);
+  });
+  return `/.netlify/functions/tmdb?${query}`;
+};
 
 const MAX_ROUNDS = 10;
 const START_TIME = 20;
@@ -143,8 +148,9 @@ async function fetchMoviesFromTMDB() {
     const batch = tasks.slice(i, i + BATCH);
     await Promise.all(batch.map(async ({ gId, p }) => {
       try {
-        const url = `${BASE}/discover/movie?api_key=${API_KEY}&language=fr-FR&sort_by=popularity.desc&with_genres=${gId}&page=${p}&vote_count.gte=50`;
-        const r = await fetch(url);
+        const r = await fetch(tmdbUrl("discover/movie", {
+          language: "fr-FR", sort_by: "popularity.desc", with_genres: gId, page: p, "vote_count.gte": 50,
+        }));
         if (r.ok) {
           const d = await r.json();
           for (const m of d.results) {
@@ -162,7 +168,7 @@ async function fetchMoviesFromTMDB() {
 
   // Add trending
   try {
-    const tr = await fetch(`${BASE}/trending/movie/week?api_key=${API_KEY}&language=fr-FR`);
+    const tr = await fetch(tmdbUrl("trending/movie/week", { language: "fr-FR" }));
     if (tr.ok) {
       const td = await tr.json();
       for (const m of td.results) {
