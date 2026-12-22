@@ -2653,3 +2653,22 @@ Call log:
 2026-12-22 11:10:45,535 [INFO] 0 bandes-annonces retenues pour ce run
 2026-12-22 11:10:45,535 [INFO] Sauvegarde du log (986 identifiants)
 2026-12-22 11:10:45,536 [INFO] Rien de nouveau, arrêt
+2026-12-22 18:59:41,355 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-22 18:59:41,360 [INFO] 986 identifiants chargés depuis le log
+2026-12-22 18:59:41,688 [INFO] Scraping CineHorizons…
+2026-12-22 18:59:46,869 [INFO] CineHorizons : Les Profs 3
+2026-12-22 18:59:50,858 [INFO] Scraping Allociné (films)…
+2026-12-22 18:59:51,246 [INFO] Scraping Allociné (séries)…
+2026-12-22 18:59:51,602 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-22 18:59:52,096 [INFO] Scraping YouTube RSS…
+2026-12-22 18:59:53,677 [INFO] YouTube (@SonyPicturesFR) : The Legend Of Zelda - Bande-annonce officielle VOSTFR [film / 🎥 Cinéma]
+2026-12-22 18:59:53,677 [INFO] YouTube (@SonyPicturesFR) : The Legend Of Zelda - Bande-annonce officielle [film / 🎥 Cinéma]
+2026-12-22 18:59:54,461 [INFO] 1 doublons écartés (0 fiches existantes enrichies)
+2026-12-22 18:59:54,461 [INFO] 2 bandes-annonces retenues pour ce run
+2026-12-22 18:59:54,464 [INFO] 200 bandes-annonces écrites dans bande_annonces.json
+2026-12-22 19:00:01,730 [INFO] Proposition Sheet envoyée : Les Profs 3 (10/02/2027 — 🎥 Cinéma)
+2026-12-22 19:00:11,186 [WARNING] Échec après 2 tentatives (proposition Google Sheet pour 'The Legend Of Zelda') : Refus Apps Script : ⚠️ Cette sortie est déjà dans le calendrier (The Legend of Zelda (28/04/2027)) !
+2026-12-22 19:00:11,186 [WARNING] Échec proposition Sheet pour 'The Legend Of Zelda'
+2026-12-22 19:00:11,186 [INFO] 1/2 propositions envoyées vers Google Sheet
+2026-12-22 19:00:11,186 [INFO] Sauvegarde du log (999 identifiants)
+2026-12-22 19:00:11,187 [INFO] ==== Fin du script bandes-annonces ====
