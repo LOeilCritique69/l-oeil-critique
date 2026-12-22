@@ -2672,3 +2672,21 @@ Call log:
 2026-12-22 19:00:11,186 [INFO] 1/2 propositions envoyées vers Google Sheet
 2026-12-22 19:00:11,186 [INFO] Sauvegarde du log (999 identifiants)
 2026-12-22 19:00:11,187 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-22 23:44:49,638 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-22 23:44:49,652 [INFO] 999 identifiants chargés depuis le log
+2026-12-22 23:44:50,075 [INFO] Scraping CineHorizons…
+2026-12-22 23:44:51,781 [INFO] Scraping Allociné (films)…
+2026-12-22 23:44:52,945 [INFO] Allociné (film) : Les Carnets d'Ozu
+2026-12-22 23:44:53,558 [INFO] Allociné (film) : Roma Elastica
+2026-12-22 23:44:53,862 [INFO] Scraping Allociné (séries)…
+2026-12-22 23:44:55,850 [INFO] Allociné (serie) : Portraits of Delusion (saison 1)
+2026-12-22 23:44:57,112 [INFO] Allociné (serie) : Portraits of Delusion (saison 1)
+2026-12-22 23:44:57,998 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-22 23:44:59,092 [INFO] Scraping YouTube RSS…
+2026-12-22 23:45:01,293 [INFO] 3 doublons écartés (2 fiches existantes enrichies)
+2026-12-22 23:45:01,293 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-22 23:45:01,297 [INFO] 201 bandes-annonces écrites dans bande_annonces.json
+2026-12-22 23:45:15,030 [INFO] Proposition Sheet envoyée : Les Carnets d'Ozu (23/12/2026 — 🎥 Cinéma)
+2026-12-22 23:45:15,032 [INFO] 1/1 propositions envoyées vers Google Sheet
+2026-12-22 23:45:15,032 [INFO] Sauvegarde du log (1003 identifiants)
+2026-12-22 23:45:15,033 [INFO] ==== Fin du script bandes-annonces ====
