@@ -11,13 +11,22 @@ exports.handler = async (event) => {
     return { statusCode: 204, headers: CORS_HEADERS, body: '' };
   }
 
-  const { i, t, s, y, type } = event.queryStringParameters || {};
+  const query = event.queryStringParameters || {};
+  const { i, t, s, y, type } = query;
+  const allowedParams = new Set(['i', 't', 's', 'y', 'type']);
+  if (Object.keys(query).some((key) => !allowedParams.has(key))) {
+    return {
+      statusCode: 400,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ Response: 'False', Error: 'Paramètre OMDb refusé' })
+    };
+  }
 
-  if (!process.env.OMDB_KEY) {
+  if (!process.env.OMDB_API_KEY) {
     return {
       statusCode: 500,
       headers: CORS_HEADERS,
-      body: JSON.stringify({ Response: 'False', Error: 'OMDB_KEY manquante' })
+      body: JSON.stringify({ Response: 'False', Error: 'OMDB_API_KEY manquante' })
     };
   }
   if (!i && !t && !s) {
@@ -28,7 +37,19 @@ exports.handler = async (event) => {
     };
   }
 
-  const params = new URLSearchParams({ apikey: process.env.OMDB_KEY });
+  if ([i, t, s].filter(Boolean).length !== 1 ||
+      (i && !/^tt\d{5,12}$/.test(i)) ||
+      ((t || s) && (t || s).trim().length > 120) ||
+      (y && !/^\d{4}$/.test(y)) ||
+      (type && type !== 'movie' && type !== 'series')) {
+    return {
+      statusCode: 400,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ Response: 'False', Error: 'Paramètres OMDb invalides' })
+    };
+  }
+
+  const params = new URLSearchParams({ apikey: process.env.OMDB_API_KEY });
   if (i) params.set('i', i);
   else {
     params.set(t ? 't' : 's', t || s);

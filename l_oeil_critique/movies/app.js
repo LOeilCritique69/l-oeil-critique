@@ -630,7 +630,7 @@
                 <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
                 <span class="bar-val">${info.count}${avg}</span>
               </div>`;
-          }).join("") : '<p class="cal-modal-sub">Lance lb.py avec OMDB_KEY pour afficher les réalisateurs.</p>'}
+          }).join("") : '<p class="cal-modal-sub">Relance la mise à jour des métadonnées pour afficher les réalisateurs.</p>'}
         </div>
       </article>
 
@@ -645,7 +645,7 @@
                 <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
                 <span class="bar-val">${c}</span>
               </div>`;
-          }).join("") : '<p class="cal-modal-sub">Lance lb.py avec OMDB_KEY pour afficher les genres.</p>'}
+          }).join("") : '<p class="cal-modal-sub">Relance la mise à jour des métadonnées pour afficher les genres.</p>'}
         </div>
       </article>`;
   }

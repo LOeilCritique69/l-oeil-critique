@@ -246,7 +246,6 @@
          ====================================================================== */
       const CONFIG = {
         GAS_URL: "https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec",
-        OMDB_KEY: "23538300",
         SCHEDULE_CACHE_KEY: "calendrier_sorties_cache_v7",
         VISUALS_KEY: "loeil_visuels_v1",            // partagé avec la page calendrier
         VISUALS_MISS_TTL: 24 * 60 * 60 * 1000,      // un titre introuvable n'est pas re-cherché pendant 24 h
@@ -473,7 +472,9 @@
                 if (found) poster = "https://image.tmdb.org/t/p/w500" + found.poster_path;
               }
               if (!poster) {
-                const o = await fetch("https://www.omdbapi.com/?" + new URLSearchParams({ apikey: CONFIG.OMDB_KEY, t: base, y: year }));
+                const omdbParams = new URLSearchParams({ t: base });
+                if (year) omdbParams.set("y", year);
+                const o = await fetch("/.netlify/functions/poster?" + omdbParams);
                 if (checkStatus(o)) {
                   const od = await o.json();
                   if (od.Response === "True" && od.Poster && od.Poster !== "N/A") poster = od.Poster;
