@@ -481,16 +481,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const normalizedQuery = normalizeText(query);
+    const compactQuery = normalizedQuery.replace(/\s+/g, "");
+    const isTierListQuery = compactQuery === "tierlist";
+    const matchesQuery = (value) => {
+      const normalizedValue = normalizeText(value);
+      return normalizedValue.includes(normalizedQuery) ||
+        normalizedValue.replace(/\s+/g, "").includes(compactQuery);
+    };
 
     const filtered = articlesIndex
       .filter((a) => {
         if (!a || typeof a.title !== "string") return false;
-        const titleMatch = normalizeText(a.title).includes(normalizedQuery);
-        const typeMatch = a.type && normalizeText(a.type).includes(normalizedQuery);
-        const descMatch = a.description && normalizeText(a.description).includes(normalizedQuery);
+        const titleMatch = matchesQuery(a.title);
+        const typeMatch = a.type && matchesQuery(a.type);
+        const descMatch = a.description && matchesQuery(a.description);
         return titleMatch || typeMatch || descMatch;
       })
-      .slice(0, 10);
+      .sort((a, b) => isTierListQuery ? Number(b.type === "Tier list") - Number(a.type === "Tier list") : 0)
+      .slice(0, isTierListQuery ? 15 : 10);
 
     if (filtered.length === 0) {
       resultsContainer.innerHTML = '<div class="search-empty">Aucun résultat pour cette recherche.</div>';

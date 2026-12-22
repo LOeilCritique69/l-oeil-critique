@@ -198,18 +198,24 @@ def clean_title(raw_title):
 # =========================================================
 # AJOUT D'UN ARTICLE OU D'UNE PAGE
 # =========================================================
-def parse_html_file(file_path, url_base, item_type, include_rating=False, fallback_image=None):
+def parse_html_file(file_path, url_base, item_type, include_rating=False, fallback_image=None, search_aliases=None):
     with open(file_path, "r", encoding="utf-8") as f:
         soup = BeautifulSoup(f, "html.parser")
 
     title_tag = soup.find("title")
     raw_title = title_tag.get_text(strip=True) if title_tag else os.path.basename(file_path).replace(".html", "")
+    if item_type == "Tier list":
+        heading = soup.find("h1")
+        if heading:
+            raw_title = heading.get_text(" ", strip=True)
     title = clean_title(raw_title)
 
     raw_img = extract_image(soup) or fallback_image
     image = normalize_image_path(raw_img)
     date = extract_date(soup)
     description = extract_description(soup)
+    if search_aliases:
+        description = " ".join(part for part in [description, *search_aliases] if part).strip()
     author = extract_author(soup)
     rating = extract_rating(soup) if include_rating else None
 
@@ -289,6 +295,44 @@ for page in EXTRA_PAGES:
         include_rating=False,
         fallback_image=page.get("image", DEFAULT_LOGO)
     )
+
+
+# =========================================================
+# TIER LISTS (index + pages individuelles)
+# =========================================================
+TIER_LIST_INDEX = os.path.join("l_oeil_critique", "pages", "tier-lists.html")
+TIER_LIST_DIR = os.path.join("l_oeil_critique", "pages", "tier-list")
+tier_list_aliases = {}
+
+if os.path.exists(TIER_LIST_INDEX):
+    with open(TIER_LIST_INDEX, "r", encoding="utf-8") as f:
+        tier_index_soup = BeautifulSoup(f, "html.parser")
+    for card in tier_index_soup.select("a.tierlist-card"):
+        href = card.get("href", "")
+        heading = card.find("h2")
+        if href and heading:
+            tier_list_aliases[os.path.basename(href)] = heading.get_text(" ", strip=True)
+
+    parse_html_file(
+        TIER_LIST_INDEX,
+        "/l_oeil_critique/pages/tier-lists.html",
+        "Tier list",
+        fallback_image=DEFAULT_LOGO,
+        search_aliases=["tierlist"]
+    )
+
+if os.path.isdir(TIER_LIST_DIR):
+    for file_name in sorted(os.listdir(TIER_LIST_DIR)):
+        if not file_name.endswith(".html"):
+            continue
+        file_path = os.path.join(TIER_LIST_DIR, file_name)
+        parse_html_file(
+            file_path,
+            f"/l_oeil_critique/pages/tier-list/{file_name}",
+            "Tier list",
+            fallback_image=DEFAULT_LOGO,
+            search_aliases=["tierlist", tier_list_aliases.get(file_name, "")]
+        )
 
 
 # =========================================================
