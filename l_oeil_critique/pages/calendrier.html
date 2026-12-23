@@ -3444,7 +3444,7 @@ body.oc-film-player-open{overflow:hidden}
 .cal-insights__head .cal-eyebrow{margin:0 0 .45rem;color:var(--cal-brass-light)}
 .cal-insights__head h2{margin:0;color:var(--cal-text);font:500 clamp(1.55rem,3vw,2.25rem)/1 var(--cal-display);letter-spacing:-.03em}
 .cal-insights__head p:not(.cal-eyebrow){max-width:660px;margin:.45rem 0 0;color:var(--cal-muted);font-size:.76rem;line-height:1.55}
-.cal-insights__grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem;align-items:stretch}
+.cal-insights__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;align-items:stretch}
 .insight-box{min-width:0;padding:.85rem .82rem;background:rgba(7,8,12,.54);border:1px solid var(--cal-line)}
 .insight-box__head{display:flex;justify-content:space-between;align-items:baseline;gap:.45rem;padding-bottom:.55rem;margin-bottom:.6rem;border-bottom:1px solid var(--cal-line)}
 .insight-box__head h3{margin:0;color:var(--cal-text);font:500 .92rem/1.2 var(--cal-display)}
@@ -3520,7 +3520,7 @@ body.oc-film-player-open{overflow:hidden}
 
 <section class="cal-insights" id="cal-insights" aria-label="Mon programme personnel" hidden>
   <div class="cal-insights__head">
-    <div><p class="cal-eyebrow">L’ŒIL CRITIQUE / ESPACE PERSONNEL</p><h2>Mon programme</h2><p>Une lecture plus personnelle des sorties : ce que je surveille, ce qui arrive et ce que je dois rattraper.</p></div>
+    <div><p class="cal-eyebrow">L’ŒIL CRITIQUE / ESPACE PERSONNEL</p><h2>Mon programme</h2><p>Une lecture plus personnelle des sorties : ce que je surveille et ce qui arrive.</p></div>
     <button type="button" class="cal-share" id="shareFilters">Partager ma sélection ↗</button>
   </div>
   <div class="cal-insights__grid" id="insightsGrid"></div>
@@ -4171,17 +4171,75 @@ function nbActive(){return(platform!=="TOUS")+(rythme!=="TOUS")+(vuF!=="TOUS")+(
 function syncFiltersToUrl(){
   const p=new URLSearchParams();if(term.trim())p.set("q",term.trim());cats.forEach(c=>p.append("cat",c));if(period!=="avenir")p.set("period",period);if(view!=="agenda")p.set("view",view);if(platform!=="TOUS")p.set("platform",platform);if(rythme!=="TOUS")p.set("rythme",rythme);if(vuF!=="TOUS")p.set("vu",vuF);if(!useFR)p.set("fr","0");if(onlyFav)p.set("fav","1");const query=p.toString(),next=location.pathname+(query?"?"+query:"")+location.hash;if(location.pathname+location.search+location.hash!==next)history.replaceState(null,"",next);
 }
-function insightItemHTML(it,meta){return`<button type="button" class="insight-item" data-insight-id="${it._id}"><span class="insight-thumb lz ${kc(it.categorie)}" data-id="${it._id}"><span>${emoji(it.categorie)}</span></span><span class="insight-copy"><b>${esc(it.propre)}</b><small>${esc(meta||dateLabel(it))}</small></span></button>`}
-function insightBoxHTML(title,count,desc,items,empty){return`<section class="insight-box"><div class="insight-box__head"><h3>${title}</h3><span>${count}</span></div><p class="insight-box__desc">${desc}</p><div class="insight-list">${items.length?items.map(x=>insightItemHTML(x.it,x.meta)).join(""):`<p class="insight-empty">${empty}</p>`}</div></section>`}
+function insightContext(it){
+  const tags=[...String(it.titre||"").matchAll(/\\[([^\\]]+)\\]/g)]
+    .map(m=>m[1].trim())
+    .filter(tag=>/\\b(saison|season|partie|part|cour|arc|volume|vol\\.?|s\\d+)\\b/i.test(tag));
+  return [...new Set(tags)].join(" · ");
+}
+function uniqueInsightItems(items){
+  const seen=new Set();
+  return items.filter(it=>{
+    const key=favKey(it);
+    if(seen.has(key))return false;
+    seen.add(key);
+    return true;
+  });
+}
+function insightItemHTML(it,meta){
+  const context=insightContext(it);
+  const detail=[meta||dateLabel(it),context].filter(Boolean).join(" · ");
+  return `<button type="button" class="insight-item" data-insight-id="${it._id}"><span class="insight-thumb lz ${kc(it.categorie)}" data-id="${it._id}"><span>${emoji(it.categorie)}</span></span><span class="insight-copy"><b>${esc(it.propre)}</b><small>${esc(detail)}</small></span></button>`;
+}
+function insightBoxHTML(title,count,desc,items,empty){
+  return `<section class="insight-box"><div class="insight-box__head"><h3>${title}</h3><span>${count}</span></div><p class="insight-box__desc">${desc}</p><div class="insight-list">${items.length?items.map(x=>insightItemHTML(x.it,x.meta)).join(""):`<p class="insight-empty">${empty}</p>`}</div></section>`;
+}
 function renderInsights(){
-  const panel=$("cal-insights"),grid=$("insightsGrid");if(!panel||!grid)return;
-  const trackedAll=ITEMS.filter(it=>getWatch(it)).sort((a,b)=>{const aa=getWatch(a),bb=getWatch(b);return (bb.updatedAt||0)-(aa.updatedAt||0)}),tracked=trackedAll.slice(0,4);
-  const weekAll=ITEMS.filter(it=>{const p=eff(it);return p.kind==="jour"&&daysUntil(p.sortKey)>=0&&daysUntil(p.sortKey)<=7}).sort((a,b)=>eff(a).sortKey-eff(b).sortKey),week=weekAll.slice(0,4);
-  const recentAll=ITEMS.filter(it=>recentItems[favKey(it)]&&Date.now()-recentItems[favKey(it)]<=14*864e5).sort((a,b)=>(recentItems[favKey(b)]||0)-(recentItems[favKey(a)]||0)),recent=recentAll.slice(0,4);
-  const backlogAll=trackedAll.filter(it=>{const w=getWatch(it),p=eff(it);return w&&["decouvrir","attente"].includes(w.status)&&p.kind==="jour"&&daysUntil(p.sortKey)<0}),backlog=backlogAll.slice(0,4);
-  const editorialAll=ITEMS.filter(it=>isPinned(it)||(typeof it.note==="number"&&it.note>=8)).sort((a,b)=>(isPinned(b)-isPinned(a))||((b.note||0)-(a.note||0))),editorial=editorialAll.slice(0,4);
-  grid.innerHTML=insightBoxHTML("Ma sélection",trackedAll.length,"Œuvres que tu as choisi de suivre.",tracked.map(it=>({it,meta:WATCH_STATUS[getWatch(it).status]||"Suivi"})),"Ta watchlist est vide. Ouvre une fiche pour ajouter une œuvre.")+insightBoxHTML("Cette semaine",weekAll.length,"Sorties datées dans les sept prochains jours.",week.map(it=>({it,meta:dateLabel(it)})),"Aucune sortie datée sur les sept prochains jours.")+insightBoxHTML("Ajouts récents",recentAll.length,"Nouveautés détectées depuis ton dernier passage sur cet appareil.",recent.map(it=>({it,meta:"Ajout repéré localement"})),"Aucun nouvel ajout détecté. La première visite établit le point de comparaison.")+insightBoxHTML("À rattraper",backlogAll.length,"Œuvres passées que tu n’as pas encore marquées comme vues.",backlog.map(it=>({it,meta:WATCH_STATUS[getWatch(it).status]})),"Rien à rattraper dans ta sélection pour le moment.")+insightBoxHTML("À la une",editorialAll.length,"Œuvres épinglées ou associées à une note élevée dans le calendrier.",editorial.map(it=>({it,meta:isPinned(it)?"Épinglé à la une":`Note : ${it.note}/10`})),"Aucune œuvre mise en avant pour le moment.");
-  panel.hidden=false;lazy(grid);
+  const panel=$("cal-insights"),grid=$("insightsGrid");
+  if(!panel||!grid)return;
+
+  const trackedAll=uniqueInsightItems(ITEMS.filter(it=>getWatch(it)))
+    .sort((a,b)=>(getWatch(b).updatedAt||0)-(getWatch(a).updatedAt||0));
+  const tracked=trackedAll.slice(0,4);
+
+  const weekAll=ITEMS.filter(it=>{
+    const p=eff(it),days=daysUntil(p.sortKey);
+    return p.kind==="jour"&&days>=0&&days<=7;
+  }).sort((a,b)=>eff(a).sortKey-eff(b).sortKey);
+  const week=weekAll.slice(0,4);
+
+  const editorialAll=uniqueInsightItems(ITEMS.filter(it=>isPinned(it)))
+    .sort((a,b)=>{
+      const da=eff(a).sortKey,db=eff(b).sortKey;
+      return (Number.isFinite(da)?da:Infinity)-(Number.isFinite(db)?db:Infinity);
+    });
+  const editorial=editorialAll.slice(0,4);
+
+  grid.innerHTML=
+    insightBoxHTML(
+      "Ma sélection",
+      trackedAll.length,
+      "Œuvres que tu as choisi de suivre.",
+      tracked.map(it=>({it,meta:WATCH_STATUS[getWatch(it).status]||"Suivi"})),
+      "Ta watchlist est vide. Ouvre une fiche pour ajouter une œuvre."
+    )+
+    insightBoxHTML(
+      "Cette semaine",
+      weekAll.length,
+      "Sorties datées dans les sept prochains jours.",
+      week.map(it=>({it,meta:dateLabel(it)})),
+      "Aucune sortie datée sur les sept prochains jours."
+    )+
+    insightBoxHTML(
+      "À la une",
+      editorialAll.length,
+      "Œuvres que tu as explicitement épinglées depuis leur fiche.",
+      editorial.map(it=>({it,meta:dateLabel(it)})),
+      "Épingle une œuvre depuis sa fiche pour la retrouver ici."
+    );
+
+  panel.hidden=false;
+  lazy(grid);
 }
 function render(){
   syncFiltersToUrl();
