@@ -31,7 +31,98 @@
 <link href="../../css/chef_d_oeuvre.css" rel="stylesheet"/>
 <link href="../../css/list-pages.css" rel="stylesheet">
 <script async="" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4853981456641483"></script>
-</link></link></link></link><meta content="Tier List Marvel — Tout l'Univers – L'Œil Critique" property="og:title"/><meta content="Critiques/Tier Lists/Marvel" property="og:description"/><meta content="/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg" property="og:image"/><meta content="website" property="og:type"/><meta content="fr_FR" property="og:locale"/><meta content="summary_large_image" name="twitter:card"/><meta content="https://www.l-oeil-critique.com/pages/tier-list/mcu.html" property="og:url"/><link href="https://www.l-oeil-critique.com/pages/tier-list/mcu.html" rel="canonical"/></head>
+</link></link></link></link><meta content="Tier List Marvel — Tout l'Univers – L'Œil Critique" property="og:title"/><meta content="Critiques/Tier Lists/Marvel" property="og:description"/><meta content="/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg" property="og:image"/><meta content="website" property="og:type"/><meta content="fr_FR" property="og:locale"/><meta content="summary_large_image" name="twitter:card"/><meta content="https://www.l-oeil-critique.com/pages/tier-list/mcu.html" property="og:url"/><link href="https://www.l-oeil-critique.com/pages/tier-list/mcu.html" rel="canonical"/>
+<style>
+/* Prochainement chez Marvel — extension de la Tier List */
+.marvel-upcoming {
+  --mu-bg: #11151d;
+  --mu-panel: #191f2a;
+  --mu-line: rgba(212,169,73,.28);
+  --mu-gold: #d4a949;
+  width: min(1240px, calc(100% - 2rem));
+  margin: 3.5rem auto 2rem;
+  padding: clamp(1.25rem, 3vw, 2.2rem);
+  color: #f2ede2;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(194,58,67,.12), transparent 42%),
+    linear-gradient(145deg, #151a24, #0d1016);
+  border: 1px solid var(--mu-line);
+  border-top: 2px solid var(--mu-gold);
+}
+.marvel-upcoming__head {
+  display:flex; justify-content:space-between; align-items:flex-end;
+  gap:1rem; flex-wrap:wrap; margin-bottom:1.35rem;
+}
+.marvel-upcoming__eyebrow {
+  margin:0 0 .45rem; color:var(--mu-gold);
+  font:500 .62rem/1.4 monospace; letter-spacing:.16em; text-transform:uppercase;
+}
+.marvel-upcoming h2 {
+  margin:0; color:#f2ede2; font:500 clamp(1.8rem,4vw,2.7rem)/1 'Bebas Neue',sans-serif;
+  letter-spacing:.035em;
+}
+.marvel-upcoming__intro {
+  max-width:540px; margin:.65rem 0 0; color:rgba(242,237,226,.68);
+  font-size:.88rem; line-height:1.6;
+}
+.marvel-upcoming__calendar {
+  display:inline-flex; align-items:center; gap:.5rem; padding:.7rem .9rem;
+  border:1px solid var(--mu-line); color:#edd082; text-decoration:none;
+  font:500 .65rem/1.2 monospace; letter-spacing:.07em; text-transform:uppercase;
+  transition:background .2s,border-color .2s;
+}
+.marvel-upcoming__calendar:hover { background:rgba(212,169,73,.1); border-color:var(--mu-gold); }
+.marvel-upcoming__grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:1rem;
+}
+.marvel-release {
+  min-width:0; overflow:hidden; background:var(--mu-panel);
+  border:1px solid rgba(242,237,226,.09); transition:transform .2s,border-color .2s;
+}
+.marvel-release:hover { transform:translateY(-3px); border-color:var(--mu-gold); }
+.marvel-release__poster {
+  position:relative; aspect-ratio:2/3; overflow:hidden;
+  display:grid; place-items:center; background:#222936;
+}
+.marvel-release__poster img { width:100%; height:100%; object-fit:cover; display:block; }
+.marvel-release__poster-fallback {
+  padding:1rem; color:rgba(242,237,226,.42); text-align:center;
+  font:500 1.2rem/1.2 'Bebas Neue',sans-serif; letter-spacing:.08em;
+}
+.marvel-release__type {
+  position:absolute; left:.65rem; top:.65rem; padding:.32rem .48rem;
+  color:#f2ede2; background:rgba(11,12,16,.82); border:1px solid rgba(212,169,73,.45);
+  font:500 .55rem/1 monospace; letter-spacing:.1em; text-transform:uppercase;
+}
+.marvel-release__body { padding:.85rem .9rem .95rem; }
+.marvel-release__title {
+  margin:0; color:#f2ede2; font:500 1.1rem/1.2 'Roboto',sans-serif;
+}
+.marvel-release__date {
+  margin:.48rem 0 0; color:#edd082; font:500 .68rem/1.4 monospace;
+}
+.marvel-release__countdown {
+  margin:.35rem 0 0; color:rgba(242,237,226,.55); font:400 .6rem/1.4 monospace;
+}
+.marvel-upcoming__status {
+  padding:1.2rem; color:rgba(242,237,226,.65); background:rgba(255,255,255,.025);
+  border:1px dashed rgba(242,237,226,.15); font-size:.85rem; line-height:1.6;
+}
+.marvel-upcoming__foot {
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem;
+  margin-top:1.2rem; padding-top:.8rem; border-top:1px solid rgba(242,237,226,.09);
+  color:rgba(242,237,226,.42); font:400 .56rem/1.5 monospace;
+}
+@media(max-width:600px) {
+  .marvel-upcoming { width:calc(100% - 1rem); padding:1rem; margin-top:2.5rem; }
+  .marvel-upcoming__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+  .marvel-release__body { padding:.65rem; }
+  .marvel-release__title { font-size:.92rem; }
+  .marvel-upcoming__calendar { width:100%; justify-content:center; }
+}
+</style>
+
+</head>
 <body class="lp-page">
 <main>
 <div class="list-page-header">
@@ -84,11 +175,12 @@
 <div class="tier-item" data-title="Black Panther" data-year="2018"></div>
 <div class="tier-item" data-title="Black Panther: Wakanda Forever" data-year="2022"></div>
 <div class="tier-item" data-title="Deadpool &amp; Wolverine" data-year="2024"></div>
-<div class="tier-item" data-label="Les 4 Fantastiques et le Surfer d'Argent (2007)" data-title="Fantastic 4: Rise of the Silver Surfer" data-year="2007"></div>
+<div class="tier-item" data-label="Les 4 Fantastiques et le Surfer d'Argent (2007)" data-title="Fantastic 4: Rise of the Silver Surfer" data-year="2007" data-imdb="tt0486576"></div>
 <div class="tier-item" data-title="Deadpool" data-year="2016"></div>
 <div class="tier-item" data-title="Deadpool 2" data-year="2018"></div>
 <div class="tier-item" data-title="The Amazing Spider-Man" data-year="2012"></div>
-<div class="tier-item" data-title="Vision Quest" data-type="series" data-year="2026"></div>
+<div class="tier-item" data-title="Avengers: Doomsday" data-year="2026"></div>
+<div class="tier-item" data-title="Vision Quest" data-type="series" data-year="2026" data-imdb="tt23112594"></div>
 <div class="tier-item" data-title="X-Men: Days of Future Past" data-year="2014"></div>
 <div class="tier-item" data-label="Marvel's Agents of S.H.I.E.L.D. (2013)" data-title="Agents of S.H.I.E.L.D." data-type="series" data-year="2013"></div>
 <div class="tier-item" data-title="Hawkeye" data-type="series" data-year="2021"></div>
@@ -200,12 +292,233 @@ casser côté fichiers déjà uploadés.
 
 À AJOUTER DÈS SORTIE :
 - Spider-Man: Brand New Day (29 juillet 2026)
-- Avengers: Doomsday (16 décembre 2026)
 - Avengers: Secret Wars (7 mai 2027)
 - Blade (date non annoncée)
 =====================================================================
 -->
+
+<section class="marvel-upcoming" id="marvel-upcoming" aria-labelledby="marvel-upcoming-title">
+  <div class="marvel-upcoming__head">
+    <div>
+      <p class="marvel-upcoming__eyebrow">Le prochain chapitre</p>
+      <h2 id="marvel-upcoming-title">Prochainement chez Marvel</h2>
+      <p class="marvel-upcoming__intro">Les prochains films et séries Marvel recensés dans le calendrier de L’Œil Critique.</p>
+    </div>
+    <a class="marvel-upcoming__calendar" href="../calendrier.html">Voir le calendrier complet <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="marvel-upcoming__status" id="marvel-upcoming-status" role="status" aria-live="polite">
+    Récupération des prochaines sorties Marvel…
+  </div>
+  <div class="marvel-upcoming__grid" id="marvel-upcoming-grid"></div>
+  <div class="marvel-upcoming__foot">
+    <span>DONNÉES ISSUES DU CALENDRIER L’ŒIL CRITIQUE</span>
+    <span id="marvel-upcoming-updated">ACTUALISATION AUTOMATIQUE</span>
+  </div>
+</section>
+
 </main>
+
+<script>
+(() => {
+  "use strict";
+  const API = "https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec";
+  const grid = document.getElementById("marvel-upcoming-grid");
+  const status = document.getElementById("marvel-upcoming-status");
+  const updated = document.getElementById("marvel-upcoming-updated");
+  if (!grid || !status) return;
+
+  const MARVEL = /\b(marvel|avengers|spider[\s-]?man|venom|morbius|kraven|deadpool|wolverine|ghost[\s-]?rider|x[\s-]?men|fantastic four|quatre fantastiques|daredevil|punisher|vision quest|wonder man|blade|thunderbolts|captain america|ironheart|black panther|doctor strange|thor|guardians of the galaxy|gardiens de la galaxie|moon knight|hawkeye|ms\.?\s?marvel|agatha|echo|what if|your friendly neighborhood spider)\b/i;
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  function releaseDate(item) {
+    const raw = item.isoDate || "";
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+      const d = new Date(raw.slice(0,10) + "T12:00:00");
+      if (!Number.isNaN(d.getTime())) return d;
+    }
+    if (item.annee && item.mois && item.jour) {
+      const d = new Date(Number(item.annee), Number(item.mois)-1, Number(item.jour), 12);
+      if (!Number.isNaN(d.getTime())) return d;
+    }
+    if (item.annee && item.mois) {
+      const d = new Date(Number(item.annee), Number(item.mois)-1, 15, 12);
+      if (!Number.isNaN(d.getTime())) return d;
+    }
+    if (item.annee) return new Date(Number(item.annee), 11, 31, 12);
+    return null;
+  }
+  function dateText(item, date) {
+    if (item.dateFormatee) return item.dateFormatee;
+    if (!date) return "Date à confirmer";
+    const precision = item.jour || item.isoDate ? {day:"numeric",month:"long",year:"numeric"} :
+      item.mois ? {month:"long",year:"numeric"} : {year:"numeric"};
+    return new Intl.DateTimeFormat("fr-FR", precision).format(date);
+  }
+  function countdown(date) {
+    if (!date) return "Date non communiquée";
+    const days = Math.ceil((date.getTime() - today.getTime()) / 86400000);
+    if (days === 0) return "Sortie aujourd’hui";
+    if (days === 1) return "Sortie demain";
+    if (days > 1) return "J-" + days;
+    return "Déjà sorti";
+  }
+  function isUpcoming(item, date) {
+    if (item.statutTemps === "past") return false;
+    if (item.statutTemps === "future" || item.statutTemps === "today" || item.statutTemps === "indetermine") return true;
+    return !date || date >= today;
+  }
+  function kind(item) {
+    const cat = String(item.categorie || "").toLowerCase();
+    return /série|series/.test(cat) ? "Série" : "Film";
+  }
+  function posterUrl(item) {
+    return /^https?:\/\//i.test(item.affiche || "") ? item.affiche : "";
+  }
+  function searchTitle(title) {
+    return String(title || "")
+      .replace(/\s*\((?:19|20)\d{2}\)\s*$/, "")
+      .replace(/\s*[:\-–]?\s*(?:season|saison)\s*\d+.*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  const posterCache = new Map();
+  async function tmdbRequest(path, extra = {}) {
+    const params = new URLSearchParams({path, language:"fr-FR", ...extra});
+    const response = await fetch("/.netlify/functions/tmdb?" + params.toString(), {cache:"force-cache"});
+    if (!response.ok) throw new Error("TMDB HTTP " + response.status);
+    return response.json();
+  }
+  async function findPoster(item) {
+    const direct = posterUrl(item);
+    if (direct) return direct;
+
+    const originalTitle = String(item.titrePropre || item.titre || "");
+    const title = searchTitle(originalTitle);
+    if (!title) return "";
+    const cacheKey = `${title.toLowerCase()}|${kind(item)}`;
+    if (posterCache.has(cacheKey)) return posterCache.get(cacheKey);
+
+    const task = (async () => {
+      try {
+        // Identifiant TMDB officiel de Daredevil: Born Again : la recherche textuelle
+        // peut échouer lorsque le calendrier ajoute « Saison 3 » au titre.
+        if (/daredevil\s*:\s*born again/i.test(originalTitle)) {
+          const detail = await tmdbRequest("tv/202555");
+          if (detail.poster_path) return "https://image.tmdb.org/t/p/w500" + detail.poster_path;
+        }
+
+        const queries = [...new Set([title, title.replace(/\s*:\s*/g, " "), originalTitle])];
+        const expected = kind(item) === "Série" ? "tv" : "movie";
+        for (const query of queries) {
+          const data = await tmdbRequest("search/multi", {query, include_adult:"false"});
+          const results = (data.results || []).filter(x =>
+            (x.media_type === "movie" || x.media_type === "tv") && x.poster_path
+          );
+          const match = results.find(x => x.media_type === expected) || results[0];
+          if (match) return "https://image.tmdb.org/t/p/w500" + match.poster_path;
+        }
+        return "";
+      } catch (error) {
+        console.warn("[Marvel poster TMDB]", originalTitle, error);
+        return "";
+      }
+    })();
+    posterCache.set(cacheKey, task);
+    return task;
+  }
+  function render(items) {
+    const list = items
+      .map(item => ({item, date:releaseDate(item)}))
+      .filter(x => MARVEL.test(String(x.item.titrePropre || x.item.titre || "")))
+      .filter(x => /film|s[ée]rie|series/i.test(String(x.item.categorie || "")))
+      .filter(x => isUpcoming(x.item, x.date))
+      .sort((a,b) => (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity))
+      .slice(0, 12);
+
+    if (!list.length) {
+      status.textContent = "Aucune sortie Marvel à venir n’a été trouvée dans le calendrier pour le moment.";
+      return;
+    }
+    status.hidden = true;
+    grid.innerHTML = list.map(({item,date}) => {
+      const title = item.titrePropre || item.titre || "Sortie Marvel";
+      const poster = posterUrl(item);
+      const img = poster
+        ? `<img src="${esc(poster)}" alt="Affiche de ${esc(title)}" loading="lazy">`
+        : `<span class="marvel-release__poster-fallback">MARVEL STUDIOS</span>`;
+      return `<article class="marvel-release" data-marvel-title="${esc(title)}">
+        <div class="marvel-release__poster" data-poster-pending="${poster ? "false" : "true"}">${img}<span class="marvel-release__type">${kind(item)}</span></div>
+        <div class="marvel-release__body">
+          <h3 class="marvel-release__title">${esc(title)}</h3>
+          <p class="marvel-release__date">${esc(dateText(item,date))}</p>
+          <p class="marvel-release__countdown">${esc(countdown(date))}</p>
+        </div>
+      </article>`;
+    }).join("");
+
+    // Le calendrier complète les affiches absentes de l'API via son proxy TMDB.
+    list.forEach(({item}, index) => {
+      if (posterUrl(item)) return;
+      const posterBox = grid.children[index]?.querySelector(".marvel-release__poster");
+      if (!posterBox) return;
+      findPoster(item).then(url => {
+        if (!url || !posterBox.isConnected) return;
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = "Affiche de " + (item.titrePropre || item.titre || "la sortie Marvel");
+        image.loading = "lazy";
+        image.onerror = () => image.remove();
+        posterBox.querySelector(".marvel-release__poster-fallback")?.remove();
+        posterBox.prepend(image);
+      });
+    });
+  }
+
+  async function load() {
+    try {
+      const url = new URL(API);
+      url.searchParams.set("format","json");
+      url.searchParams.set("_t",Date.now());
+      let data;
+      try {
+        const response = await fetch(url.toString(), {cache:"no-store"});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        data = await response.json();
+      } catch (fetchError) {
+        data = await new Promise((resolve, reject) => {
+          const callback = "marvelCalendar_" + Date.now();
+          const script = document.createElement("script");
+          const cleanup = () => { delete window[callback]; script.remove(); };
+          window[callback] = payload => { cleanup(); resolve(payload); };
+          url.searchParams.set("callback", callback);
+          script.src = url.toString();
+          script.onerror = () => { cleanup(); reject(fetchError); };
+          const timeout = setTimeout(() => { cleanup(); reject(fetchError); }, 12000);
+          const done = window[callback];
+          window[callback] = payload => { clearTimeout(timeout); done(payload); };
+          document.head.appendChild(script);
+        });
+      }
+      if (!data || !Array.isArray(data.items)) throw new Error("Réponse calendrier invalide");
+      render(data.items);
+      if (data.updated) {
+        const d = new Date(data.updated);
+        updated.textContent = "CALENDRIER MIS À JOUR LE " + new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short"}).format(d);
+      }
+    } catch (error) {
+      status.textContent = "Impossible de charger les sorties depuis le calendrier. Réessaie plus tard ou consulte directement le calendrier complet.";
+      console.error("[Marvel upcoming]", error);
+    }
+  }
+  load();
+  window.setInterval(load, 180000);
+})();
+</script>
+
 <script defer="" src="../../assets/js/tier-posters.js"></script>
 <script src="../../assets/js/main.js"></script>
 <script src="../../assets/js/header.js"></script>
