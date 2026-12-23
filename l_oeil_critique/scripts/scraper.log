@@ -2690,3 +2690,37 @@ Call log:
 2026-12-22 23:45:15,032 [INFO] 1/1 propositions envoyées vers Google Sheet
 2026-12-22 23:45:15,032 [INFO] Sauvegarde du log (1003 identifiants)
 2026-12-22 23:45:15,033 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-23 05:20:20,560 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-23 05:20:20,575 [INFO] 1003 identifiants chargés depuis le log
+2026-12-23 05:20:20,968 [INFO] Scraping CineHorizons…
+2026-12-23 05:20:22,800 [INFO] Scraping Allociné (films)…
+2026-12-23 05:20:23,958 [INFO] Allociné (film) : Werwulf : La Bête Maudite
+2026-12-23 05:20:24,821 [INFO] Allociné (film) : Le Procès
+2026-12-23 05:20:25,564 [INFO] Allociné (film) : The Education Of Jane Cumming
+2026-12-23 05:20:26,413 [INFO] Scraping Allociné (séries)…
+2026-12-23 05:20:26,906 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-23 05:20:27,079 [INFO] TMDb (movie/upcoming) : River [BA du 2026-12-03]
+2026-12-23 05:20:27,121 [INFO] TMDb (movie/upcoming) : Méli-Mélo [BA du 2026-12-16]
+2026-12-23 05:20:27,476 [INFO] TMDb (movie/upcoming) : 7h40 ce matin-là [BA du 2026-12-07]
+2026-12-23 05:20:27,522 [INFO] TMDb (movie/upcoming) : La Troisième nuit [BA du 2026-11-23]
+2026-12-23 05:20:27,686 [INFO] TMDb (movie/upcoming) : Bourreau des coeurs [BA du 2026-12-21]
+2026-12-23 05:20:27,759 [INFO] TMDb (movie/upcoming) : Le Temps des Animaux [BA du 2026-12-14]
+2026-12-23 05:20:27,802 [INFO] TMDb (movie/upcoming) : Ceux qui tiennent la laisse [BA du 2026-12-21]
+2026-12-23 05:20:28,325 [INFO] Scraping YouTube RSS…
+2026-12-23 05:20:37,721 [WARNING] Échec après 3 tentatives (flux @warnerbrosfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCZ0o1IeuSSceEixZbSATWtw
+2026-12-23 05:20:42,170 [WARNING] Échec après 3 tentatives (flux UChbOoefuXz17nioY3sgvZxQ) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UChbOoefuXz17nioY3sgvZxQ
+2026-12-23 05:20:46,559 [WARNING] Échec après 3 tentatives (flux @disneyfr) : 503 Server Error: Service Unavailable for url: https://www.youtube.com/feeds/videos.xml?channel_id=UCakQLdwrxuo0KhJ49Sq2csA
+2026-12-23 05:20:51,656 [INFO] 2 doublons écartés (2 fiches existantes enrichies)
+2026-12-23 05:20:51,656 [INFO] 8 bandes-annonces retenues pour ce run
+2026-12-23 05:20:51,661 [INFO] 209 bandes-annonces écrites dans bande_annonces.json
+2026-12-23 05:21:03,389 [INFO] Proposition Sheet envoyée : Méli-Mélo (20/01/2027 — 🎥 Cinéma)
+2026-12-23 05:21:07,047 [INFO] Proposition Sheet envoyée : Werwulf : La Bête Maudite (06/01/2027 — 🎥 Cinéma)
+2026-12-23 05:21:12,919 [INFO] Proposition Sheet envoyée : 7h40 ce matin-là (20/01/2027 — 🎥 Cinéma)
+2026-12-23 05:21:17,552 [INFO] Proposition Sheet envoyée : Le Procès (23/12/2026 — 🎥 Cinéma)
+2026-12-23 05:21:24,283 [INFO] Proposition Sheet envoyée : Bourreau des coeurs (20/01/2027 — 🎥 Cinéma)
+2026-12-23 05:21:30,316 [INFO] Proposition Sheet envoyée : The Education Of Jane Cumming (23/12/2026 — 🎥 Cinéma)
+2026-12-23 05:21:35,235 [INFO] Proposition Sheet envoyée : Le Temps des Animaux (20/01/2027 — 🎥 Cinéma)
+2026-12-23 05:21:39,528 [INFO] Proposition Sheet envoyée : Ceux qui tiennent la laisse (16/12/2026 — 🎥 Cinéma)
+2026-12-23 05:21:39,529 [INFO] 8/8 propositions envoyées vers Google Sheet
+2026-12-23 05:21:39,530 [INFO] Sauvegarde du log (1019 identifiants)
+2026-12-23 05:21:39,531 [INFO] ==== Fin du script bandes-annonces ====
