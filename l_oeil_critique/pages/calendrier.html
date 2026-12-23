@@ -4172,9 +4172,9 @@ function syncFiltersToUrl(){
   const p=new URLSearchParams();if(term.trim())p.set("q",term.trim());cats.forEach(c=>p.append("cat",c));if(period!=="avenir")p.set("period",period);if(view!=="agenda")p.set("view",view);if(platform!=="TOUS")p.set("platform",platform);if(rythme!=="TOUS")p.set("rythme",rythme);if(vuF!=="TOUS")p.set("vu",vuF);if(!useFR)p.set("fr","0");if(onlyFav)p.set("fav","1");const query=p.toString(),next=location.pathname+(query?"?"+query:"")+location.hash;if(location.pathname+location.search+location.hash!==next)history.replaceState(null,"",next);
 }
 function insightContext(it){
-  const tags=[...String(it.titre||"").matchAll(/\\[([^\\]]+)\\]/g)]
+  const tags=[...String(it.titre||"").matchAll(/\[([^\]]+)\]/g)]
     .map(m=>m[1].trim())
-    .filter(tag=>/\\b(saison|season|partie|part|cour|arc|volume|vol\\.?|s\\d+)\\b/i.test(tag));
+    .filter(tag=>/\b(saison|season|partie|part|cour|arc|volume|vol\.?|s\d+)\b/i.test(tag));
   return [...new Set(tags)].join(" · ");
 }
 function uniqueInsightItems(items){
