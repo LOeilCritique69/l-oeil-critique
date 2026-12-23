@@ -2724,3 +2724,19 @@ Call log:
 2026-12-23 05:21:39,529 [INFO] 8/8 propositions envoyées vers Google Sheet
 2026-12-23 05:21:39,530 [INFO] Sauvegarde du log (1019 identifiants)
 2026-12-23 05:21:39,531 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-23 13:21:01,000 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-23 13:21:01,015 [INFO] 1019 identifiants chargés depuis le log
+2026-12-23 13:21:01,353 [INFO] Scraping CineHorizons…
+2026-12-23 13:21:08,096 [INFO] CineHorizons : 7h40 ce matin-là
+2026-12-23 13:21:12,573 [INFO] Scraping Allociné (films)…
+2026-12-23 13:21:13,021 [INFO] Scraping Allociné (séries)…
+2026-12-23 13:21:15,161 [INFO] Allociné (serie) : La Fiancée du maître des portails (saison 1)
+2026-12-23 13:21:15,981 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-23 13:21:17,683 [INFO] Scraping YouTube RSS…
+2026-12-23 13:21:21,698 [INFO] 1 doublons écartés (0 fiches existantes enrichies)
+2026-12-23 13:21:21,698 [INFO] 1 bandes-annonces retenues pour ce run
+2026-12-23 13:21:21,701 [INFO] 210 bandes-annonces écrites dans bande_annonces.json
+2026-12-23 13:21:30,772 [INFO] Proposition Sheet envoyée : La Fiancée du maître des portails (saison 1) (06/01/2027 — 📺 Série)
+2026-12-23 13:21:30,774 [INFO] 1/1 propositions envoyées vers Google Sheet
+2026-12-23 13:21:30,774 [INFO] Sauvegarde du log (1029 identifiants)
+2026-12-23 13:21:30,775 [INFO] ==== Fin du script bandes-annonces ====
