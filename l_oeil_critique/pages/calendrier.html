@@ -2732,22 +2732,58 @@
 .dr {
   position: fixed;
   z-index: 9998;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(500px, 100%);
-  overflow-y: auto;
+  top: 50%;
+  left: 50%;
+  width: min(780px, calc(100vw - 48px));
+  max-height: min(86vh, 900px);
+  overflow: auto;
   visibility: hidden;
-  transform: translateX(102%);
+  opacity: 0;
+  transform: translate(-50%, -47%) scale(.975);
   background: var(--cal-panel);
-  border-left: 1px solid var(--cal-line-strong);
-  box-shadow: -32px 0 90px rgba(0, 0, 0, 0.6);
-  transition: transform 0.32s var(--cal-ease), visibility 0.32s var(--cal-ease);
+  border: 1px solid var(--cal-line-strong);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, .68);
+  transition: opacity .26s ease, transform .32s var(--cal-ease), visibility .26s ease;
 }
 
 .dr.open {
   visibility: visible;
-  transform: translateX(0);
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Une fiche seule garde une lecture éditoriale large ; plusieurs sorties
+   s'organisent en grille dans la même fenêtre. */
+#db.db-multiple {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+#db.db-multiple .di {
+  min-width: 0;
+  border-right: 1px solid var(--cal-line);
+}
+
+#db.db-multiple .di:nth-child(2n) {
+  border-right: 0;
+}
+
+#db.db-multiple .di:nth-child(n + 3) {
+  border-top: 1px solid var(--cal-line);
+}
+
+#db.db-multiple .dtop {
+  gap: .85rem;
+}
+
+#db.db-multiple .dpo {
+  width: 92px;
+  flex-basis: 92px;
+}
+
+#db.db-multiple .dmb h3 {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
 }
 
 .dh {
@@ -3301,6 +3337,17 @@
   .note {
     text-align: left;
   }
+}
+
+@media (max-width: 620px) {
+  .dr {
+    width: calc(100vw - 20px);
+    max-height: 90dvh;
+  }
+  #db.db-multiple { grid-template-columns: minmax(0, 1fr); }
+  #db.db-multiple .di { border-right: 0; border-top: 1px solid var(--cal-line); }
+  #db.db-multiple .di:first-child { border-top: 0; }
+  #db.db-multiple .dpo { width: 86px; flex-basis: 86px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4068,7 +4115,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOcPlayer()});
 
 /* ═══ Tiroir de détail ═══ */
-function openDrawer(items,title,opts={}){lastFocus=document.activeElement;$("dt").textContent=title;
+function openDrawer(items,title,opts={}){$("db").classList.toggle("db-multiple",items.length>1);lastFocus=document.activeElement;$("dt").textContent=title;
   const rouletteHeader=opts.roulette?`<div class="dr-roulette-bar"><span>🎲 Sélection Soirée ce soir</span><button type="button" id="drReroll">Relancer ↻</button></div>`:"";
   $("db").innerHTML=rouletteHeader+items.map((it,i)=>{
     const initNote=it.note!==null?`⭐ Ma note : ${esc(it.note)}/10`:"";
