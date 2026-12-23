@@ -3392,8 +3392,26 @@
 }
 
 /* ═══ Lecteur cinéma L’Œil Critique ═══ */
-.oc-film-player{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:clamp(12px,3vw,34px);background:rgba(3,4,7,.88);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
-.oc-film-player.is-open{opacity:1;visibility:visible}
+.oc-film-player {
+  position: fixed;
+  inset: 0;
+  z-index: 100500;
+  display: none;
+  place-items: center;
+  padding: clamp(12px, 3vw, 34px);
+  background: rgba(3, 4, 7, .88);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.oc-film-player.is-open {
+  display: grid;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
 .oc-film-player__backdrop{position:absolute;inset:0;cursor:pointer}
 .oc-film-player__panel{position:relative;z-index:1;width:min(1120px,100%);max-height:calc(100dvh - 34px);overflow:auto;background:linear-gradient(145deg,#171a22,#0b0d12 68%);border:1px solid rgba(212,169,73,.42);box-shadow:0 28px 100px #000b,0 0 70px rgba(212,169,73,.08);transform:translateY(14px) scale(.985);transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .oc-film-player.is-open .oc-film-player__panel{transform:none}
@@ -3415,8 +3433,58 @@
 .oc-film-player__ad-label{display:block;margin-bottom:9px;color:#9298a5;font:500 .52rem/1.3 var(--cal-mono,monospace);letter-spacing:.16em;text-transform:uppercase}
 .oc-film-player__ad ins.adsbygoogle{display:block;min-height:90px;width:100%}
 body.oc-film-player-open{overflow:hidden}
-@media(max-width:620px){.oc-film-player{padding:0;align-items:end}.oc-film-player__panel{width:100%;max-height:92dvh;border-left:0;border-right:0;border-bottom:0}.oc-film-player__close{top:9px;right:9px;width:40px;height:40px}.oc-film-player__details{padding:15px 58px 15px 15px;gap:12px}.oc-film-player__poster{width:52px;height:76px}.oc-film-player__actions{padding:0 15px 16px}.oc-film-player__external{flex:1;justify-content:center}.oc-film-player__ad{margin:0 15px 15px;padding:11px 10px 12px;min-height:100px}}
+@media(max-width:620px){.oc-film-player{padding:0;align-items:end}.oc-film-player__panel{width:100%;max-height:92dvh;border-left:0;border-right:0;border-bottom:0}.oc-film-player__close{top:9px;right:9px;width:40px;height:40px}.oc-film-player__details{padding:15px 58px 15px 15px;gap:12px}.oc-film-player__poster{width:52px;height:76px}.oc-film-player__actions{padding:0 15px 16px}.oc-film-player__external{flex:1;justify-content:center}.oc-film-player__ad{margin:0 15px 16px;padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){.oc-film-player,.oc-film-player__panel{transition:none}}
+
+
+/* ═══ Espace personnel & calendrier éditorial ═══ */
+.cal-insights{width:min(1340px,calc(100% - 3rem));margin:1.55rem auto 0;padding:1.2rem 1.25rem 1rem;background:linear-gradient(135deg,rgba(212,169,73,.075),rgba(21,24,33,.88) 45%),#111319;border:1px solid var(--cal-line-strong);box-shadow:0 16px 38px rgba(0,0,0,.24)}
+.cal-insights[hidden]{display:none!important}
+.cal-insights__head{display:flex;justify-content:space-between;align-items:end;gap:1.2rem;margin-bottom:1rem}
+.cal-insights__head .cal-eyebrow{margin:0 0 .45rem;color:var(--cal-brass-light)}
+.cal-insights__head h2{margin:0;color:var(--cal-text);font:500 clamp(1.55rem,3vw,2.25rem)/1 var(--cal-display);letter-spacing:-.03em}
+.cal-insights__head p:not(.cal-eyebrow){max-width:660px;margin:.45rem 0 0;color:var(--cal-muted);font-size:.76rem;line-height:1.55}
+.cal-insights__grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem;align-items:stretch}
+.insight-box{min-width:0;padding:.85rem .82rem;background:rgba(7,8,12,.54);border:1px solid var(--cal-line)}
+.insight-box__head{display:flex;justify-content:space-between;align-items:baseline;gap:.45rem;padding-bottom:.55rem;margin-bottom:.6rem;border-bottom:1px solid var(--cal-line)}
+.insight-box__head h3{margin:0;color:var(--cal-text);font:500 .92rem/1.2 var(--cal-display)}
+.insight-box__head span{color:var(--cal-brass-light);font:500 .52rem/1 var(--cal-mono);white-space:nowrap}
+.insight-box__desc{min-height:2.5em;margin:0 0 .55rem;color:var(--cal-muted);font:400 .55rem/1.5 var(--cal-mono)}
+.insight-list{display:grid;gap:.4rem}
+.insight-item{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:.55rem;padding:.38rem;text-align:left;background:rgba(255,255,255,.025);border:1px solid transparent;transition:border-color .18s ease,background .18s ease}
+.insight-item:hover{border-color:var(--cal-line-strong);background:rgba(212,169,73,.07)}
+.insight-thumb{width:34px;height:49px;display:grid;place-items:center;overflow:hidden;background:var(--cal-panel-2) center/cover no-repeat;border-left:2px solid var(--k,var(--cal-brass));color:var(--cal-brass);font-size:.8rem}
+.insight-thumb.ok span{display:none}
+.insight-copy{display:block;min-width:0}
+.insight-copy b{display:block;overflow:hidden;color:var(--cal-text);font:500 .68rem/1.25 var(--cal-body);text-overflow:ellipsis;white-space:nowrap}
+.insight-copy small{display:block;margin-top:.22rem;overflow:hidden;color:var(--cal-muted);font:400 .5rem/1.35 var(--cal-mono);text-overflow:ellipsis;white-space:nowrap}
+.insight-empty{margin:0;padding:.5rem 0;color:var(--cal-muted);font-size:.68rem;line-height:1.5}
+.cal-insights__foot{margin:.8rem 0 0;color:var(--cal-muted);font:400 .52rem/1.5 var(--cal-mono)}
+.cal-share{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:.45rem .7rem;border:1px solid var(--cal-line-strong);background:rgba(212,169,73,.08);color:var(--cal-brass-light);font:500 .55rem/1 var(--cal-mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.cal-share:hover{background:var(--cal-brass);border-color:var(--cal-brass);color:var(--cal-bg)}
+.cal-share--toolbar{min-height:36px}
+.watch-panel{margin-top:1.15rem;padding:.9rem;background:rgba(7,8,12,.65);border:1px solid var(--cal-line-strong)}
+.watch-panel__head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:.7rem}
+.watch-panel__head strong{color:var(--cal-brass-light);font:500 .58rem/1.2 var(--cal-mono);letter-spacing:.12em;text-transform:uppercase}
+.watch-panel__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.watch-field{display:flex;flex-direction:column;gap:.3rem;min-width:0;color:var(--cal-muted);font:500 .52rem/1.3 var(--cal-mono);letter-spacing:.05em;text-transform:uppercase}
+.watch-field select,.watch-field textarea{width:100%;min-width:0;padding:.55rem .6rem;border:1px solid var(--cal-line);background:#0b0c10;color:var(--cal-text);font:400 .72rem/1.45 var(--cal-body);text-transform:none;letter-spacing:normal}
+.watch-field textarea{min-height:64px;resize:vertical}
+.watch-field--wide{grid-column:1/-1}
+.watch-check{display:flex;align-items:center;gap:.45rem;margin-top:.6rem;color:var(--cal-text-soft);font:400 .62rem/1.4 var(--cal-body)}
+.watch-check input{accent-color:var(--cal-brass)}
+.watch-help{margin:.55rem 0 0;color:var(--cal-muted);font:400 .52rem/1.5 var(--cal-mono)}
+.watch-empty-action{padding:.45rem .65rem;border:1px solid var(--cal-velvet);background:var(--cal-velvet-dim);color:var(--cal-velvet-light);font:500 .55rem/1 var(--cal-mono);text-transform:uppercase}
+.related-block,.date-history{margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--cal-line)}
+.related-block h4,.date-history h4{margin:0 0 .55rem;color:var(--cal-brass-light);font:500 .56rem/1.3 var(--cal-mono);letter-spacing:.12em;text-transform:uppercase}
+.related-list{display:flex;flex-wrap:wrap;gap:.4rem}
+.related-list button{max-width:100%;padding:.4rem .55rem;border:1px solid var(--cal-line);color:var(--cal-text-soft);font:400 .6rem/1.35 var(--cal-body);text-align:left}
+.related-list button:hover{border-color:var(--cal-brass);color:var(--cal-brass-light)}
+.date-history p{margin:.25rem 0;color:var(--cal-muted);font:400 .55rem/1.5 var(--cal-mono)}
+.date-history b{color:var(--cal-text-soft);font-weight:500}
+@media(max-width:1100px){.cal-insights__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.cal-insights__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-insights__head{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.cal-insights{width:calc(100% - 1.25rem);padding:.9rem}.cal-insights__grid{grid-template-columns:1fr}.watch-panel__grid{grid-template-columns:1fr}.watch-field--wide{grid-column:auto}.cal-share--toolbar{flex:1 1 100%}}
 
 </style>
 </head>
@@ -3450,11 +3518,20 @@ body.oc-film-player-open{overflow:hidden}
   </div>
 </section>
 
+<section class="cal-insights" id="cal-insights" aria-label="Mon programme personnel" hidden>
+  <div class="cal-insights__head">
+    <div><p class="cal-eyebrow">L’ŒIL CRITIQUE / ESPACE PERSONNEL</p><h2>Mon programme</h2><p>Une lecture plus personnelle des sorties : ce que je surveille, ce qui arrive et ce que je dois rattraper.</p></div>
+    <button type="button" class="cal-share" id="shareFilters">Partager ma sélection ↗</button>
+  </div>
+  <div class="cal-insights__grid" id="insightsGrid"></div>
+  <p class="cal-insights__foot">La watchlist, les notes, les rappels et l’historique sont enregistrés dans ce navigateur. Les ajouts et changements de dates sont détectés localement à partir des données reçues.</p>
+</section>
+
 <main id="main" class="cal-shell">
   <aside class="cal-side" id="side" aria-label="Filtres du calendrier">
     <div class="sh"><span>Affiner la sélection</span><button type="button" class="dx" id="sx" aria-label="Fermer les filtres">✕</button></div>
     <div class="cal-side__head"><strong>Explorer</strong><small>FILTRES / 04</small></div>
-    <div class="fg"><h3>01 — Catégories</h3><div id="cats" role="group" aria-label="Catégories"></div><p class="fav-hint">🍪 Tes favoris sont gardés via les cookies du site : ne les supprime pas si tu veux les conserver.</p></div>
+    <div class="fg"><h3>01 — Catégories</h3><div id="cats" role="group" aria-label="Catégories"></div><p class="fav-hint">🍪 Tes favoris sont gardés via les cookies. La watchlist et les notes sont stockées localement dans ce navigateur.</p></div>
     <div class="fg"><h3>02 — Période</h3><div class="sg" id="per" role="group" aria-label="Période"><button type="button" data-per="avenir">À venir</button><button type="button" data-per="passees">Passées</button><button type="button" data-per="TOUS">Tout</button></div></div>
     <div class="fg"><h3>03 — Suivi</h3><div class="sg" id="vuf" role="group" aria-label="Suivi"><button type="button" data-vu="TOUS">Tout</button><button type="button" data-vu="non">À voir</button><button type="button" data-vu="oui">Vus</button></div></div>
     <div class="fg"><h3>04 — Rythme</h3><div class="sg" id="ryt" role="group" aria-label="Rythme"><button type="button" data-ryt="TOUS">Tous</button><button type="button" data-ryt="unique">Unique</button><button type="button" data-ryt="hebdo">Hebdo</button><button type="button" data-ryt="quotidien">Quoti.</button></div></div>
@@ -3478,6 +3555,7 @@ body.oc-film-player-open{overflow:hidden}
         <button type="button" data-view="affiches">Affiches</button>
         <button type="button" data-view="mois">Mois</button>
       </div>
+      <button type="button" class="cal-share cal-share--toolbar" id="shareFiltersToolbar">Partager ↗</button>
       <button type="button" class="fbtn" id="fbtn">Filtres</button>
     </div>
     <p class="info" id="count" aria-live="polite"></p>
@@ -3649,6 +3727,22 @@ function readFavs(){
 }
 const sp=readPrefs();let onlyFav=false,favs=readFavs();
 const favKey=it=>norm(search_t(it.propre)),isFav=it=>favs.has(favKey(it));
+const WATCH_KEY="loeil_watchlist_v1",KNOWN_KEY="loeil_calendar_known_v1",RECENT_KEY="loeil_calendar_recent_v1",DATE_SNAPSHOT_KEY="loeil_calendar_date_snapshot_v1",DATE_HISTORY_KEY="loeil_calendar_date_history_v1";
+const readLocalObject=key=>{try{const v=JSON.parse(localStorage.getItem(key)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){return{}}};
+let watchlist=readLocalObject(WATCH_KEY),recentItems=readLocalObject(RECENT_KEY),dateSnapshots=readLocalObject(DATE_SNAPSHOT_KEY),dateHistory=Array.isArray(readLocalObject(DATE_HISTORY_KEY).items)?readLocalObject(DATE_HISTORY_KEY).items:[];
+const WATCH_STATUS={decouvrir:"À découvrir",attente:"En attente",vu:"Vu",abandonne:"Abandonné"};
+const getWatch=it=>watchlist[favKey(it)]||null;
+function saveWatchlist(){try{localStorage.setItem(WATCH_KEY,JSON.stringify(watchlist))}catch(e){console.warn("Watchlist non enregistrée : stockage indisponible",e)}}
+function setWatch(it,patch){const key=favKey(it),old=watchlist[key]||{status:it.vu?"vu":"decouvrir",note:"",remind:false,remindedFor:""};watchlist[key]={...old,...patch,updatedAt:Date.now()};saveWatchlist()}
+function removeWatch(it){delete watchlist[favKey(it)];saveWatchlist()}
+function watchPanelHTML(it){const w=getWatch(it);return`<section class="watch-panel" data-watch-panel="${it._id}"><div class="watch-panel__head"><strong>Ma watchlist</strong>${w?`<button class="watch-empty-action" type="button" data-watch-toggle="${it._id}">Retirer de ma sélection</button>`:`<button class="watch-empty-action" type="button" data-watch-toggle="${it._id}">+ Ajouter à ma sélection</button>`}</div>${w?`<div class="watch-panel__grid"><label class="watch-field">Mon suivi<select data-watch-status="${it._id}">${Object.entries(WATCH_STATUS).map(([v,l])=>`<option value="${v}" ${w.status===v?"selected":""}>${l}</option>`).join("")}</select></label><label class="watch-field watch-field--wide">Ma note personnelle<textarea data-watch-note="${it._id}" maxlength="500" placeholder="Pourquoi cette œuvre m'intéresse…">${esc(w.note||"")}</textarea></label></div><label class="watch-check"><input type="checkbox" data-watch-reminder="${it._id}" ${w.remind?"checked":""} ${eff(it).kind!=="jour"?"disabled":""}> Me rappeler la veille de la sortie</label><p class="watch-help">Données privées à ce navigateur. Les rappels fonctionnent uniquement lorsque le calendrier est ouvert et que les notifications sont autorisées.</p>`:`<p class="watch-help">Ajoute cette œuvre pour suivre son statut, prendre une note et activer un rappel navigateur.</p>`}</section>`}
+function datePrecision(it){const p=eff(it);return p.kind==="jour"?"Jour précis indiqué":p.kind==="mois"?"Mois indiqué":p.kind==="saison"?"Saison indiquée":p.kind==="annee"?"Année indiquée":"Date non communiquée"}
+function rawDateLabel(s){return(s.dateFormatee||s.isoDate||s.periode||(s.annee&&s.mois&&s.jour?`${s.jour}/${s.mois}/${s.annee}`:s.annee?String(s.annee):"Date non précisée")).toString()}
+function dateHistoryFor(it){return dateHistory.filter(x=>x.key===favKey(it)).slice(-3).reverse()}
+function renderDateHistory(it){const entries=dateHistoryFor(it);if(!entries.length)return"";return`<section class="date-history"><h4>Historique des dates · détecté sur cet appareil</h4>${entries.map(x=>`<p><b>${new Date(x.at).toLocaleDateString("fr-FR")}</b> · ${esc(x.from)} → ${esc(x.to)}</p>`).join("")}</section>`}
+function platformSearchUrl(it){return"https://www.google.com/search?"+new URLSearchParams({q:`${it.propre} ${it.plateforme} disponibilité officielle`}).toString()}
+function relatedItems(it){return ITEMS.filter(x=>x._id!==it._id&&(it.plateforme&&norm(x.plateforme)===norm(it.plateforme)||x.categorie===it.categorie)).sort((a,b)=>{const sa=(it.plateforme&&norm(a.plateforme)===norm(it.plateforme)?2:0)+(a.categorie===it.categorie?1:0),sb=(it.plateforme&&norm(b.plateforme)===norm(it.plateforme)?2:0)+(b.categorie===it.categorie?1:0);return sb-sa||Math.abs(eff(a).sortKey-eff(it).sortKey)-Math.abs(eff(b).sortKey-eff(it).sortKey)}).slice(0,3)}
+function renderRelated(it){const related=relatedItems(it);return related.length?`<section class="related-block"><h4>À découvrir également</h4><div class="related-list">${related.map(x=>`<button type="button" data-related-id="${x._id}">${esc(x.propre)}</button>`).join("")}</div></section>`:""}
 function saveFavs(){
   const serialized=JSON.stringify([...favs]);
   setCookie(FAVK,serialized);
@@ -3656,6 +3750,7 @@ function saveFavs(){
 }
 function toggleFav(it){const k=favKey(it);favs.has(k)?favs.delete(k):favs.add(k);saveFavs();buildFilters();render()}
 let ITEMS=[],STATS=null,FACETS=null,NEXT_API=null,UPDATED=null,cats=new Set(sp.categories),platform=sp.platform,period=sp.period,view=sp.view,useFR=sp.frenchDates,rythme=sp.rythme,vuF=sp.vu,term="",limit=PAGE,vy=today.getFullYear(),vm=today.getMonth(),lastFocus=null,lastOK=0,loading=null;
+(function readSharedFilters(){const p=new URLSearchParams(location.search);if(p.has("q"))term=p.get("q")||"";if(p.has("cat"))cats=new Set(p.getAll("cat"));if(["avenir","passees","TOUS"].includes(p.get("period")))period=p.get("period");if(["agenda","affiches","mois"].includes(p.get("view")))view=p.get("view");if(p.has("platform"))platform=p.get("platform")||"TOUS";if(["TOUS","unique","hebdo","quotidien"].includes(p.get("rythme")))rythme=p.get("rythme");if(["TOUS","oui","non"].includes(p.get("vu")))vuF=p.get("vu");if(p.has("fr"))useFR=p.get("fr")!=="0";if(p.has("fav"))onlyFav=p.get("fav")==="1"})();
 const savePrefs=()=>{setCookie(PREF,JSON.stringify({categories:[...cats],platform,period,view,frenchDates:useFR,rythme,vu:vuF}),15552000)};
 
 /* ═══ Données (API) ═══ */
@@ -3664,31 +3759,38 @@ function hydrate(raw){
   FACETS=raw.facets||null;
   NEXT_API=raw.prochaineSortie||null;
   UPDATED=raw.updated?Date.parse(raw.updated):null;
+  const knownRaw=(()=>{try{return JSON.parse(localStorage.getItem(KNOWN_KEY)||"null")}catch(e){return null}})();
+  const hadBaseline=Array.isArray(knownRaw),known=new Set(hadBaseline?knownRaw.map(String):[]),nextKnown=[];
+  const nextSnapshots={...dateSnapshots},now=Date.now();
   ITEMS=raw.items.map((s,i)=>{
     const titre=(s.titre||"").toString(),propre=(s.titrePropre||clean(titre)).toString();
     const ryt=RYT[s.rythme]?s.rythme:(/\[quotidien/i.test(titre)?"quotidien":/\[hebdo/i.test(titre)?"hebdo":"unique");
     const isSpecialEvent=/\[(event|evenement|événement|special|spécial)\]/i.test(titre);
-    return{
+    const item={
       _id:i,id:s.id||String(i),titre,propre,
       categorie:s.categorie||"📦 Autre",
       plateforme:(s.plateforme||"").toString(),
-      rythme:ryt,
-      isEvent:isSpecialEvent,
-      vu:s.vu===true||s.vu==="true",
-      lien:safeUrl(s.lien),
-      affiche:safeUrl(s.affiche),
-      note:typeof s.note==="number"?s.note:null,
-      resume:(s.resume||"").toString(),
-      trailer:safeUrl(s.trailer),
-      label:s.dateFormatee||"",
-      jourSemaine:(s.jourSemaine||"").toString(),
+      rythme:ryt,isEvent:isSpecialEvent,vu:s.vu===true||s.vu==="true",
+      lien:safeUrl(s.lien),affiche:safeUrl(s.affiche),note:typeof s.note==="number"?s.note:null,
+      resume:(s.resume||"").toString(),trailer:safeUrl(s.trailer),label:s.dateFormatee||"",
       joursRestants:typeof s.joursRestants==="number"?s.joursRestants:null,
-      statutTemps:(s.statutTemps||"").toString(),
-      urgence:(s.urgence||"").toString(),
-      parsed:parseApi(s),
-      fr:null
+      statutTemps:(s.statutTemps||"").toString(),urgence:(s.urgence||"").toString(),parsed:parseApi(s),fr:null,
+      dateAjout:(s.dateAjout||s.date_ajout||s.createdAt||s.created_at||s.ajouteLe||s.timestamp||"").toString()
     };
+    const stableId=String(item.id);nextKnown.push(stableId);
+    const explicitTime=item.dateAjout?Date.parse(item.dateAjout):NaN;
+    if(Number.isFinite(explicitTime)&&now-explicitTime<=14*864e5&&explicitTime<=now+864e5)recentItems[favKey(item)]=explicitTime;
+    else if(hadBaseline&&!known.has(stableId))recentItems[favKey(item)]=now;
+    const signature=[s.isoDate||"",s.dateFormatee||"",s.periode||"",s.annee||"",s.mois||"",s.jour||"",s.saison||""].join("|");
+    const previous=nextSnapshots[stableId];
+    if(previous&&previous.signature!==signature){dateHistory.push({key:favKey(item),title:item.propre,from:previous.label||"Date non précisée",to:rawDateLabel(s),at:now});}
+    if(signature.replace(/\|/g,"").trim())nextSnapshots[stableId]={signature,label:rawDateLabel(s)};
+    return item;
   }).sort((a,b)=>a.parsed.sortKey-b.parsed.sortKey);
+  try{localStorage.setItem(KNOWN_KEY,JSON.stringify(nextKnown));localStorage.setItem(DATE_SNAPSHOT_KEY,JSON.stringify(nextSnapshots));}catch(e){}
+  recentItems=Object.fromEntries(Object.entries(recentItems).filter(([,t])=>Number.isFinite(+t)&&now-(+t)<=14*864e5).slice(-80));
+  dateHistory=dateHistory.filter(x=>now-(x.at||0)<=180*864e5).slice(-100);
+  try{localStorage.setItem(RECENT_KEY,JSON.stringify(recentItems));localStorage.setItem(DATE_HISTORY_KEY,JSON.stringify({items:dateHistory}))}catch(e){}
 }
 const byId=id=>ITEMS.find(i=>i._id===id),eff=it=>useFR&&it.fr?it.fr:it.parsed;
 const isFuture=it=>{
@@ -4066,7 +4168,23 @@ function renderGrid(){
   $("mfz").innerHTML=fz.length?`<p>Ce mois-ci · jour non précisé (${fz.length})</p><div>${fz.map(it=>`<button type="button" class="zp ${kc(it.categorie)}" data-id="${it._id}"><i></i>${esc(it.propre)}</button>`).join("")}</div>`:""}
 
 function nbActive(){return(platform!=="TOUS")+(rythme!=="TOUS")+(vuF!=="TOUS")+(period!=="avenir")+cats.size+(onlyFav?1:0)}
+function syncFiltersToUrl(){
+  const p=new URLSearchParams();if(term.trim())p.set("q",term.trim());cats.forEach(c=>p.append("cat",c));if(period!=="avenir")p.set("period",period);if(view!=="agenda")p.set("view",view);if(platform!=="TOUS")p.set("platform",platform);if(rythme!=="TOUS")p.set("rythme",rythme);if(vuF!=="TOUS")p.set("vu",vuF);if(!useFR)p.set("fr","0");if(onlyFav)p.set("fav","1");const query=p.toString(),next=location.pathname+(query?"?"+query:"")+location.hash;if(location.pathname+location.search+location.hash!==next)history.replaceState(null,"",next);
+}
+function insightItemHTML(it,meta){return`<button type="button" class="insight-item" data-insight-id="${it._id}"><span class="insight-thumb lz ${kc(it.categorie)}" data-id="${it._id}"><span>${emoji(it.categorie)}</span></span><span class="insight-copy"><b>${esc(it.propre)}</b><small>${esc(meta||dateLabel(it))}</small></span></button>`}
+function insightBoxHTML(title,count,desc,items,empty){return`<section class="insight-box"><div class="insight-box__head"><h3>${title}</h3><span>${count}</span></div><p class="insight-box__desc">${desc}</p><div class="insight-list">${items.length?items.map(x=>insightItemHTML(x.it,x.meta)).join(""):`<p class="insight-empty">${empty}</p>`}</div></section>`}
+function renderInsights(){
+  const panel=$("cal-insights"),grid=$("insightsGrid");if(!panel||!grid)return;
+  const trackedAll=ITEMS.filter(it=>getWatch(it)).sort((a,b)=>{const aa=getWatch(a),bb=getWatch(b);return (bb.updatedAt||0)-(aa.updatedAt||0)}),tracked=trackedAll.slice(0,4);
+  const weekAll=ITEMS.filter(it=>{const p=eff(it);return p.kind==="jour"&&daysUntil(p.sortKey)>=0&&daysUntil(p.sortKey)<=7}).sort((a,b)=>eff(a).sortKey-eff(b).sortKey),week=weekAll.slice(0,4);
+  const recentAll=ITEMS.filter(it=>recentItems[favKey(it)]&&Date.now()-recentItems[favKey(it)]<=14*864e5).sort((a,b)=>(recentItems[favKey(b)]||0)-(recentItems[favKey(a)]||0)),recent=recentAll.slice(0,4);
+  const backlogAll=trackedAll.filter(it=>{const w=getWatch(it),p=eff(it);return w&&["decouvrir","attente"].includes(w.status)&&p.kind==="jour"&&daysUntil(p.sortKey)<0}),backlog=backlogAll.slice(0,4);
+  const editorialAll=ITEMS.filter(it=>isPinned(it)||(typeof it.note==="number"&&it.note>=8)).sort((a,b)=>(isPinned(b)-isPinned(a))||((b.note||0)-(a.note||0))),editorial=editorialAll.slice(0,4);
+  grid.innerHTML=insightBoxHTML("Ma sélection",trackedAll.length,"Œuvres que tu as choisi de suivre.",tracked.map(it=>({it,meta:WATCH_STATUS[getWatch(it).status]||"Suivi"})),"Ta watchlist est vide. Ouvre une fiche pour ajouter une œuvre.")+insightBoxHTML("Cette semaine",weekAll.length,"Sorties datées dans les sept prochains jours.",week.map(it=>({it,meta:dateLabel(it)})),"Aucune sortie datée sur les sept prochains jours.")+insightBoxHTML("Ajouts récents",recentAll.length,"Nouveautés détectées depuis ton dernier passage sur cet appareil.",recent.map(it=>({it,meta:"Ajout repéré localement"})),"Aucun nouvel ajout détecté. La première visite établit le point de comparaison.")+insightBoxHTML("À rattraper",backlogAll.length,"Œuvres passées que tu n’as pas encore marquées comme vues.",backlog.map(it=>({it,meta:WATCH_STATUS[getWatch(it).status]})),"Rien à rattraper dans ta sélection pour le moment.")+insightBoxHTML("À la une",editorialAll.length,"Œuvres épinglées ou associées à une note élevée dans le calendrier.",editorial.map(it=>({it,meta:isPinned(it)?"Épinglé à la une":`Note : ${it.note}/10`})),"Aucune œuvre mise en avant pour le moment.");
+  panel.hidden=false;lazy(grid);
+}
 function render(){
+  syncFiltersToUrl();
   const f=ITEMS.filter(it=>matches(it)),na=nbActive(),filtered=na||term;
   $("count").textContent=filtered
     ?`${f.length} sortie${f.length>1?"s":""} sur ${ITEMS.length} · filtrées`
@@ -4076,6 +4194,7 @@ function render(){
   renderHero();
   $("list").hidden=view!=="agenda";$("wall").hidden=view!=="affiches";$("monthView").hidden=view!=="mois";
   if(view==="agenda")renderAgenda();else if(view==="affiches")renderWall();else renderGrid();
+  renderInsights();
   document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
   document.querySelectorAll("[data-per]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.per===period));
   document.querySelectorAll("[data-vu]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vu===vuF));
@@ -4085,6 +4204,17 @@ function render(){
 /* ═══ Lecteur cinéma personnalisé ═══ */
 const ocPlayer=$("oc-film-player"),ocPlayerFrame=$("oc-film-player-iframe");
 let ocPlayerFocus=null;
+let ocPlayerAdInitialized=false;
+function initOcPlayerAd(){
+  if(ocPlayerAdInitialized)return;
+  const ad=ocPlayer.querySelector(".oc-film-player__ad ins.adsbygoogle");
+  if(!ad)return;
+  ocPlayerAdInitialized=true;
+  requestAnimationFrame(()=>{
+    try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}
+    catch(err){console.warn("Publicité du lecteur non chargée :",err);}
+  });
+}
 function ocVideoUrls(raw){
   let value=String(raw||"").trim();try{value=decodeURIComponent(value)}catch(_){}
   try{
@@ -4111,19 +4241,8 @@ function openOcPlayer(link){
   ocPlayerFrame.title="Bande-annonce : "+title;
   ocPlayerFrame.src=video.embed;
   ocPlayer.classList.add("is-open");ocPlayer.setAttribute("aria-hidden","false");document.body.classList.add("oc-film-player-open");
-  initOcPlayerAd();
   ocPlayer.querySelector(".oc-film-player__close").focus();
-}
-let ocPlayerAdInitialized=false;
-function initOcPlayerAd(){
-  if(ocPlayerAdInitialized)return;
-  const ad=ocPlayer.querySelector(".oc-film-player__ad ins.adsbygoogle");
-  if(!ad)return;
-  ocPlayerAdInitialized=true;
-  requestAnimationFrame(()=>{
-    try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}
-    catch(err){console.warn("Publicité du lecteur non chargée :",err);}
-  });
+  initOcPlayerAd();
 }
 function closeOcPlayer(){
   if(!ocPlayer.classList.contains("is-open"))return;
@@ -4138,6 +4257,10 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOcPlayer()});
 
+/* ═══ Rappels navigateur (page ouverte uniquement) ═══ */
+async function requestReminderPermission(){if(!("Notification" in window))return false;if(Notification.permission==="granted")return true;if(Notification.permission==="denied")return false;return(await Notification.requestPermission())==="granted"}
+function checkWatchReminders(){if(!("Notification" in window)||Notification.permission!=="granted"||!ITEMS.length)return;let changed=false;ITEMS.forEach(it=>{const w=getWatch(it),p=eff(it);if(!w||!w.remind||p.kind!=="jour")return;const days=daysUntil(p.sortKey),dayKey=`${p.annee}-${pad(p.mois+1)}-${pad(p.jour)}`;if(days>=0&&days<=1&&w.remindedFor!==dayKey){try{new Notification(`Sortie bientôt : ${it.propre}`,{body:days===0?"Sortie prévue aujourd’hui.":"Sortie prévue demain.",tag:"loeil-"+favKey(it)}) ;w.remindedFor=dayKey;w.updatedAt=Date.now();changed=true}catch(e){}}});if(changed)saveWatchlist()}
+
 /* ═══ Tiroir de détail ═══ */
 function openDrawer(items,title,opts={}){$("db").classList.toggle("db-multiple",items.length>1);lastFocus=document.activeElement;$("dt").textContent=title;
   const rouletteHeader=opts.roulette?`<div class="dr-roulette-bar"><span>🎲 Sélection Soirée ce soir</span><button type="button" id="drReroll">Relancer ↻</button></div>`:"";
@@ -4146,7 +4269,7 @@ function openDrawer(items,title,opts={}){$("db").classList.toggle("db-multiple",
     const initSummary=it.resume?esc(it.resume):"";
     const initTrailer=it.trailer?esc(it.trailer):"";
     const art=findSiteArticle(it);
-    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${useFR&&it.fr?"Date française vérifiée via TMDB":"Date du calendrier éditorial"}</span>${it.plateforme?`<span class="dm">📺 ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab oc-trailer-trigger" id="tr${i}" href="${initTrailer||"#"}" ${initTrailer?"":"hidden"}>▶ Lire la bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}</div></div>`;  }).join("");
+    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${datePrecision(it)} · ${useFR&&it.fr?"date française via TMDB":"information du calendrier"}</span>${it.plateforme?`<span class="dm">📺 Plateforme indiquée : ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab oc-trailer-trigger" id="tr${i}" href="${initTrailer||"#"}" ${initTrailer?"":"hidden"}>▶ Lire la bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}${it.plateforme?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(platformSearchUrl(it))}">Vérifier la disponibilité ↗</a>`:""}</div>${watchPanelHTML(it)}${renderDateHistory(it)}${renderRelated(it)}</div>`;  }).join("");
   if(opts.roulette&&$("drReroll")){
     $("drReroll").onclick=()=>spinRoulette();
   }
@@ -4379,6 +4502,7 @@ function resetFilters(){
 }
 function init(){
   const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn);return el};
+  if($("q"))$("q").value=term;
   const inp=$("q"),x=$("qx"),drop=$("qdrop");
   let qIdx=-1,qHits=[];
 
@@ -4515,6 +4639,9 @@ function init(){
   on("refresh","click",()=>load());
   on("ics","click",exportICS);
   on("icsSub","click",copierLienAbonnement);
+  const shareSelection=async()=>{syncFiltersToUrl();const url=location.href;try{await navigator.clipboard.writeText(url);alert("Lien de cette sélection copié :\n"+url)}catch(e){prompt("Copie ce lien pour partager cette sélection :",url)}};
+  on("shareFilters","click",shareSelection);on("shareFiltersToolbar","click",shareSelection);
+  on("insightsGrid","click",e=>{const card=e.target.closest("[data-insight-id]");if(!card)return;const it=byId(+card.dataset.insightId);if(it)openDrawer([it],it.propre)});
   on("rouletteBtn","click",spinRoulette);
   ["btnMonthPosterHero","btnMonthPosterSide","btnMonthPosterGrid"].forEach(id=>{
     on(id,"click",e=>generateMonthPoster(e.currentTarget));
@@ -4527,8 +4654,16 @@ function init(){
     const h=e.target.closest("[data-fav]");
     if(h){const it=byId(+h.dataset.fav);if(it){toggleFav(it);h.textContent=isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}return}
     const pBtn=e.target.closest("[data-pin]");
-    if(pBtn){const it=byId(+pBtn.dataset.pin);if(it){togglePin(it);pBtn.textContent=isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}}
+    if(pBtn){const it=byId(+pBtn.dataset.pin);if(it){togglePin(it);pBtn.textContent=isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}return}
+    const watchBtn=e.target.closest("[data-watch-toggle]");
+    if(watchBtn){const it=byId(+watchBtn.dataset.watchToggle);if(!it)return;if(getWatch(it))removeWatch(it);else setWatch(it,{status:it.vu?"vu":"decouvrir",note:"",remind:false,remindedFor:""});const panel=watchBtn.closest("[data-watch-panel]");if(panel){panel.outerHTML=watchPanelHTML(it);const fresh=$("db").querySelector(`[data-watch-panel="${it._id}"] [data-watch-toggle]`);fresh?.focus()}renderInsights();return}
+    const related=e.target.closest("[data-related-id]");if(related){const it=byId(+related.dataset.relatedId);if(it)openDrawer([it],it.propre);return}
   });
+  on("db","change",async e=>{
+    const status=e.target.closest("[data-watch-status]");if(status){const it=byId(+status.dataset.watchStatus);if(it){setWatch(it,{status:status.value});renderInsights()}return}
+    const reminder=e.target.closest("[data-watch-reminder]");if(reminder){const it=byId(+reminder.dataset.watchReminder);if(!it)return;if(reminder.checked){const ok=await requestReminderPermission();if(!ok){reminder.checked=false;alert("Les notifications sont bloquées ou non autorisées dans ce navigateur.");return}setWatch(it,{remind:true,remindedFor:""})}else setWatch(it,{remind:false});renderInsights()}
+  });
+  on("db","input",e=>{const note=e.target.closest("[data-watch-note]");if(note){const it=byId(+note.dataset.watchNote);if(it)setWatch(it,{note:note.value})}});
   on("favBar","click",e=>{
     const del=e.target.closest("[data-unfav]");
     if(del){e.stopPropagation();const it=byId(+del.dataset.unfav);it&&toggleFav(it);return}
@@ -4579,7 +4714,7 @@ const getData=since=>viaFetch(since).catch(()=>jsonp(1,3,since));
 const readCache=()=>{try{const c=JSON.parse(localStorage.getItem(CACHE_KEY));return c&&c.data&&Array.isArray(c.data.items)?c:null}catch(e){return null}},writeCache=d=>{try{localStorage.setItem(CACHE_KEY,JSON.stringify({data:d,ts:Date.now()}))}catch(e){}};
 const hideLoad=()=>{const o=$("load");if(o){o.classList.add("hide");setTimeout(()=>o.remove(),400)}};
 const setNote=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));$("note").textContent=(m<1?"Actualisé à l’instant":`Actualisé il y a ${m} min`)+" · vérification automatique toutes les 3 minutes"+(UPDATED?` · données du ${new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",dateStyle:"short",timeStyle:"short"}).format(new Date(UPDATED))}`:"")};
-function show(d,ts){hydrate(d);buildFilters();render();hideLoad();ts&&setNote(ts)}
+function show(d,ts){hydrate(d);buildFilters();render();hideLoad();checkWatchReminders();ts&&setNote(ts)}
 function load(){if(loading)return loading;const cache=readCache();if(!ITEMS.length&&cache&&cache.data.items.length)show(cache.data,cache.ts);
   const b=$("refresh");b.disabled=true;b.textContent="↻ Actualisation…";
   loading=(async()=>{try{
@@ -4603,8 +4738,9 @@ const hdrObs=new MutationObserver(syncHeader);hdrObs.observe(document.body,{chil
 syncHeader();addEventListener("load",syncHeader);addEventListener("resize",syncHeader);setTimeout(syncHeader,400);setTimeout(syncHeader,1500);
 init();loadSiteReviews();load();
 setInterval(tickFavCountdowns,1000);
+setInterval(checkWatchReminders,60_000);
 setInterval(()=>{if(document.visibilityState==="visible")load()},POLL);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastOK>POLL)load()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){checkWatchReminders();if(Date.now()-lastOK>POLL)load()}});
 </script>
 <script src="../assets/js/main.js"></script>
 <script src="../assets/js/header.js"></script>
