@@ -3343,6 +3343,34 @@
     background: transparent !important;
   }
 }
+
+/* ═══ Lecteur cinéma L’Œil Critique ═══ */
+.oc-film-player{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:clamp(12px,3vw,34px);background:rgba(3,4,7,.88);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+.oc-film-player.is-open{opacity:1;visibility:visible}
+.oc-film-player__backdrop{position:absolute;inset:0;cursor:pointer}
+.oc-film-player__panel{position:relative;z-index:1;width:min(1120px,100%);max-height:calc(100dvh - 34px);overflow:auto;background:linear-gradient(145deg,#171a22,#0b0d12 68%);border:1px solid rgba(212,169,73,.42);box-shadow:0 28px 100px #000b,0 0 70px rgba(212,169,73,.08);transform:translateY(14px) scale(.985);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.oc-film-player.is-open .oc-film-player__panel{transform:none}
+.oc-film-player__top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 19px;border-bottom:1px solid rgba(242,237,226,.1)}
+.oc-film-player__brand{display:flex;align-items:center;gap:10px;color:#d9bd7a;font:600 .62rem/1.3 var(--cal-mono,monospace);letter-spacing:.16em;text-transform:uppercase}
+.oc-film-player__brand-mark{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(212,169,73,.55);color:#edd082;font-size:.8rem}
+.oc-film-player__close{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(242,237,226,.16);color:#f2ede2;font-size:1.05rem;transition:.2s}
+.oc-film-player__close:hover{color:#fff;border-color:#c23a43;background:rgba(194,58,67,.16)}
+.oc-film-player__screen{position:relative;aspect-ratio:16/9;background:#030406;overflow:hidden}
+.oc-film-player__screen::before{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.04);z-index:1}
+.oc-film-player__screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.oc-film-player__details{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:20px 22px 22px}
+.oc-film-player__eyebrow{display:flex;flex-wrap:wrap;gap:8px 13px;align-items:center;margin-bottom:8px;color:#a6a8ad;font:500 .58rem/1.4 var(--cal-mono,monospace);letter-spacing:.1em;text-transform:uppercase}
+.oc-film-player__kind{padding:4px 7px;color:#edd082;background:rgba(212,169,73,.1);border:1px solid rgba(212,169,73,.32)}
+.oc-film-player__title{margin:0;color:#f5f0e6;font:500 clamp(1.35rem,3vw,2.1rem)/1.12 var(--cal-display,Georgia,serif);letter-spacing:-.025em}
+.oc-film-player__signature{margin:7px 0 0;color:#9298a5;font:500 .55rem/1.5 var(--cal-mono,monospace);letter-spacing:.14em;text-transform:uppercase}
+.oc-film-player__poster{width:68px;height:98px;object-fit:cover;background:#20232b;border:1px solid rgba(212,169,73,.3);box-shadow:0 8px 22px #0008}
+.oc-film-player__actions{display:flex;justify-content:flex-end;gap:9px;padding:0 22px 18px}
+.oc-film-player__external{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(242,237,226,.16);color:#d8d5ce;font:500 .58rem/1.2 var(--cal-mono,monospace);letter-spacing:.06em;text-transform:uppercase}
+.oc-film-player__external:hover{border-color:#d4a949;color:#edd082}
+body.oc-film-player-open{overflow:hidden}
+@media(max-width:620px){.oc-film-player{padding:0;align-items:end}.oc-film-player__panel{width:100%;max-height:92dvh;border-left:0;border-right:0;border-bottom:0}.oc-film-player__top{padding:12px 14px}.oc-film-player__details{padding:15px;gap:12px}.oc-film-player__poster{width:52px;height:76px}.oc-film-player__actions{padding:0 15px 16px}.oc-film-player__external{flex:1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.oc-film-player,.oc-film-player__panel{transition:none}}
+
 </style>
 </head>
 <body class="cal">
@@ -3425,6 +3453,23 @@
 
 <div class="bd" id="bd"></div>
 <aside class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button class="dx" id="dx" aria-label="Fermer">✕</button></div><div id="db"></div></aside>
+
+<div class="oc-film-player" id="oc-film-player" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="oc-film-player-title">
+  <div class="oc-film-player__backdrop" data-oc-player-close></div>
+  <section class="oc-film-player__panel">
+    <header class="oc-film-player__top">
+      <div class="oc-film-player__brand"><span class="oc-film-player__brand-mark">Œ</span><span>L’Œil Critique <span style="color:#858b97">/ Salle de projection</span></span></div>
+      <button class="oc-film-player__close" type="button" aria-label="Fermer le lecteur" data-oc-player-close>✕</button>
+    </header>
+    <div class="oc-film-player__screen"><iframe id="oc-film-player-iframe" src="" title="Bande-annonce" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="oc-film-player__details">
+      <div><div class="oc-film-player__eyebrow"><span class="oc-film-player__kind" id="oc-film-player-kind">Film</span><span id="oc-film-player-date"></span></div><h2 class="oc-film-player__title" id="oc-film-player-title"></h2><p class="oc-film-player__signature">Une bande-annonce · L’Œil Critique</p></div>
+      <img class="oc-film-player__poster" id="oc-film-player-poster" alt="" hidden>
+    </div>
+    <div class="oc-film-player__actions"><a class="oc-film-player__external" id="oc-film-player-external" href="#" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo sur sa plateforme ↗</a></div>
+  </section>
+</div>
+
 
 <script>
 "use strict";
@@ -3983,6 +4028,51 @@ function render(){
   document.querySelectorAll("[data-vu]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vu===vuF));
   document.querySelectorAll("[data-ryt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ryt===rythme))}
 
+
+/* ═══ Lecteur cinéma personnalisé ═══ */
+const ocPlayer=$("oc-film-player"),ocPlayerFrame=$("oc-film-player-iframe");
+let ocPlayerFocus=null;
+function ocVideoUrls(raw){
+  let value=String(raw||"").trim();try{value=decodeURIComponent(value)}catch(_){}
+  try{
+    const u=new URL(value,location.href);if(u.protocol!=="https:")return null;
+    const yt=u.href.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?(?:.*&)?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+    if(yt)return{embed:"https://www.youtube-nocookie.com/embed/"+yt[1]+"?autoplay=1&rel=0&modestbranding=1",external:"https://www.youtube.com/watch?v="+yt[1]};
+    if(/player\.allocine\.fr\//i.test(u.hostname)||/dailymotion\.com$/i.test(u.hostname)||/vimeo\.com$/i.test(u.hostname))return{embed:u.href,external:u.href};
+    return{embed:u.href,external:u.href};
+  }catch(_){return null}
+}
+function openOcPlayer(link){
+  const video=ocVideoUrls(link.href);if(!video)return;
+  const card=link.closest(".di"),heading=card?.querySelector(".dmb h3"),kind=card?.querySelector(".dtag"),meta=[...(card?.querySelectorAll(".dm")||[])];
+  const poster=card?.querySelector(".dpo");
+  const title=(heading?.textContent||"Bande-annonce").trim();
+  $("oc-film-player-title").textContent=title;
+  $("oc-film-player-kind").textContent=kind?.textContent.trim()||"Bande-annonce";
+  $("oc-film-player-date").textContent=meta.find(x=>x.textContent.includes("📅"))?.textContent.replace("📅","").trim()||"";
+  const posterUrl=poster?getComputedStyle(poster).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1]:"";
+  const posterEl=$("oc-film-player-poster");
+  if(posterUrl&&posterUrl!=="none"){posterEl.src=posterUrl;posterEl.hidden=false}else{posterEl.removeAttribute("src");posterEl.hidden=true}
+  $("oc-film-player-external").href=video.external;
+  ocPlayerFocus=document.activeElement;
+  ocPlayerFrame.title="Bande-annonce : "+title;
+  ocPlayerFrame.src=video.embed;
+  ocPlayer.classList.add("is-open");ocPlayer.setAttribute("aria-hidden","false");document.body.classList.add("oc-film-player-open");
+  ocPlayer.querySelector(".oc-film-player__close").focus();
+}
+function closeOcPlayer(){
+  if(!ocPlayer.classList.contains("is-open"))return;
+  ocPlayer.classList.remove("is-open");ocPlayer.setAttribute("aria-hidden","true");ocPlayerFrame.src="";
+  document.body.classList.remove("oc-film-player-open");
+  if(ocPlayerFocus?.focus)ocPlayerFocus.focus();ocPlayerFocus=null;
+}
+document.addEventListener("click",e=>{
+  const link=e.target.closest(".oc-trailer-trigger");
+  if(link&&!link.hidden){e.preventDefault();openOcPlayer(link);return}
+  if(e.target.closest("[data-oc-player-close]"))closeOcPlayer();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOcPlayer()});
+
 /* ═══ Tiroir de détail ═══ */
 function openDrawer(items,title,opts={}){lastFocus=document.activeElement;$("dt").textContent=title;
   const rouletteHeader=opts.roulette?`<div class="dr-roulette-bar"><span>🎲 Sélection Soirée ce soir</span><button type="button" id="drReroll">Relancer ↻</button></div>`:"";
@@ -3991,7 +4081,7 @@ function openDrawer(items,title,opts={}){lastFocus=document.activeElement;$("dt"
     const initSummary=it.resume?esc(it.resume):"";
     const initTrailer=it.trailer?esc(it.trailer):"";
     const art=findSiteArticle(it);
-    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${useFR&&it.fr?"Date française vérifiée via TMDB":"Date du calendrier éditorial"}</span>${it.plateforme?`<span class="dm">📺 ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab" id="tr${i}" ${initTrailer?`href="${initTrailer}"`:"hidden"} target="_blank" rel="noopener noreferrer">▶ Bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}</div></div>`;  }).join("");
+    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${useFR&&it.fr?"Date française vérifiée via TMDB":"Date du calendrier éditorial"}</span>${it.plateforme?`<span class="dm">📺 ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab oc-trailer-trigger" id="tr${i}" ${initTrailer?`href="${initTrailer}"`:"hidden"} href="${initTrailer||"#"}">▶ Lire la bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}</div></div>`;  }).join("");
   if(opts.roulette&&$("drReroll")){
     $("drReroll").onclick=()=>spinRoulette();
   }
