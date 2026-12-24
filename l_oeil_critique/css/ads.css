@@ -1,50 +1,52 @@
-/* Publicités — L'Œil Critique */
-
+/* Deux encadrés dans le flux de la page, entre l'en-tête et le pied de page. */
 .oc-global-ad {
     box-sizing: border-box;
-    width: 100%;
-    max-width: 970px;
-    min-height: 120px;
-    margin: 30px auto;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.07);
+    width: min(754px, 100% - 24px);
+    margin: 20px auto;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--line-on-ink, rgba(242, 237, 226, .15));
     border-radius: 12px;
-    background: rgba(128,128,128,.025);
+    background: var(--ink-2, #16181f);
+    text-align: center;
+    overflow: hidden;
+    flex: none;
+    clear: both;
+    /* Réserver la place de la bannière avant son chargement. */
+    min-height: 134px;
 }
 
 .oc-global-ad-label {
-    font-size: 9px;
-    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 8px;
+    color: var(--ink-soft, #a0a5b0);
+    font: 500 10px/12px var(--font-mono, monospace);
+    letter-spacing: .14em;
     text-transform: uppercase;
-    opacity: .45;
-    margin-bottom: 10px;
 }
 
-.oc-global-ad[hidden] {
-    display: none !important;
+.oc-global-ad > ins.adsbygoogle {
+    display: block;
+    width: 100%;
+    max-width: 728px;
+    height: 90px;
+    margin: 0 auto;
+    background: transparent;
 }
 
-@media (max-width: 767px) {
-    .oc-global-ad {
-        display: none !important;
+/* Laisser libres les deux bandes de pellicule de « Devine le film ». */
+@media (min-width: 701px) {
+    body:has(> .sprocket-bar) > .oc-global-ad {
+        max-width: calc(100% - 80px);
     }
+}
+
+.oc-global-ad[hidden],
+.oc-global-ad:has(> ins[data-ad-status="unfilled"]) {
+    display: none !important;
 }
 
 @media print {
     .oc-global-ad {
         display: none !important;
     }
-}
-
-.oc-global-ad ins.adsbygoogle {
-    background: transparent !important;
-}
-
-.oc-global-ad ins[data-ad-status="unfilled"] {
-    visibility: hidden !important;
 }
