@@ -3539,6 +3539,9 @@ body.oc-film-player-open{overflow:hidden}
 @media(max-width:760px){.cal-insights__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-insights__head{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.cal-insights{width:calc(100% - 1.25rem);padding:.9rem}.cal-insights__grid{grid-template-columns:1fr}.watch-panel__grid{grid-template-columns:1fr}.watch-field--wide{grid-column:auto}.cal-share--toolbar{flex:1 1 100%}}
 
+
+
+
 /* Transparence des dates et des sources */
 .cal-data-note {
   width: min(1340px, calc(100% - 3rem));
@@ -3577,6 +3580,34 @@ body.oc-film-player-open{overflow:hidden}
   .cal-data-note__inner { grid-template-columns: 1fr; gap: .45rem; }
   .cal-data-note a { justify-self: start; }
 }
+
+
+/* Centre d'alertes et notifications push — calendrier gratuit */
+.cal-alert-center{width:min(1340px,calc(100% - 3rem));margin:1rem auto 1.8rem;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1rem}
+.cal-alert-card,.cal-activity-card{border:1px solid var(--cal-line);background:linear-gradient(145deg,rgba(212,169,73,.07),rgba(17,19,25,.94) 55%);padding:1.15rem 1.25rem;min-width:0}
+.cal-alert-card h2,.cal-activity-card h2{margin:.25rem 0 .45rem;font:600 1.15rem/1.2 var(--cal-display);color:var(--cal-text)}
+.cal-alert-card p,.cal-activity-card p{margin:.3rem 0;color:var(--cal-text-soft);font:400 .76rem/1.65 var(--cal-body)}
+.cal-alert-eyebrow{font:500 .58rem/1.4 var(--cal-mono);letter-spacing:.14em;color:var(--cal-brass-light);text-transform:uppercase}
+.cal-push-options{display:flex;flex-wrap:wrap;gap:.55rem 1rem;margin:.9rem 0 .75rem}
+.cal-push-options label,.cal-push-categories label{display:inline-flex;align-items:center;gap:.42rem;color:var(--cal-text-soft);font:500 .68rem/1.4 var(--cal-body);cursor:pointer}
+.cal-push-options input,.cal-push-categories input{accent-color:var(--cal-brass);width:15px;height:15px}
+.cal-push-categories{display:flex;flex-wrap:wrap;gap:.45rem .85rem;padding:.7rem 0;border-top:1px solid var(--cal-line)}
+.cal-push-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:.7rem}
+.cal-push-button{border:1px solid var(--cal-brass)!important;background:var(--cal-brass-dim)!important;color:var(--cal-brass-light)!important;padding:.65rem .9rem;font:600 .68rem/1.2 var(--cal-mono)!important;letter-spacing:.03em}
+.cal-push-button:hover{background:rgba(212,169,73,.2)!important}
+.cal-push-button:disabled{opacity:.55;cursor:wait}
+.cal-push-status{font:400 .66rem/1.5 var(--cal-body);color:var(--cal-muted)}
+.cal-activity-list{display:grid;gap:.55rem;margin-top:.7rem}
+.cal-activity-item{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.7rem;padding:.55rem 0;border-top:1px solid var(--cal-line)}
+.cal-activity-item time{font:500 .59rem/1.5 var(--cal-mono);color:var(--cal-muted)}
+.cal-activity-item a{display:block;color:var(--cal-text);font:600 .72rem/1.45 var(--cal-body)}
+.cal-activity-item small{display:block;margin-top:.15rem;color:var(--cal-muted);font:400 .61rem/1.4 var(--cal-body)}
+.cal-activity-empty{color:var(--cal-muted)!important;font-style:italic}
+.cal-credits{width:min(1340px,calc(100% - 3rem));margin:1rem auto 2.5rem;padding:1rem 1.2rem;border-top:1px solid var(--cal-line);color:var(--cal-muted);font:400 .65rem/1.7 var(--cal-body)}
+.cal-credits a{color:var(--cal-brass-light);text-decoration:underline;text-underline-offset:2px}
+@media(max-width:850px){.cal-alert-center{grid-template-columns:1fr}}
+@media(max-width:520px){.cal-alert-center{width:calc(100% - 1.5rem);gap:.7rem}.cal-alert-card,.cal-activity-card{padding:.95rem}.cal-activity-item{grid-template-columns:4.4rem minmax(0,1fr)}.cal-credits{width:calc(100% - 1.5rem)}}
+
 </style>
 </head>
 <body class="cal">
@@ -3609,6 +3640,7 @@ body.oc-film-player-open{overflow:hidden}
   </div>
 </section>
 
+
 <section class="cal-data-note" aria-label="Méthode et fiabilité des dates">
   <div class="cal-data-note__inner">
     <span class="cal-data-note__eyebrow">REPÈRES ÉDITORIAUX</span>
@@ -3616,7 +3648,39 @@ body.oc-film-player-open{overflow:hidden}
     <a href="#main">Explorer le programme ↓</a>
   </div>
 </section>
-
+<section class="cal-alert-center" aria-label="Notifications et veille des sorties">
+  <div class="cal-alert-card" aria-labelledby="cal-alert-title">
+    <span class="cal-alert-eyebrow">RESTER INFORMÉ</span>
+    <h2 id="cal-alert-title">Ne manquez aucun changement.</h2>
+    <p>Activez gratuitement les notifications pour recevoir les nouvelles annonces, les changements de dates et les rappels de vos favoris. Vous gardez le contrôle et pouvez vous désabonner à tout moment.</p>
+    <div class="cal-push-options" role="group" aria-label="Types de notifications">
+      <label><input type="checkbox" id="pushNews" checked> Nouvelles annonces</label>
+      <label><input type="checkbox" id="pushDates" checked> Reports et changements</label>
+      <label><input type="checkbox" id="pushFavorites" checked> Mes favoris</label>
+    </div>
+    <div class="cal-push-categories" role="group" aria-label="Catégories suivies">
+      <label><input type="checkbox" data-push-category="🎬 Films" checked> Films</label>
+      <label><input type="checkbox" data-push-category="📺 Séries" checked> Séries</label>
+      <label><input type="checkbox" data-push-category="🍿 Animés" checked> Animés</label>
+      <label><input type="checkbox" data-push-category="🎮 Jeux" checked> Jeux</label>
+      <label><input type="checkbox" data-push-category="🎵 Music" checked> Musique</label>
+      <label><input type="checkbox" data-push-category="🎪 Événements" checked> Événements</label>
+    </div>
+    <div class="cal-push-actions">
+      <button type="button" class="cal-push-button" id="pushEnable">Activer les notifications</button>
+      <button type="button" class="cal-push-button" id="pushDisable" hidden>Désactiver</button>
+      <span class="cal-push-status" id="pushStatus" role="status" aria-live="polite">Notifications désactivées sur cet appareil.</span>
+    </div>
+    <p>Les notifications nécessitent un navigateur compatible et votre autorisation. Les favoris restent enregistrés sur cet appareil. Pour les rappels, leurs titres sont transformés en empreintes techniques avant stockage ; le service conserve aussi l’abonnement et les préférences. Désactiver les notifications supprime cet abonnement.</p>
+  </div>
+  <div class="cal-activity-card" aria-labelledby="cal-activity-title">
+    <span class="cal-alert-eyebrow">VEILLE ÉDITORIALE</span>
+    <h2 id="cal-activity-title">Annonces et dates à contrôler</h2>
+    <p>Les dernières annonces repérées et les changements détectés par les contrôles automatiques. Une annonce repérée n'est pas encore une date confirmée.</p>
+    <p class="cal-activity-empty" id="cal-activity-lastcheck">Dernier contrôle : en attente du premier passage automatique.</p>
+    <div class="cal-activity-list" id="cal-activity" aria-live="polite"><p class="cal-activity-empty">Chargement de la veille…</p></div>
+  </div>
+</section>
 <section class="cal-insights" id="cal-insights" aria-label="Mon programme personnel" hidden>
   <div class="cal-insights__head">
     <div><p class="cal-eyebrow">L’ŒIL CRITIQUE / ESPACE PERSONNEL</p><h2>Mon programme</h2><p>Une lecture plus personnelle des sorties : ce que je surveille et ce qui arrive.</p></div>
@@ -3701,16 +3765,20 @@ body.oc-film-player-open{overflow:hidden}
 </div>
 
 
+
+<section class="cal-credits" id="cal-credits" aria-label="Sources et crédits">
+  <strong>Sources & crédits.</strong> Les dates et annonces sont distinguées selon leur niveau de vérification. Les données de films et séries peuvent utiliser <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> lorsqu'une autorisation adaptée est active. Les données de jeux vidéo peuvent utiliser <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB</a> dans le cadre de son programme partenaire. <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer">Consulter les crédits et logos officiels TMDB</a>.
+  <p>« This product uses the TMDB API but is not endorsed or certified by TMDB. »</p>
+</section>
+
 <script>
 "use strict";
 /* ═══ Config ═══ */
 const GAS_URL="https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec";
 const TOKEN="";
 const IMG="https://image.tmdb.org/t/p/w500";
-const IGDB_CLIENT_ID="";
-const IGDB_CLIENT_SECRET="";
-const IGDB_PROXY="";
-const CACHE_KEY="calendrier_sorties_cache_v7",PREF="loeil_calendrier_prefs_v4",FAVK="loeil_calendrier_favs_v1",REV_CACHE_KEY="loeil_sitemap_reviews_v1",POLL=18e4,PAGE=60;
+const IGDB_PROXY="/.netlify/functions/igdb";
+const CACHE_KEY="calendrier_sorties_cache_v10",PREF="loeil_calendrier_prefs_v4",FAVK="loeil_calendrier_favs_v1",REV_CACHE_KEY="loeil_sitemap_reviews_v1",POLL=18e4,PAGE=60;
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const MCOURT=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
 const JOURS=["dim","lun","mar","mer","jeu","ven","sam"];
@@ -3847,7 +3915,7 @@ function saveFavs(){
   setCookie(FAVK,serialized);
   try{localStorage.setItem(FAVK,serialized)}catch(e){}
 }
-function toggleFav(it){const k=favKey(it);favs.has(k)?favs.delete(k):favs.add(k);saveFavs();buildFilters();render()}
+function toggleFav(it){const k=favKey(it);favs.has(k)?favs.delete(k):favs.add(k);saveFavs();buildFilters();render();syncPushPreferences()}
 let ITEMS=[],STATS=null,FACETS=null,NEXT_API=null,UPDATED=null,cats=new Set(sp.categories),platform=sp.platform,period=sp.period,view=sp.view,useFR=sp.frenchDates,rythme=sp.rythme,vuF=sp.vu,term="",limit=PAGE,vy=today.getFullYear(),vm=today.getMonth(),lastFocus=null,lastOK=0,loading=null;
 (function readSharedFilters(){const p=new URLSearchParams(location.search);if(p.has("q"))term=p.get("q")||"";if(p.has("cat"))cats=new Set(p.getAll("cat"));if(["avenir","passees","TOUS"].includes(p.get("period")))period=p.get("period");if(["agenda","affiches","mois"].includes(p.get("view")))view=p.get("view");if(p.has("platform"))platform=p.get("platform")||"TOUS";if(["TOUS","unique","hebdo","quotidien"].includes(p.get("rythme")))rythme=p.get("rythme");if(["TOUS","oui","non"].includes(p.get("vu")))vuF=p.get("vu");if(p.has("fr"))useFR=p.get("fr")!=="0";if(p.has("fav"))onlyFav=p.get("fav")==="1"})();
 const savePrefs=()=>{setCookie(PREF,JSON.stringify({categories:[...cats],platform,period,view,frenchDates:useFR,rythme,vu:vuF}),15552000)};
@@ -3870,9 +3938,11 @@ function hydrate(raw){
       categorie:s.categorie||"📦 Autre",
       plateforme:(s.plateforme||"").toString(),
       rythme:ryt,isEvent:isSpecialEvent,vu:s.vu===true||s.vu==="true",
+
       lien:safeUrl(s.lien),sourceUrl:safeUrl(s.sourceUrl||s.lien),sourceLabel:(s.sourceLabel||"").toString(),
       sourceStatus:(s.sourceStatus||"source_absente").toString(),precisionDate:(s.precisionDate||"").toString(),
       affiche:safeUrl(s.affiche),note:typeof s.note==="number"?s.note:null,
+
       resume:(s.resume||"").toString(),trailer:safeUrl(s.trailer),label:s.dateFormatee||"",
       joursRestants:typeof s.joursRestants==="number"?s.joursRestants:null,
       statutTemps:(s.statutTemps||"").toString(),urgence:(s.urgence||"").toString(),parsed:parseApi(s),fr:null,
@@ -3946,41 +4016,21 @@ function cd(it){
 const cdHTML=it=>{const[t,c]=cd(it);return`<span class="cd ${c}">${esc(t)}</span>`};
 
 /* ═══ Visuels : priorité aux métadonnées API, puis TMDB / AniList / IGDB / OMDb / Wiki / YT ═══ */
-const tmdbProxy=(path,params={})=>{const q=new URLSearchParams({path});Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")q.set(k,v)});return fetch("/.netlify/functions/tmdb?"+q)};
+const tmdbProxy=(path,params={})=>{const q=new URLSearchParams({path});Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")q.set(k,v)});return fetch("/.netlify/functions/tmdb-calendar?"+q)};
 const omdbProxy=(params={})=>{const q=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")q.set(k,v)});return fetch("/.netlify/functions/poster?"+q)};
 const tmdb=(path,params)=>path==="omdb"?omdbProxy(params):tmdbProxy(path,params);
 const dc=new Map();
 function fetchDetails(id,type){const k=type+id;if(!dc.has(k))dc.set(k,(async()=>{try{const r=await tmdb(`${type}/${id}`,{language:"fr-FR",append_to_response:"videos",include_video_language:"fr,en,null"});if(!r.ok)return null;const d=await r.json(),v=((d.videos&&d.videos.results)||[]).filter(x=>x.site==="YouTube"&&x.type==="Trailer").sort((a,b)=>(b.iso_639_1==="fr")-(a.iso_639_1==="fr"))[0];return{overview:d.overview||"",trailer:v?"https://www.youtube.com/watch?v="+v.key:""}}catch(e){return null}})());return dc.get(k)}
 
-let igTok=null,igDead=false;
-async function igdbToken(){
-  if(igTok&&Date.now()<igTok.exp)return igTok.t;
-  try{const c=JSON.parse(localStorage.getItem("igdb_tok")||"null");if(c&&c.id===IGDB_CLIENT_ID&&Date.now()<c.exp){igTok=c;return c.t}}catch(e){}
-  const r=await fetch("https://id.twitch.tv/oauth2/token?"+new URLSearchParams({client_id:IGDB_CLIENT_ID,client_secret:IGDB_CLIENT_SECRET,grant_type:"client_credentials"}),{method:"POST"});
-  if(!r.ok)throw new Error("twitch "+r.status);
-  const d=await r.json();igTok={t:d.access_token,exp:Date.now()+d.expires_in*1000-6e4,id:IGDB_CLIENT_ID};
-  try{localStorage.setItem("igdb_tok",JSON.stringify(igTok))}catch(e){}
-  return igTok.t}
-function pickGame(list,t,annee){
-  const n=x=>norm(x).replace(/[^a-z0-9]/g,""),tg=n(t),yr=g=>g.first_release_date?new Date(g.first_release_date*1000).getUTCFullYear():0;
-  return list.map((g,i)=>({g,s:(n(g.name)===tg?4:(n(g.name).includes(tg)||tg.includes(n(g.name)))?2:0)+(annee&&yr(g)&&Math.abs(yr(g)-annee)<=1?1.5:0)+(g.cover?.5:0)-i*.01})).sort((a,b)=>b.s-a.s)[0].g}
 async function fetchGame(t,annee){
-  if(igDead)return null;
   try{
-    let g;
-    if(IGDB_PROXY){const r=await fetch(IGDB_PROXY+"?"+new URLSearchParams({q:t,...(annee?{y:annee}:{})}));if(!r.ok)return null;g=await r.json();if(!g||!g.name)return null;
-      return{poster:safeUrl(g.poster||""),score:g.score||null,extra:{summary:g.summary||"",trailer:safeUrl(g.trailer||"")}}}
-    if(!IGDB_CLIENT_ID||!IGDB_CLIENT_SECRET)return null;
-    const r=await fetch("https://api.igdb.com/v4/games",{method:"POST",headers:{"Client-ID":IGDB_CLIENT_ID,Authorization:"Bearer "+await igdbToken(),Accept:"application/json"},
-      body:`search "${t.replace(/[\\"]/g," ").slice(0,120)}"; fields name,summary,total_rating,first_release_date,cover.image_id,videos.video_id,videos.name; where version_parent = null; limit 10;`});
-    if(r.status===401){igTok=null;try{localStorage.removeItem("igdb_tok")}catch(e){}return null}
+    const r=await fetch("/.netlify/functions/igdb?"+new URLSearchParams({q:t,...(annee?{y:annee}:{})}));
     if(!r.ok)return null;
-    const list=await r.json();if(!Array.isArray(list)||!list.length)return null;
-    g=pickGame(list,t,annee);const v=(g.videos||[]).find(x=>/trailer/i.test(x.name||""))||(g.videos||[])[0];
-    return{poster:g.cover?`https://images.igdb.com/igdb/image/upload/t_cover_big/${g.cover.image_id}.jpg`:"",score:g.total_rating?Math.round(g.total_rating)/10:null,extra:{summary:g.summary||"",trailer:v?"https://www.youtube.com/watch?v="+v.video_id:""}}
-  }catch(e){
-    if(e instanceof TypeError){igDead=true;console.warn("IGDB inaccessible depuis le navigateur (CORS probable).",e)}
-    return null}}
+    const g=await r.json();
+    if(!g||!g.name)return null;
+    return{poster:safeUrl(g.poster||""),score:g.score||null,extra:{summary:g.summary||"",trailer:safeUrl(g.trailer||"")}};
+  }catch(e){return null}
+}
 
 const VKEY="loeil_visuels_v2";let VC={};try{VC=JSON.parse(localStorage.getItem(VKEY)||"{}")}catch(e){}
 const saveVC=debounce(()=>{try{localStorage.setItem(VKEY,JSON.stringify(VC))}catch(e){try{VC={};localStorage.removeItem(VKEY)}catch(_){}}},800);
@@ -3989,7 +4039,7 @@ function queue(gap,conc){let run=0,last=0;const q=[];
   return f=>new Promise((res,rej)=>{q.push({f,res,rej});pump()})}
 const qTMDB=queue(30,4),qANI=queue(750,1),qOMDB=queue(120,2),qWIKI=queue(100,3);
 async function jfetch(url,opt,tries=2){for(let i=0;i<=tries;i++){const r=await fetch(url,opt);if(r.status===429&&i<tries){const ra=+r.headers.get("Retry-After")||1.5;await new Promise(z=>setTimeout(z,Math.min(ra,8)*1000));continue}return r}}
-const tq=(path,params)=>qTMDB(()=>jfetch("/.netlify/functions/tmdb?"+new URLSearchParams({path,...params})));
+const tq=(path,params)=>qTMDB(()=>jfetch("/.netlify/functions/tmdb-calendar?"+new URLSearchParams({path,...params})));
 const ytId=u=>{const m=(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);return m?m[1]:""};
 const hasVisual=it=>!!it.affiche||!!it.resume||!!it.trailer||it.note!==null||POSTERS.has(it.categorie)||!!ytId(it.lien);
 const r1=n=>n?Math.round(n*10)/10:null;
@@ -4000,10 +4050,7 @@ async function viaIMDB(tt){const r=await tq(`find/${tt}`,{external_source:"imdb_
   const d=await r.json(),m=(d.movie_results||[]).find(x=>x.poster_path),t=(d.tv_results||[]).find(x=>x.poster_path),h=m||t;
   return h?{poster:IMG+h.poster_path,score:r1(h.vote_average),id:h.id,type:m?"movie":"tv"}:null}
 const AQ="query($id:Int,$mal:Int,$s:String){Media(id:$id,idMal:$mal,search:$s,type:ANIME){coverImage{extraLarge large}averageScore description(asHtml:false) trailer{id site}}}";
-async function viaAniList(v){const r=await qANI(()=>jfetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:AQ,variables:v})},3));
-  if(r.status===429||r.status>=500)throw new Error("anilist "+r.status);if(!r.ok)return null;
-  const m=((await r.json()).data||{}).Media;if(!m||!m.coverImage)return null;
-  return{poster:m.coverImage.extraLarge||m.coverImage.large,score:m.averageScore?Math.round(m.averageScore)/10:null,extra:{summary:(m.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,600),trailer:m.trailer&&m.trailer.site==="youtube"?"https://www.youtube.com/watch?v="+m.trailer.id:""}}}
+async function viaAniList(v){/* Désactivé pour ce calendrier commercial : réactiver uniquement après autorisation écrite compatible avec les conditions AniList. */return null}
 const variants=t=>{const b=search_t(t),o=[b],sub=b.replace(/\s*[:\-–—]\s.*$/,"").trim();if(sub&&sub!==b&&sub.length>2)o.push(sub);return o};
 async function viaTMDBSearch(t,annee,prefer){
   for(const q of variants(t)){const r=await tq("search/multi",{query:q,language:"fr-FR",include_adult:"false"});if(!r.ok)throw new Error("tmdb "+r.status);
@@ -4428,7 +4475,9 @@ function openDrawer(items,title,opts={}){$("db").classList.toggle("db-multiple",
     const initSummary=it.resume?esc(it.resume):"";
     const initTrailer=it.trailer?esc(it.trailer):"";
     const art=findSiteArticle(it);
-    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${datePrecision(it)} · ${useFR&&it.fr?"date France référencée par TMDB":"date issue du calendrier"}</span>${useFR&&it.frSourceUrl?`<a class="dm" target="_blank" rel="noopener noreferrer" href="${esc(it.frSourceUrl)}">🇫🇷 Consulter la fiche des sorties France sur TMDB ↗</a>`:""}<span class="dm">${it.sourceUrl?"Source associée : "+esc(it.sourceLabel||"lien externe")+" (lien fourni, vérification éditoriale non garantie)":"Aucune source externe associée à cette entrée."}</span>${it.plateforme?`<span class="dm">📺 Plateforme indiquée : ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab oc-trailer-trigger" id="tr${i}" href="${initTrailer||"#"}" ${initTrailer?"":"hidden"}>▶ Lire la bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}${it.plateforme?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(platformSearchUrl(it))}">Vérifier la disponibilité ↗</a>`:""}</div>${watchPanelHTML(it)}${renderDateHistory(it)}${renderRelated(it)}</div>`;  }).join("");
+
+    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${datePrecision(it)} · ${useFR&&it.fr?"date France référencée par TMDB":"date issue du calendrier"}</span>${useFR&&it.frSourceUrl?`<a class="dm" target="_blank" rel="noopener noreferrer" href="${esc(it.frSourceUrl)}">🇫🇷 Consulter la fiche des sorties France sur TMDB ↗</a>`:""}<span class="dm">${it.sourceUrl?"Source associée : "+esc(it.sourceLabel||"lien externe")+" · statut : "+(it.sourceStatus==="lien_associe_non_verifie"?"non vérifiée":"à contrôler"):"Aucune source externe associée à cette entrée."}</span>${it.plateforme?`<span class="dm">📺 Plateforme indiquée : ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab oc-trailer-trigger" id="tr${i}" href="${initTrailer||"#"}" ${initTrailer?"":"hidden"}>▶ Lire la bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}${it.plateforme?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(platformSearchUrl(it))}">Vérifier la disponibilité ↗</a>`:""}</div>${watchPanelHTML(it)}${renderDateHistory(it)}${renderRelated(it)}</div>`;  }).join("");
+
   if(opts.roulette&&$("drReroll")){
     $("drReroll").onclick=()=>spinRoulette();
   }
@@ -4886,6 +4935,92 @@ function load(){if(loading)return loading;const cache=readCache();if(!ITEMS.leng
     finally{b.disabled=false;b.textContent="Actualiser ↻";loading=null}})();return loading}
 
 
+
+/* ═══ Veille publique & notifications push Netlify ═══ */
+let PUSH_REGISTRATION=null,PUSH_SUBSCRIPTION=null,PUSH_READY=false;
+const PUSH_ROOT="/.netlify/functions";
+function pushStatus(message){const el=$("pushStatus");if(el)el.textContent=message}
+function urlBase64ToUint8Array(base64){const padding="=".repeat((4-base64.length%4)%4);const raw=atob((base64+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
+function pushPreferences(){return{
+  news:$("pushNews")?.checked!==false,
+  dates:$("pushDates")?.checked!==false,
+  favorites:$("pushFavorites")?.checked!==false,
+  categories:[...document.querySelectorAll("[data-push-category]:checked")].map(x=>x.dataset.pushCategory),
+  favoriteKeys:[...favs]
+}}
+async function savePushSubscription(action="subscribe"){
+  if(!PUSH_SUBSCRIPTION)return;
+  const response=await fetch(PUSH_ROOT+"/push-subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,subscription:PUSH_SUBSCRIPTION.toJSON(),prefs:pushPreferences()})});
+  if(!response.ok)throw new Error("Enregistrement des préférences impossible ("+response.status+")");
+  return response.json().catch(()=>({ok:true}));
+}
+function updatePushControls(){
+  const active=!!PUSH_SUBSCRIPTION;
+  if($("pushEnable"))$("pushEnable").hidden=active;
+  if($("pushDisable"))$("pushDisable").hidden=!active;
+  if(active)pushStatus("Notifications actives sur cet appareil.");
+}
+async function initPushNotifications(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){pushStatus("Ce navigateur ne prend pas en charge les notifications push.");if($("pushEnable"))$("pushEnable").disabled=true;return}
+  try{
+    PUSH_REGISTRATION=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+    PUSH_SUBSCRIPTION=await PUSH_REGISTRATION.pushManager.getSubscription();
+    PUSH_READY=true;
+    updatePushControls();
+    if(!PUSH_SUBSCRIPTION)pushStatus(Notification.permission==="denied"?"Notifications bloquées dans les réglages du navigateur.":"Notifications désactivées sur cet appareil.");
+    else await savePushSubscription("subscribe");
+  }catch(e){console.warn("Initialisation push impossible",e);pushStatus("Service de notifications temporairement indisponible.")}
+}
+async function enablePushNotifications(){
+  const button=$("pushEnable");if(button)button.disabled=true;
+  try{
+    if(!PUSH_REGISTRATION)PUSH_REGISTRATION=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted"){pushStatus(permission==="denied"?"Autorisation refusée. Modifiez les réglages du navigateur pour réessayer.":"Autorisation non accordée.");return}
+    const keyResponse=await fetch(PUSH_ROOT+"/push-key");if(!keyResponse.ok)throw new Error("Clé de notification indisponible");
+    const keyData=await keyResponse.json();if(!keyData.publicKey)throw new Error("Clé publique manquante");
+    PUSH_SUBSCRIPTION=await PUSH_REGISTRATION.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyData.publicKey)});
+    await savePushSubscription("subscribe");updatePushControls();pushStatus("Notifications activées. Vous pouvez modifier les catégories à tout moment.");
+  }catch(e){console.error(e);pushStatus(e.message||"Impossible d'activer les notifications.")}
+  finally{if(button)button.disabled=false}
+}
+async function disablePushNotifications(){
+  const button=$("pushDisable");if(button)button.disabled=true;
+  try{
+    if(PUSH_SUBSCRIPTION){await fetch(PUSH_ROOT+"/push-subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"unsubscribe",subscription:PUSH_SUBSCRIPTION.toJSON()})});await PUSH_SUBSCRIPTION.unsubscribe()}
+    PUSH_SUBSCRIPTION=null;updatePushControls();pushStatus("Notifications désactivées sur cet appareil.");
+  }catch(e){pushStatus("La désactivation n'a pas abouti. Réessayez.")}
+  finally{if(button)button.disabled=false}
+}
+const syncPushPreferences=debounce(()=>{if(PUSH_SUBSCRIPTION)savePushSubscription("subscribe").catch(e=>console.warn("Préférences push non synchronisées",e))},500);
+async function loadCalendarActivity(){
+  const host=$("cal-activity");if(!host)return;
+  try{
+    const r=await fetch(apiURL({action:"activity"}));if(!r.ok)throw new Error("HTTP "+r.status);
+    const data=await r.json();if(!data||!data.ok)throw new Error("Réponse de veille indisponible");
+    const entries=[...(data.annonces||[]).map(x=>({...x,kind:"news"})),...(data.dates||[]).map(x=>({...x,kind:"date"}))]
+      .sort((a,b)=>Date.parse(b.date||0)-Date.parse(a.date||0)).slice(0,8);
+    const checkEl=$("cal-activity-lastcheck");
+    if(checkEl){
+      const fmt=v=>v?new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Paris"}).format(new Date(v)):"non disponible";
+      checkEl.textContent=`Collecte des annonces : ${fmt(data.lastRssCheck)} · Contrôle des dates TMDB : ${data.tmdbLicensed?fmt(data.lastDateCheck):"suspendu — licence commerciale requise"} · Watchlist : ${fmt(data.lastWatchlistCheck)}`;
+    }
+    if(!entries.length){host.innerHTML='<p class="cal-activity-empty">Aucune nouvelle annonce ou modification récente enregistrée. La veille automatique doit être activée dans le tableur.</p>';return}
+    host.innerHTML=entries.map(x=>{
+      const date=x.date?new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeZone:"Europe/Paris"}).format(new Date(x.date)):"—";
+      const title=esc(x.title||"Annonce sans titre");
+      const meta=x.kind==="date"?`Date repérée : ${esc(x.to||"")} · Ancienne : ${esc(x.from||"")}`:`${esc(x.category||"Annonce")} · ${esc(x.source||"Source à contrôler")} · ${esc(x.status||"À vérifier")}`;
+      const url=safeUrl(x.url||"");
+      return `<article class="cal-activity-item"><time>${esc(date)}</time><div>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`:`<strong>${title}</strong>`}<small>${meta}</small></div></article>`;
+    }).join("");
+  }catch(e){host.innerHTML='<p class="cal-activity-empty">Le journal de veille sera disponible après la mise à jour du script Google Apps Script.</p>'}
+}
+
+["pushNews","pushDates","pushFavorites"].forEach(id=>$(id)?.addEventListener("change",syncPushPreferences));
+document.querySelectorAll("[data-push-category]").forEach(el=>el.addEventListener("change",syncPushPreferences));
+$("pushEnable")?.addEventListener("click",enablePushNotifications);
+$("pushDisable")?.addEventListener("click",disablePushNotifications);
+
 /* ═══ Header du site (offset sticky) ═══ */
 function syncHeader(){let v=0;const cand=[];
   [...document.body.children].forEach(c=>{if(c.matches(".hero,main,.dr,.bd,#load,script,style,link"))return;cand.push(c);[...c.children].forEach(k=>cand.push(k))});
@@ -4895,7 +5030,7 @@ function syncHeader(){let v=0;const cand=[];
   document.documentElement.style.setProperty("--hh",v+"px")}
 const hdrObs=new MutationObserver(syncHeader);hdrObs.observe(document.body,{childList:true});setTimeout(()=>hdrObs.disconnect(),5000);
 syncHeader();addEventListener("load",syncHeader);addEventListener("resize",syncHeader);setTimeout(syncHeader,400);setTimeout(syncHeader,1500);
-init();loadSiteReviews();load();
+init();loadSiteReviews();load();initPushNotifications();loadCalendarActivity();
 setInterval(tickFavCountdowns,1000);
 setInterval(checkWatchReminders,60_000);
 setInterval(()=>{if(document.visibilityState==="visible")load()},POLL);
