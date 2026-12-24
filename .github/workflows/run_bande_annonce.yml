@@ -2,151 +2,232 @@ name: 🎬 Auto Update — Bandes Annonces + Letterboxd
 
 on:
   schedule:
-    - cron: '0 * * * *'  # toutes les heures (minute 0)
+    - cron: '0 * * * *'
   workflow_dispatch:
+    inputs:
+      simulation:
+        description: "Tester les exports sans commit ni push"
+        type: boolean
+        default: true
 
+# Même groupe que update-movies.yml pour protéger les imports Letterboxd.
 concurrency:
   group: media-update
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+permissions:
+  contents: write
 
 jobs:
   update-content:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    permissions:
-      contents: write
-
+    timeout-minutes: 30
     env:
-      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      SIMULATION: ${{ github.event_name == 'workflow_dispatch' && inputs.simulation }}
+    defaults:
+      run:
+        shell: bash
 
     steps:
-      # =========================
-      # CHECKOUT
-      # =========================
-      - name: ⬇️ Checkout repository
-        uses: actions/checkout@v4
+      - name: Récupérer main et son historique pour le sitemap
+        uses: actions/checkout@v7
         with:
-          token: ${{ secrets.GH_TOKEN_2 }}
+          ref: main
           fetch-depth: 0
+          token: ${{ secrets.GH_TOKEN_2 || github.token }}
 
-      # =========================
-      # PYTHON
-      # =========================
-      - name: 🐍 Setup Python
-        uses: actions/setup-python@v5
+      - name: Préparer Python
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-          cache: 'pip'
+          cache: pip
+          cache-dependency-path: requirements.txt
 
-      # =========================
-      # INSTALL DEPENDENCIES
-      # =========================
-      - name: 📦 Install dependencies
-        run: |
-          python -m pip install --upgrade pip setuptools wheel
-          pip install -r requirements.txt
+      - name: Installer les dépendances
+        run: python -m pip install -r requirements.txt
 
-      # =========================
-      # PLAYWRIGHT
-      # =========================
-      - name: 🎭 Install Playwright
-        run: |
-          python -m playwright install --with-deps chromium
+      - name: Tester le scraper et le dédoublonnage hors ligne
+        run: env -u GITHUB_STEP_SUMMARY python l_oeil_critique/scripts/test_bandes_annonces.py
 
-      # =========================
-      # DEBUG BEFORE
-      # =========================
-      - name: 🔍 BEFORE run state
-        run: |
-          echo "=== BEFORE ==="
-          git status
-          ls -R l_oeil_critique || true
+      - name: Installer Chromium pour les sites dynamiques
+        run: python -m playwright install --with-deps --only-shell chromium
 
-      # =========================
-      # SCRAPER
-      # =========================
-      - name: 🎬 Run trailers scraper
+      # Même en simulation, générer les vrais fichiers dans le runner jetable.
+      # Apps Script lit ensuite le JSON sur Netlify. Aucun envoi direct à Sheets.
+      - name: Collecter les bandes-annonces et les sorties françaises
+        id: collecte
+        timeout-minutes: 15
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
-          python l_oeil_critique/scripts/scraper_bandes_annonces.py
-
-      # =========================
-      # LETTERBOXD
-      # =========================
-      - name: 🎞️ Run Letterboxd RSS
-        run: |
-          python l_oeil_critique/movies/lb.py
-
-      # =========================
-      # SITEMAP
-      # =========================
-      - name: 🗺️ Generate sitemap
-        run: |
-          python l_oeil_critique/scripts/sitemap_generator.py
-
-      # =========================
-      # DEBUG AFTER
-      # =========================
-      - name: 🔍 AFTER run state
-        run: |
-          echo "=== AFTER ==="
-          git status
-          git diff --name-only || true
-
-      # =========================
-      # DETECT CHANGES
-      # =========================
-      - name: 📊 Detect changes
-        id: changes
-        run: |
-          if [[ -n "$(git status --porcelain)" ]]; then
-            echo "changes=true" >> $GITHUB_OUTPUT
-            echo "CHANGES FOUND"
-            git status --short
-          else
-            echo "changes=false" >> $GITHUB_OUTPUT
-            echo "NO CHANGES"
+          if [[ -z "$TMDB_API_KEY" ]]; then
+            echo "::warning::TMDB_API_KEY absente. Collecte limitée aux autres sources."
           fi
+          python l_oeil_critique/scripts/scraper_bandes_annonces.py \
+            --sources sites youtube cinema tmdb \
+            --horizon 365 --max-pages 3 --max-new-per-source 12 \
+            --report "$RUNNER_TEMP/rapport-ba.json"
 
-      # =========================
-      # GIT CONFIG
-      # =========================
-      - name: 🔧 Git config
-        if: steps.changes.outputs.changes == 'true'
+      - name: Vérifier le flux v4 avant publication
+        id: flux
+        shell: python
+        run: |
+          import json, os, sys
+          from datetime import date, timedelta
+          from pathlib import Path
+
+          site = Path("l_oeil_critique")
+          sys.path.insert(0, str(site / "scripts"))
+          from ba_catalogue import today, possible_match
+
+          def read(path):
+              return json.loads(path.read_text(encoding="utf-8-sig"))
+
+          report = read(Path(os.environ["RUNNER_TEMP"]) / "rapport-ba.json")
+          sources = report["par_source"]
+          if not any(type(n) is int and n >= 0 for n in sources.values()):
+              raise SystemExit("Toutes les sources sont indisponibles. Publication annulée.")
+          failures = sum(n == "indisponible" for n in sources.values())
+          if failures:
+              print(f"::warning::{failures} source(s) indisponible(s). Voir le bilan du scraper.")
+
+          data = read(site / "bande_annonces.json")
+          items, queue = data["items"], data["propositions"]
+          if (data["schema"] != 4 or not isinstance(items, list) or not items
+                  or data["count"] != len(items) or len(items) > 500
+                  or not isinstance(queue, list) or len(queue) > 350):
+              raise SystemExit("Flux v4 incomplet ou compteurs incohérents.")
+          if any(not x.get("title") or not x.get("video") for x in items):
+              raise SystemExit("Fiche sans titre ou sans vidéo.")
+          history = read(site / "scripts/bande_annonces_log.json")
+          if not isinstance(history, list) or any(not isinstance(i, str) for i in history):
+              raise SystemExit("Historique des bandes-annonces invalide.")
+          if not (site / "bande_annonces_blocs.html").read_text(encoding="utf-8").strip():
+              raise SystemExit("Blocs HTML vides.")
+
+          # Sans résultat, le scraper conserve le dernier flux, y compris ses anciennes dates.
+          fresh = any(isinstance(n, int) and n > 0 for n in sources.values())
+          now = today()
+          for index, row in enumerate(queue):
+              day = date.fromisoformat(row["release_iso"])
+              if (not row.get("title") or row["kind"] not in ("film", "serie")
+                      or day.isoformat() != row["release_iso"] or not row.get("verified_fr")
+                      or not row["evidence"].startswith("https://")
+                      or (fresh and not now < day <= now + timedelta(days=365))):
+                  raise SystemExit(f"Proposition FR invalide à la ligne {index+1}.")
+              if any(possible_match(row, prev) for prev in queue[:index]):
+                  raise SystemExit(f"Doublon dans les propositions à la ligne {index+1}.")
+          print(f"Flux v4 validé · {len(items)} œuvres · {len(queue)} propositions avant contrôle Sheets.")
+
+      - name: Synchroniser Letterboxd et ignorer les changements d’horodatage seuls
+        id: letterboxd
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        shell: python
+        run: |
+          import json, subprocess, sys
+          from pathlib import Path
+
+          folder = Path("l_oeil_critique/movies")
+          movies = folder / "movies.json"
+          original = movies.read_bytes()
+          before = json.loads(original)
+          subprocess.run([sys.executable, str(folder / "lb.py")], check=True)
+          after = json.loads(movies.read_bytes())
+          for key in ("catalog", "diary"):
+              if not isinstance(after[key], list) or len(after[key]) < len(before[key]):
+                  raise SystemExit(f"Export Letterboxd incomplet ({key}).")
+          if not isinstance(json.loads((folder / "poster_cache.json").read_bytes()), dict):
+              raise SystemExit("Cache des affiches invalide.")
+          before.pop("generated_at", None)
+          after.pop("generated_at", None)
+          if before == after:
+              movies.write_bytes(original)
+              print("Contenu Letterboxd inchangé.")
+
+      - name: Générer et vérifier le sitemap
+        id: sitemap
+        shell: python
+        run: |
+          import subprocess, sys
+          import xml.etree.ElementTree as ET
+
+          subprocess.run([sys.executable, "l_oeil_critique/scripts/sitemap_generator.py"], check=True)
+          root = ET.parse("sitemap.xml").getroot()
+          ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+          urls = root.findall(f"{ns}url")
+          if root.tag != ns + "urlset" or not urls or any(not u.findtext(ns + "loc") for u in urls):
+              raise SystemExit("Sitemap vide ou invalide.")
+          print(f"{len(urls)} URL dans le sitemap.")
+
+      - name: Détecter uniquement les changements publiables
+        id: changes
+        env:
+          LETTERBOXD: ${{ steps.letterboxd.outcome }}
+        shell: python
+        run: |
+          import os, subprocess
+
+          files = [
+              "l_oeil_critique/bande_annonces.json",
+              "l_oeil_critique/bande_annonces_blocs.html",
+              "l_oeil_critique/scripts/bande_annonces_log.json",
+              "sitemap.xml",
+          ]
+          if os.environ["LETTERBOXD"] == "success":
+              files.extend(["l_oeil_critique/movies/movies.json", "l_oeil_critique/movies/poster_cache.json"])
+          else:
+              print("::warning::Letterboxd a échoué. Les deux fichiers Letterboxd sont exclus de la publication.")
+          subprocess.run(["git", "add", "--", *files], check=True)
+          changed = subprocess.check_output(["git", "diff", "--cached", "--name-only"], text=True).splitlines()
+          if set(changed) - set(files):
+              raise SystemExit("Fichiers inattendus dans l’index. Publication annulée.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print("changed=" + str(bool(changed)).lower(), file=out)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print("## Fichiers à publier" if changed else "Aucun changement à publier.", file=summary)
+              for path in changed:
+                  print("- " + path, file=summary)
+
+      - name: Publier les changements sur main
+        id: publication
+        if: steps.changes.outputs.changed == 'true' && env.SIMULATION == 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "🎬 Mise à jour médias v4 (#$GITHUB_RUN_NUMBER)"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
 
-      # =========================
-      # COMMIT & PUSH
-      # =========================
-      - name: 🔁 Commit & push
-        if: steps.changes.outputs.changes == 'true'
+      - name: Signaler une synchronisation Letterboxd incomplète
+        if: steps.letterboxd.outcome == 'failure'
         run: |
-          git add l_oeil_critique/bande_annonces.json l_oeil_critique/bande_annonces_blocs.html l_oeil_critique/scripts/bande_annonces_log.json l_oeil_critique/movies/movies.json l_oeil_critique/movies/poster_cache.json sitemap.xml
-          git commit -m "🎬 Auto update media (#${{ github.run_number }})"
-          git pull --rebase origin main
-          git push origin main
+          echo "::error::Letterboxd a échoué. Vérifie le bilan de publication des bandes-annonces."
+          exit 1
 
-      # =========================
-      # SUMMARY
-      # =========================
-      - name: 🧾 Summary
+      - name: Conserver le rapport de collecte en cas de test ou d’erreur
+        if: always() && (failure() || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-ba-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rapport-ba.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Bilan de la mise à jour
         if: always()
         run: |
-          echo "## Summary" >> $GITHUB_STEP_SUMMARY
-          echo "- Status: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Changes: ${{ steps.changes.outputs.changes }}" >> $GITHUB_STEP_SUMMARY
-
-      # =========================
-      # ERROR LOGS
-      # =========================
-      - name: 📤 Upload logs
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: logs-${{ github.run_number }}
-          path: |
-            l_oeil_critique/scripts/*.log
-            l_oeil_critique/scripts/*.json
-            l_oeil_critique/movies/*.log
+          {
+            echo "## Mise à jour des médias"
+            echo "- Simulation sans push · $SIMULATION"
+            echo "- Flux v4 · ${{ steps.flux.outcome }}"
+            echo "- Letterboxd · ${{ steps.letterboxd.outcome }}"
+            echo "- Sitemap · ${{ steps.sitemap.outcome }}"
+            echo "- Changements à publier · ${{ steps.changes.outputs.changed || 'non vérifiés' }}"
+            echo "- Publication Git · ${{ steps.publication.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"
