@@ -4,15 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calendrier des sorties – L'Œil Critique</title>
-<meta name="description" content="Le programme des sorties films, séries, animés, jeux vidéo, musiques et événements suivis par L’Œil Critique.">
+<meta name="description" content="Calendrier des sorties cinéma en France : dates françaises des films, prochaines sorties, séries, animés et plateformes. Recherchez, filtrez et suivez les œuvres à venir avec L’Œil Critique.">
 <meta name="theme-color" content="#0d0e12">
-<meta property="og:title" content="Calendrier des sorties – L'Œil Critique">
-<meta property="og:description" content="Le programme des prochaines sorties culturelles.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="author" content="L’Œil Critique">
+<meta property="og:title" content="Calendrier des sorties cinéma en France – L’Œil Critique">
+<meta property="og:description" content="Les prochaines sorties cinéma en France et les sorties culturelles à suivre : dates, affiches, bandes-annonces et filtres personnalisés.">
 <meta property="og:image" content="https://www.l-oeil-critique.com/assets/img/logo_chef_doeuvre_processed_copy.jpg">
+<meta property="og:image:alt" content="L’Œil Critique — calendrier des sorties">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://www.l-oeil-critique.com/pages/calendrier.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calendrier des sorties cinéma en France – L’Œil Critique">
+<meta name="twitter:description" content="Suivez les prochaines sorties cinéma en France et les sorties culturelles à venir.">
+<meta name="twitter:image" content="https://www.l-oeil-critique.com/assets/img/logo_chef_doeuvre_processed_copy.jpg">
 <link rel="canonical" href="https://www.l-oeil-critique.com/pages/calendrier.html">
+<link rel="alternate" type="application/ics" title="Calendrier des sorties — L’Œil Critique" href="https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec?format=ics">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.l-oeil-critique.com/#organization",
+      "name": "L’Œil Critique",
+      "url": "https://www.l-oeil-critique.com/",
+      "logo": "https://www.l-oeil-critique.com/assets/img/logo_chef_doeuvre_processed_copy.jpg"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.l-oeil-critique.com/#website",
+      "url": "https://www.l-oeil-critique.com/",
+      "name": "L’Œil Critique",
+      "inLanguage": "fr-FR",
+      "publisher": {"@id": "https://www.l-oeil-critique.com/#organization"}
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.l-oeil-critique.com/pages/calendrier.html#webpage",
+      "url": "https://www.l-oeil-critique.com/pages/calendrier.html",
+      "name": "Calendrier des sorties cinéma en France",
+      "description": "Calendrier éditorial des prochaines sorties cinéma en France et des sorties culturelles suivies par L’Œil Critique.",
+      "inLanguage": "fr-FR",
+      "isPartOf": {"@id": "https://www.l-oeil-critique.com/#website"},
+      "about": [
+        {"@type": "Thing", "name": "Sorties cinéma en France"},
+        {"@type": "Thing", "name": "Calendrier des films"},
+        {"@type": "Thing", "name": "Sorties culturelles"}
+      ],
+      "breadcrumb": {"@id": "https://www.l-oeil-critique.com/pages/calendrier.html#breadcrumb"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://www.l-oeil-critique.com/pages/calendrier.html#breadcrumb",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://www.l-oeil-critique.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Calendrier des sorties", "item": "https://www.l-oeil-critique.com/pages/calendrier.html"}
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" href="../assets/img/logo_chef_doeuvre_processed_copy.jpg" type="image/jpeg">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://image.tmdb.org">
@@ -3486,6 +3539,44 @@ body.oc-film-player-open{overflow:hidden}
 @media(max-width:760px){.cal-insights__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-insights__head{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.cal-insights{width:calc(100% - 1.25rem);padding:.9rem}.cal-insights__grid{grid-template-columns:1fr}.watch-panel__grid{grid-template-columns:1fr}.watch-field--wide{grid-column:auto}.cal-share--toolbar{flex:1 1 100%}}
 
+/* Transparence des dates et des sources */
+.cal-data-note {
+  width: min(1340px, calc(100% - 3rem));
+  margin: 1.15rem auto 1.8rem;
+  border: 1px solid var(--cal-line);
+  border-left: 3px solid var(--cal-brass);
+  background: linear-gradient(110deg, rgba(212,169,73,.075), rgba(17,19,25,.72) 42%);
+}
+.cal-data-note__inner {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem 1.1rem;
+}
+.cal-data-note__eyebrow {
+  color: var(--cal-brass-light);
+  font: 500 .58rem/1.4 var(--cal-mono);
+  letter-spacing: .14em;
+  white-space: nowrap;
+}
+.cal-data-note p {
+  margin: 0;
+  color: var(--cal-text-soft);
+  font: 400 .76rem/1.65 var(--cal-body);
+}
+.cal-data-note p strong { color: var(--cal-text); font-weight: 650; }
+.cal-data-note a {
+  color: var(--cal-brass-light);
+  font: 500 .62rem/1.4 var(--cal-mono);
+  white-space: nowrap;
+}
+.cal-data-note a:hover { color: var(--cal-text); }
+@media(max-width:760px) {
+  .cal-data-note { width: calc(100% - 1.5rem); }
+  .cal-data-note__inner { grid-template-columns: 1fr; gap: .45rem; }
+  .cal-data-note a { justify-self: start; }
+}
 </style>
 </head>
 <body class="cal">
@@ -3515,6 +3606,14 @@ body.oc-film-player-open{overflow:hidden}
       <p class="cal-hero__feature-label"><span>À suivre prochainement</span><span>01 / PROGRAMME</span></p>
       <button type="button" class="spot" id="spot" hidden aria-label="Voir la prochaine sortie"></button>
     </div>
+  </div>
+</section>
+
+<section class="cal-data-note" aria-label="Méthode et fiabilité des dates">
+  <div class="cal-data-note__inner">
+    <span class="cal-data-note__eyebrow">REPÈRES ÉDITORIAUX</span>
+    <p><strong>Un calendrier pensé pour les sorties françaises.</strong> Les dates précises sont distinguées des périodes encore annoncées au mois, à la saison ou à l’année. Pour les films, une vérification des dates France via TMDB peut compléter les informations du calendrier. Une date indicative n’est jamais présentée comme une date de sortie confirmée.</p>
+    <a href="#main">Explorer le programme ↓</a>
   </div>
 </section>
 
@@ -3771,7 +3870,9 @@ function hydrate(raw){
       categorie:s.categorie||"📦 Autre",
       plateforme:(s.plateforme||"").toString(),
       rythme:ryt,isEvent:isSpecialEvent,vu:s.vu===true||s.vu==="true",
-      lien:safeUrl(s.lien),affiche:safeUrl(s.affiche),note:typeof s.note==="number"?s.note:null,
+      lien:safeUrl(s.lien),sourceUrl:safeUrl(s.sourceUrl||s.lien),sourceLabel:(s.sourceLabel||"").toString(),
+      sourceStatus:(s.sourceStatus||"source_absente").toString(),precisionDate:(s.precisionDate||"").toString(),
+      affiche:safeUrl(s.affiche),note:typeof s.note==="number"?s.note:null,
       resume:(s.resume||"").toString(),trailer:safeUrl(s.trailer),label:s.dateFormatee||"",
       joursRestants:typeof s.joursRestants==="number"?s.joursRestants:null,
       statutTemps:(s.statutTemps||"").toString(),urgence:(s.urgence||"").toString(),parsed:parseApi(s),fr:null,
@@ -3955,14 +4056,14 @@ function frLookup(it){const key=frKey(it);if(frCache.has(key))return frCache.get
     if(!hit)return null;const rr=await tmdb(`movie/${hit.id}/release_dates`,{});if(!rr.ok)return null;
     const fr=((await rr.json()).results||[]).find(r=>r.iso_3166_1==="FR");if(!fr||!Array.isArray(fr.release_dates))return null;
     const dig=/netflix|prime video|disney|canal\+|apple tv|max|molotov|pluto tv|ocs|paramount|youtube/.test((it.plateforme||"").toLowerCase());
-    for(const ty of dig?[4,6,3,2,1,5]:[3,2,1,4,6,5]){const d=fr.release_dates.filter(r=>r.release_type===ty&&r.release_date).map(r=>r.release_date.slice(0,10)).sort()[0];if(d){const pa=parseDate(d);if(pa.kind==="jour")return{parsed:pa}}}
+    for(const ty of dig?[4,6,3,2,1,5]:[3,2,1,4,6,5]){const d=fr.release_dates.filter(r=>r.release_type===ty&&r.release_date).map(r=>r.release_date.slice(0,10)).sort()[0];if(d){const pa=parseDate(d);if(pa.kind==="jour")return{parsed:pa,source:"TMDB",sourceUrl:`https://www.themoviedb.org/movie/${hit.id}/releases`}}}
     return null}catch(e){return null}})();frCache.set(key,p);return p}
 const frTodo=it=>it.categorie==="🎬 Films"&&["jour","mois","saison","annee"].includes(it.parsed.kind)&&!it.fr&&!frDone.has(frKey(it));
 let frRun=false;
 async function verifyFR(){if(!useFR||frRun||!ITEMS.length)return;
   const pool=(view==="mois"?ITEMS.filter(it=>it.parsed.annee===vy):ITEMS.filter(it=>matches(it)).slice(0,limit+20)).filter(frTodo).slice(0,12);if(!pool.length)return;
   frRun=true;let up=false;
-  try{for(let i=0;i<pool.length;i+=3){const b=pool.slice(i,i+3),res=await Promise.all(b.map(frLookup));res.forEach((r,j)=>{frDone.add(frKey(b[j]));if(r){b[j].fr=r.parsed;up=true}})}}
+  try{for(let i=0;i<pool.length;i+=3){const b=pool.slice(i,i+3),res=await Promise.all(b.map(frLookup));res.forEach((r,j)=>{frDone.add(frKey(b[j]));if(r){b[j].fr=r.parsed;b[j].frSource=r.source||"TMDB";b[j].frSourceUrl=safeUrl(r.sourceUrl||"");up=true}})}}
   finally{frRun=false;if(up)render();setTimeout(verifyFR,250)}}
 
 /* ═══ Rendu : bandeau favoris, bannières événements & hero ═══ */
@@ -4327,7 +4428,7 @@ function openDrawer(items,title,opts={}){$("db").classList.toggle("db-multiple",
     const initSummary=it.resume?esc(it.resume):"";
     const initTrailer=it.trailer?esc(it.trailer):"";
     const art=findSiteArticle(it);
-    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${datePrecision(it)} · ${useFR&&it.fr?"date française via TMDB":"information du calendrier"}</span>${it.plateforme?`<span class="dm">📺 Plateforme indiquée : ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab oc-trailer-trigger" id="tr${i}" href="${initTrailer||"#"}" ${initTrailer?"":"hidden"}>▶ Lire la bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}${it.plateforme?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(platformSearchUrl(it))}">Vérifier la disponibilité ↗</a>`:""}</div>${watchPanelHTML(it)}${renderDateHistory(it)}${renderRelated(it)}</div>`;  }).join("");
+    return`<div class="di ${kc(it.categorie)}"><div class="dbg" id="dbg${i}"></div><div class="dtop"><div class="dpo" id="dp${i}"><span>${emoji(it.categorie)}</span></div><div class="dmb"><h3>${titreHTML(it)}</h3><span class="dtag">${esc(it.categorie)}</span><span class="dsc" id="ds${i}" ${initNote?"":"hidden"}>${initNote}</span><span class="dm">📅 ${esc(dateLabel(it))}</span><span class="dm">${datePrecision(it)} · ${useFR&&it.fr?"date France référencée par TMDB":"date issue du calendrier"}</span>${useFR&&it.frSourceUrl?`<a class="dm" target="_blank" rel="noopener noreferrer" href="${esc(it.frSourceUrl)}">🇫🇷 Consulter la fiche des sorties France sur TMDB ↗</a>`:""}<span class="dm">${it.sourceUrl?"Source associée : "+esc(it.sourceLabel||"lien externe")+" (lien fourni, vérification éditoriale non garantie)":"Aucune source externe associée à cette entrée."}</span>${it.plateforme?`<span class="dm">📺 Plateforme indiquée : ${esc(it.plateforme)}</span>`:""}${it.vu?`<span class="dm">✔️ Déjà vu</span>`:""}</div></div><p class="dsy" id="dy${i}">${initSummary}</p><div class="dac">${art?`<a class="ab review-cta" href="${esc(art.relUrl)}">✎ ${art.type==="theories"?"Lire le dossier":"Lire ma critique"} ↗</a>`:""}<button type="button" class="ab p" data-fav="${it._id}">${isFav(it)?"♥ Dans mes favoris":"♡ Ajouter aux favoris"}</button>${isFuture(it)?`<button type="button" class="ab" data-pin="${it._id}">${isPinned(it)?"📌 Épinglé en une":"📌 Épingler en une"}</button>`:""}<a class="ab oc-trailer-trigger" id="tr${i}" href="${initTrailer||"#"}" ${initTrailer?"":"hidden"}>▶ Lire la bande-annonce</a>${gcal(it)?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(gcal(it))}">📆 Google Calendar</a>`:""}${it.lien?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(it.lien)}">🔗 Infos</a>`:""}${it.plateforme?`<a class="ab" target="_blank" rel="noopener noreferrer" href="${esc(platformSearchUrl(it))}">Vérifier la disponibilité ↗</a>`:""}</div>${watchPanelHTML(it)}${renderDateHistory(it)}${renderRelated(it)}</div>`;  }).join("");
   if(opts.roulette&&$("drReroll")){
     $("drReroll").onclick=()=>spinRoulette();
   }
