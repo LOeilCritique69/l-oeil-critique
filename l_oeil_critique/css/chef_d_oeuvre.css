@@ -723,7 +723,7 @@ header.scrolled .logo { width: 2.1rem; }
 .main-nav a:hover::after,
 .main-nav a.active::after { clip-path: circle(75% at 50% 50%); }
 
-#calendarNavLink { display: none; }
+#calendarNavLink { display: flex; }
 
 /* --- Actions du header --- */
 .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; flex-shrink: 0; }
