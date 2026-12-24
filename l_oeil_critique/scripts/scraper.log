@@ -2740,3 +2740,27 @@ Call log:
 2026-12-23 13:21:30,774 [INFO] 1/1 propositions envoyées vers Google Sheet
 2026-12-23 13:21:30,774 [INFO] Sauvegarde du log (1029 identifiants)
 2026-12-23 13:21:30,775 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-24 23:14:40,620 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-24 23:14:40,639 [INFO] 1029 identifiants chargés depuis le log
+2026-12-24 23:14:41,494 [INFO] Scraping CineHorizons…
+2026-12-24 23:14:44,960 [INFO] Scraping Allociné (films)…
+2026-12-24 23:14:45,323 [INFO] Scraping Allociné (séries)…
+2026-12-24 23:14:46,452 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-24 23:14:47,373 [INFO] Allociné (serie) : Le Problème à 3 corps (saison 2)
+2026-12-24 23:14:48,099 [INFO] Scraping TMDb (nouvelles bandes-annonces)…
+2026-12-24 23:14:51,203 [INFO] TMDb (tv/on_the_air) : Harry Potter (saison 1) [BA du 2026-12-08]
+2026-12-24 23:14:52,599 [INFO] Scraping YouTube RSS…
+2026-12-24 23:14:54,336 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : POLTERGUYS | Bande-annonce officielle VOST [Au cinéma le 5 mai 2027] [film / 🎥 Cinéma]
+2026-12-24 23:14:54,337 [INFO] YouTube (UChbOoefuXz17nioY3sgvZxQ) : POLTERGUYS | Bande-annonce officielle VF [Au cinéma le 5 mai 2027] [film / 🎥 Cinéma]
+2026-12-24 23:14:54,958 [INFO] YouTube (@NetflixFrance) : Fall in Love, You False Angels | Teaser officiel VOSTFR | Netflix France [film / Netflix]
+2026-12-24 23:14:54,959 [INFO] YouTube (@NetflixFrance) : Le Problème à 3 corps - Saison 2 | Bande-annonce officielle VF | Netflix France [serie / Netflix]
+2026-12-24 23:14:54,967 [INFO] 3 doublons écartés (0 fiches existantes enrichies)
+2026-12-24 23:14:54,968 [INFO] 4 bandes-annonces retenues pour ce run
+2026-12-24 23:14:54,974 [INFO] 214 bandes-annonces écrites dans bande_annonces.json
+2026-12-24 23:14:56,864 [INFO] Proposition Sheet envoyée : Harry Potter (saison 1) (25/12/2026 — Max)
+2026-12-24 23:14:57,889 [INFO] Proposition Sheet envoyée : Le Problème à 3 corps (saison 2) (14/01/2027 — 📺 Série)
+2026-12-24 23:15:00,058 [INFO] Proposition Sheet envoyée : POLTERGUYS (05/05/2027 — 🎥 Cinéma)
+2026-12-24 23:15:01,550 [INFO] Proposition Sheet envoyée : Fall in Love, You False Angels (01/04/2027 — Netflix)
+2026-12-24 23:15:01,555 [INFO] 4/4 propositions envoyées vers Google Sheet
+2026-12-24 23:15:01,557 [INFO] Sauvegarde du log (1058 identifiants)
+2026-12-24 23:15:01,568 [INFO] ==== Fin du script bandes-annonces ====

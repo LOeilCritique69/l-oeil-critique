@@ -512,16 +512,38 @@
               seen.add(k);
               return true;
             })
-            .slice(0, CONFIG.UPCOMING_COUNT);
+            .reduce((groups, it) => {
+              const cat = norm(it.categorie || "Autres");
+              if (!groups[cat]) groups[cat] = [];
+              groups[cat].push(it);
+              return groups;
+            }, {});
+
+            const groups = Object.values(upcoming);
+            const selection = [];
+
+            while (selection.length < CONFIG.UPCOMING_COUNT) {
+              const available = groups.filter(g => g.length);
+              if (!available.length) break;
+
+              available.sort((a, b) => a[0].dt - b[0].dt);
+
+              for (const group of available) {
+                if (selection.length >= CONFIG.UPCOMING_COUNT) break;
+                selection.push(group.shift());
+              }
+            }
+
+            selection.sort((a, b) => a.dt - b.dt);
 
           box.setAttribute("aria-busy", "false");
 
-          if (!upcoming.length) {
+          if (!selection.length) {
             box.innerHTML = '<p class="hp-empty">Aucune sortie datée à venir.</p>';
             return;
           }
 
-          box.innerHTML = upcoming.map(it => {
+          box.innerHTML = selection.map(it => {
             const diff = typeof it.joursRestants === "number" ? it.joursRestants : Math.round((it.dt - today) / 864e5);
             const cdText = diff === 0 ? "Auj." : `J-${diff}`;
             const cdClass = diff === 0 ? "is-now" : diff <= 7 ? "is-soon" : "";
@@ -542,7 +564,7 @@
 
           // Affiches chargées après coup, sur les éléments de CE rendu uniquement
           const posters = box.querySelectorAll(".hp-up-row__poster");
-          upcoming.forEach(async (it, idx) => {
+          selection.forEach(async (it, idx) => {
             const poster = await findPoster(it);
             const el = posters[idx];
             if (!poster || !el || token !== renderToken) return;
