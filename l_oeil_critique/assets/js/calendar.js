@@ -1,10 +1,13 @@
 // ============================================================
-//   CALENDRIER SORTIES — v43.3 (Optimisé + Enrichissement Complet + API)
+//   CALENDRIER SORTIES — v43.3 (Optimisé + Enrichissement Complet + API) — DOUBLONS v2
 //   Améliorations v43.3 :
 //   • Indexation unique de la grille & lecture ciblée des RichTextValues
 //   • Enrichissement 🖼️ AFFICHES étendu aux Films (TMDB) & Animés (AniList)
 //   • Dédoublonnage normalisé (accents gérés) & factorisation Mediastack/YouTube
 //   • Correction CSS box-sizing sur les vues publiques
+//   • Détection unifiée des doublons : ID TMDB, titres alternatifs, garde-fous suites/remakes
+//   • Dates France : remplacement des dates US par la sortie française officielle TMDB
+//   • Réparation de _trouverDoublonCalendrier_ manquant dans la version transmise
 // ============================================================
 
 const MOIS_NOMS = [
@@ -77,7 +80,7 @@ const PROP_KEY_YOUTUBE             = "YOUTUBE_API_KEY";
 const PROP_KEY_GEMINI              = "GEMINI_API_KEY";
 const PROP_KEY_GEMINI_MODELE       = "GEMINI_MODEL";
 const MODELE_GEMINI_DEFAUT         = "gemini-2.5-flash";
-const MODELE_GEMINI_FALLBACK       = "gemini-2.5-flash-lite";
+const MODELE_GEMINI_FALLBACK       = "gemini-3.5-flash-lite";
 const MODELE_GEMINI_SECOURS        = "gemini-flash-latest";
 const PROP_KEY_CODE_AMIS           = "CODE_ACCES_AMIS";
 const PROP_KEY_API_TOKEN           = "API_TOKEN";
@@ -91,7 +94,7 @@ const FUSEAU_FR = "Europe/Paris";
 const JOURS_FR_LONG  = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const JOURS_FR_COURT = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 
-const CACHE_KEY_JSON = "calendrier_json_v7";
+const CACHE_KEY_JSON = "calendrier_json_v9";
 const CACHE_KEY_PAGE = "calendrier_page_v3";
 const CACHE_TTL_SECONDS = 1800;
 
@@ -315,7 +318,7 @@ function _getOrCreateWatchlist(ss) {
   if (!f) {
     f = ss.insertSheet(NOM_FEUILLE_WATCHLIST);
     f.setTabColor("#4f46e5");
-    f.getRange(1, 1, 1, 4).setValues([["TITRE À SURVEILLER", "TYPE (film / serie / jeu / anime)", "DERNIÈRE VÉRIFICATION", "DERNIER STATUT"]])
+    f.getRange(1, 1, 1, 7).setValues([["TITRE À SURVEILLER", "TYPE (film / serie / jeu / anime)", "DERNIÈRE VÉRIFICATION", "DERNIER STATUT", "SOURCE", "DATE CANDIDATE", "FIABILITÉ"]])
       .setFontWeight("bold").setBackground("#1e1e34").setFontColor("#ffffff");
     f.setColumnWidths(1, 1, 260);
     f.setColumnWidths(2, 1, 220);
@@ -326,6 +329,10 @@ function _getOrCreateWatchlist(ss) {
       SpreadsheetApp.newDataValidation().requireValueInList(["film", "serie", "jeu", "anime"], true).setAllowInvalid(true).build()
     );
   }
+  const headers = ["TITRE À SURVEILLER", "TYPE (film / serie / jeu / anime)", "DERNIÈRE VÉRIFICATION", "DERNIER STATUT", "SOURCE", "DATE CANDIDATE", "FIABILITÉ"];
+  if (f.getMaxColumns() < headers.length) f.insertColumnsAfter(f.getMaxColumns(), headers.length - f.getMaxColumns());
+  f.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#1e1e34").setFontColor("#ffffff");
+  f.setColumnWidth(5, 250); f.setColumnWidth(6, 130); f.setColumnWidth(7, 210);
   return f;
 }
 
@@ -397,17 +404,64 @@ function _erreurModeleIndisponible(err) {
 
 function _appelerGemini(modele, apiKey, payload) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modele)}:generateContent`;
-  const resp = UrlFetchApp.fetch(url, {
-    method: "post",
-    contentType: "application/json",
-    headers: { "x-goog-api-key": apiKey },
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  });
-  let json;
-  try { json = JSON.parse(resp.getContentText()); }
-  catch (e) { json = { error: { code: resp.getResponseCode(), message: "Réponse non JSON de l'API Gemini." } }; }
-  return json;
+  try {
+    const resp = UrlFetchApp.fetch(url, {
+      method: "post",
+      contentType: "application/json",
+      headers: { "x-goog-api-key": apiKey },
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    const codeHttp = resp.getResponseCode();
+    let json;
+    try { json = JSON.parse(resp.getContentText()); }
+    catch (e) {
+      json = { error: { code: codeHttp, message: "Réponse non JSON de l'API Gemini." } };
+    }
+    // Conserve le code HTTP réel même si la réponse API est incomplète.
+    if (!json._httpCode) json._httpCode = codeHttp;
+    return json;
+  } catch (e) {
+    // Les erreurs réseau de UrlFetch doivent aussi pouvoir être retentées.
+    return { error: { code: 0, message: e && e.message ? e.message : String(e) }, _httpCode: 0 };
+  }
+}
+
+function _geminiExtraireDelaiRetryMs_(json, tentative) {
+  const details = json && json.error && Array.isArray(json.error.details) ? json.error.details : [];
+  for (const detail of details) {
+    if (!detail) continue;
+    const type = (detail["@type"] || "").toString();
+    const valeur = (detail.retryDelay || detail.retry_delay || "").toString();
+    if (type.includes("RetryInfo") && valeur) {
+      const m = valeur.match(/([0-9]+(?:\.[0-9]+)?)s/i);
+      if (m) return Math.max(1000, Math.min(30000, Math.ceil(Number(m[1]) * 1000)));
+    }
+  }
+  // Repli exponentiel avec léger aléatoire, plafonné à 20 secondes.
+  const base = Math.min(20000, 1800 * Math.pow(2, Math.max(0, tentative - 1)));
+  return Math.min(22000, base + Math.floor(Math.random() * 900));
+}
+
+function _geminiEstQuotaDefinitif_(json) {
+  const err = json && json.error ? json.error : {};
+  const msg = (err.message || "").toLowerCase();
+  // Une limite de facturation ou un quota configuré à zéro ne se résout pas en attendant.
+  return msg.includes("billing") || msg.includes("limit: 0") || msg.includes("free_tier_requests") || msg.includes("free tier requests") || msg.includes("check your plan") || msg.includes("enable billing");
+}
+
+function _geminiEstSurchargeTransitoire_(json) {
+  const err = json && json.error ? json.error : {};
+  const code = Number(err.code || json._httpCode || 0);
+  const msg = (err.message || "").toLowerCase();
+  if (code === 503 || code === 500 || code === 502 || code === 504 || code === 0) return true;
+  if (code === 429) {
+    if (_geminiEstQuotaDefinitif_(json)) return false;
+    const details = Array.isArray(err.details) ? err.details : [];
+    const hasRetryInfo = details.some(d => d && (d["@type"] || "").includes("RetryInfo"));
+    return hasRetryInfo || /rate|per minute|requests per|too many|resource exhausted|overloaded|high demand|try again|quota/.test(msg);
+  }
+  return msg.includes("high demand") || msg.includes("overloaded") || msg.includes("temporarily unavailable");
 }
 
 function analyserTexteAvecGemini(texteBrut) {
@@ -446,37 +500,47 @@ Champs :
   };
 
   const modelePrincipal = props.getProperty(PROP_KEY_GEMINI_MODELE) || MODELE_GEMINI_DEFAUT;
-  const modeles = [...new Set([modelePrincipal, MODELE_GEMINI_FALLBACK, MODELE_GEMINI_SECOURS])];
-  const maxTentatives = 4;
+  // Deux appels maximum, sans pause automatique : modèle choisi puis secours.
+  // Les longues boucles de retries bloquaient inutilement l'ajout d'une annonce.
+  const modeles = [...new Set([modelePrincipal, MODELE_GEMINI_FALLBACK])].slice(0, 2);
+  let derniereErreur = null;
 
-  for (const modele of modeles) {
-    for (let tentative = 1; tentative <= maxTentatives; tentative++) {
-      const json = _appelerGemini(modele, apiKey, payload);
+  for (let i = 0; i < modeles.length; i++) {
+    const modele = modeles[i];
+    const json = _appelerGemini(modele, apiKey, payload);
 
-      if (!json.error) {
-        const cand = json.candidates && json.candidates[0];
-        const texte = cand && cand.content && cand.content.parts && cand.content.parts.map(p => p.text || "").join("");
-        if (!texte) {
-          const raison = (cand && cand.finishReason) || (json.promptFeedback && json.promptFeedback.blockReason) || "inconnue";
-          throw new Error(`Réponse Gemini vide ou bloquée (raison : ${raison}).`);
-        }
-        return _normaliserExtraction(_lireJsonTolerant(texte));
+    if (!json.error) {
+      const cand = json.candidates && json.candidates[0];
+      const texte = cand && cand.content && cand.content.parts && cand.content.parts.map(p => p.text || "").join("");
+      if (!texte) {
+        const raison = (cand && cand.finishReason) || (json.promptFeedback && json.promptFeedback.blockReason) || "inconnue";
+        throw new Error(`Réponse Gemini vide ou bloquée (raison : ${raison}).`);
       }
-
-      const msg = (json.error.message || "").toLowerCase();
-      const surcharge = json.error.code === 429 || json.error.code === 503 || msg.includes("high demand") || msg.includes("quota") || msg.includes("overloaded");
-
-      if (_erreurModeleIndisponible(json.error)) break;
-
-      if (surcharge && tentative < maxTentatives) {
-        const jitter = Math.floor(Math.random() * 2000) + 1000;
-        Utilities.sleep(Math.pow(2, tentative) * 1000 + jitter);
-        continue;
-      }
+      return _normaliserExtraction(_lireJsonTolerant(texte));
     }
+
+    derniereErreur = json.error;
+    if (_geminiEstQuotaDefinitif_(json)) {
+      throw new Error(`Quota Gemini ou facturation indisponible : ${json.error.message || "vérifie les quotas de ton projet Google AI Studio"}. Le calendrier n'a pas été modifié.`);
+    }
+
+    const erreurModele = _erreurModeleIndisponible(json.error);
+    const erreurTransitoire = _geminiEstSurchargeTransitoire_(json);
+    if (i === 0 && (erreurModele || erreurTransitoire)) {
+      // Bascule immédiatement sur le modèle de secours, sans attendre ni reboucler.
+      continue;
+    }
+
+    const code = json.error.code || json._httpCode || "inconnu";
+    if (!erreurModele && !erreurTransitoire) {
+      throw new Error(`Erreur API Gemini (${code}) : ${json.error.message || "réponse non détaillée"}. Le calendrier n'a pas été modifié.`);
+    }
+    break;
   }
 
-  throw new Error("Surcharge temporaire des serveurs Google (429/503). Réessaie dans quelques secondes !");
+  const codeFinal = derniereErreur && derniereErreur.code ? derniereErreur.code : "429/503";
+  const detailFinal = derniereErreur && derniereErreur.message ? ` Détail Google : ${derniereErreur.message}` : "";
+  throw new Error(`Gemini est temporairement indisponible (code ${codeFinal}). Deux modèles maximum ont été essayés, sans attente automatique. Le calendrier n'a pas été modifié. Réessaie un peu plus tard.${detailFinal}`);
 }
 
 function _lireJsonTolerant(texte) {
@@ -782,6 +846,38 @@ function _parseDateEntree(dateStr) {
     return { type: "mois", jour: "?", mois: mm, annee: aa };
   }
 
+  // Formats américains explicites : MM/DD/YYYY n'est reconnu comme US que
+  // lorsque le deuxième nombre dépasse 12 (ex. 12/18/2027). Les dates
+  // ambiguës (ex. 04/05/2027) restent interprétées en format français JJ/MM.
+  const mUsNumeric = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if (mUsNumeric) {
+    const premier = parseInt(mUsNumeric[1], 10);
+    const second = parseInt(mUsNumeric[2], 10);
+    const anneeUS = parseInt(mUsNumeric[3], 10);
+    if (premier >= 1 && premier <= 12 && second > 12 && second <= 31) {
+      if (!YEARS.includes(anneeUS)) return { type: "invalide", raison: `Année ${anneeUS} hors calendrier (${YEARS.join(", ")})` };
+      if (!_dateLocaleValide_(anneeUS, premier, second)) return { type: "invalide", raison: "Date américaine inexistante" };
+      return { type: "mois", jour: String(second).padStart(2, "0"), mois: premier, annee: anneeUS, formatSource: "US" };
+    }
+  }
+
+  // Dates anglaises non ambiguës : December 18, 2027 / Dec 18, 2027.
+  const moisEN = {
+    jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+    apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+    aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+    oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+  };
+  const mUsText = s.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+  if (mUsText && moisEN[mUsText[1].toLowerCase()]) {
+    const m = moisEN[mUsText[1].toLowerCase()];
+    const j = parseInt(mUsText[2], 10);
+    const a = parseInt(mUsText[3], 10);
+    if (!YEARS.includes(a)) return { type: "invalide", raison: `Année ${a} hors calendrier (${YEARS.join(", ")})` };
+    if (!_dateLocaleValide_(a, m, j)) return { type: "invalide", raison: "Date américaine inexistante" };
+    return { type: "mois", jour: String(j).padStart(2, "0"), mois: m, annee: a, formatSource: "US" };
+  }
+
   const parts = s.split(/[\/\-.]/);
   if (parts.length === 2) {
     const m = parseInt(parts[0], 10);
@@ -954,87 +1050,130 @@ function _parcourirEntrees(sheetOrData, matchFn) {
 //   MENU CALENDRIER
 // ============================================================
 
+
 function creerMenuCalendrier(ui) {
   ui = ui || SpreadsheetApp.getUi();
 
-  const menuValidation = ui.createMenu("⏳ File d'attente (À valider)")
-    .addItem("👀 Ouvrir l'onglet À valider", "voirFeuilleEnAttente")
-    .addItem("🔍 Analyser / Actualiser les doublons", "analyserDoublonsEnAttente")
+  // 1. FILE D'ATTENTE
+  const menuValidation = ui.createMenu("⏳ À valider")
+    .addItem("👀 Ouvrir les propositions en attente", "voirFeuilleEnAttente")
+    .addItem("🔍 Actualiser les doublons", "analyserDoublonsEnAttente")
     .addSeparator()
-    .addItem("✅ Tout valider (hors doublons)", "validerToutEnAttenteSansDoublons")
     .addItem("☑️ Valider les lignes sélectionnées", "validerSelectionEnAttente")
-    .addItem("🗑️ Refuser les lignes sélectionnées", "refuserSelectionEnAttente")
+    .addItem("✅ Tout valider (hors doublons)", "validerToutEnAttenteSansDoublons")
+    .addItem("❌ Refuser les lignes sélectionnées", "refuserSelectionEnAttente")
     .addSeparator()
-    .addItem("🧹 Nettoyer tous les doublons en attente", "nettoyerDoublonsEnAttente");
+    .addItem("🧹 Nettoyer les doublons en attente", "nettoyerDoublonsEnAttente");
 
-  const menuConfig = ui.createMenu("⚙️ Configuration & API")
-    .addItem("🌐 Configurer l'URL du Calendrier Web", "configurerUrlWebApp")
-    .addItem("🔐 Configurer le token de l'API JSON", "configurerTokenAPI")
+  // 2. GESTION DES SORTIES
+  const menuGestion = ui.createMenu("🎬 Gérer les sorties")
+    .addItem("⚡ Générateur d'épisodes", "ouvrirGenerateurEpisodes")
+    .addItem("⏩ Décaler une série", "decalerEpisodesSerie")
+    .addSeparator()
+    .addItem("✏️ Modifier une date", "modifierDate")
+    .addItem("✅ Modifier le statut (Vu / Pas vu)", "marquerStatutSortie")
+    .addSeparator()
+    .addItem("🗑️ Supprimer une sortie", "supprimerSortie")
+    .addItem("♻️ Restaurer une sortie", "restaurerSortie");
+
+  // 3. ENRICHISSEMENT ET WATCHLIST
+  const menuEnrichissement = ui.createMenu("🤖 Enrichissement & Watchlist")
+    .addItem("🚀 Enrichir au choix (Animés, Films, Jeux ou Tout)", "enrichirAuChoix")
+    .addSeparator()
+    .addItem("🍿 Enrichir les animés (AniList)", "recupererInfosAnimesAniList")
+    .addItem("🖼️ Enrichir les films et séries (TMDB)", "recupererInfosTMDB")
+    .addItem("🎮 Enrichir les jeux (IGDB)", "recupererInfosJeuxIGDB")
+    .addSeparator()
+    .addItem("🖼️ Récupérer toutes les affiches et résumés", "recupererAffiches")
+    .addItem("🎥 Lier les bandes-annonces (YouTube)", "enrichirLiensAvecYoutube")
+    .addItem("📰 Lier les articles aux sorties", "enrichirLiensAvecMediastack")
+    .addItem("🗞️ Générer l'onglet Actualités", "genererOngletNews")
+    .addSeparator()
+    .addItem("🔭 Ajouter un titre à surveiller", "ajouterALaWatchlist")
+    .addItem("📋 Consulter ma Watchlist", "voirWatchlist")
+    .addItem("🤖 Rechercher les nouvelles sorties", "synchroniserSortiesAutomatiquement");
+
+  // 4. SYNCHRONISATION
+  const menuSync = ui.createMenu("🔄 Synchronisation")
+    .addItem("📆 Synchroniser Google Calendar", "synchroniserGoogleCalendar")
+    .addItem("📋 Actualiser le tableau de bord", "actualiserTableauDeBord")
+    .addSeparator()
+    .addItem("⏰ Activer la mise à jour quotidienne", "activerTriggerQuotidien")
+    .addItem("🛑 Désactiver la mise à jour quotidienne", "desactiverTriggerQuotidien")
+    .addItem("⚡ Activer la MAJ complète (agenda + surbrillance)", "activerMajQuotidienneComplete")
+    .addSeparator()
+    .addItem("✉️ Activer les rappels email", "activerRappelEmail")
+    .addItem("🛑 Désactiver les rappels email", "desactiverRappelEmail")
+    .addSeparator()
+    .addItem("🤖 Activer la recherche automatique hebdomadaire", "activerSyncAutoHebdo")
+    .addItem("🛑 Désactiver la recherche automatique hebdomadaire", "desactiverSyncAutoHebdo");
+
+  
+  // 5. OUTILS ET CONFIGURATION
+
+  // Maintenance du calendrier
+  const menuMaintenance = ui.createMenu("🧹 Maintenance")
+    .addItem("🧬 Détecter les doublons cachés", "detecterDoublonsCalendrier")
+    .addItem("🇫🇷 Corriger les dates françaises (TMDB)", "corrigerDatesFilmsVersFrance")
+    .addItem("🧪 Auditer la fiabilité des données", "auditerFiabiliteCalendrier")
+    .addItem("🇫🇷 Détecter les changements de dates France", "detecterChangementsDatesFrance")
+    .addItem("🔁 Appliquer les dates France sélectionnées", "appliquerDatesFranceSelectionnees")
+    .addSeparator()
+    .addItem("🔄 Retrier et formater les mois", "retrierTousLesMois")
+    .addItem("🎨 Griser les sorties déjà vues", "appliquerMiseEnFormeConditionnelle")
+    .addItem("❌ Remplir les statuts vides", "remplirCasesVidesParCroix")
+    .addItem("📏 Redimensionner la grille", "ajusterLargeurColonnes")
+    .addSeparator()
+    .addItem("📤 Exporter le calendrier en CSV", "exporterCalendrierVersCSV")
+    .addItem("🧾 Voir le journal des ajouts", "voirJournalAmis");
+
+  // API et services externes
+  const menuAPI = ui.createMenu("🔑 API & Services")
+    .addItem("🌐 Configurer l'URL du calendrier Web", "configurerUrlWebApp")
+    .addItem("🔐 Configurer le token API", "configurerTokenAPI")
     .addItem("🧪 Tester l'API JSON", "testerAPI")
     .addSeparator()
-    .addItem("🤖 Configurer la clé Gemini (IA)", "configurerCleGemini")
+    .addItem("🤖 Configurer la clé Gemini", "configurerCleGemini")
     .addItem("🤖 Choisir le modèle Gemini", "configurerModeleGemini")
     .addItem("🔑 Configurer la clé TMDB", "configurerCleTMDB")
     .addItem("🔑 Configurer la clé IGDB", "configurerCleIGDB")
-    .addItem("📰 Configurer la clé Mediastack (News)", "configurerCleMediastack")
-    .addItem("🎥 Configurer la clé YouTube", "configurerCleYoutube")
+    .addItem("📰 Configurer la clé Mediastack", "configurerCleMediastack")
+    .addItem("🎥 Configurer la clé YouTube", "configurerCleYoutube");
+
+  // Accès et partage
+  const menuAcces = ui.createMenu("🌐 Accès & Partage")
     .addItem("🔑 Configurer le code d'accès amis", "configurerCodeAmis")
     .addSeparator()
-    .addItem("⏰ Activer la MAJ quotidienne", "activerTriggerQuotidien")
-    .addItem("🛑 Désactiver la MAJ quotidienne", "desactiverTriggerQuotidien")
-    .addItem("⏰ MAJ quotidienne COMPLÈTE (surbrillance + agenda)", "activerMajQuotidienneComplete")
-    .addItem("✉️ Activer les rappels email", "activerRappelEmail")
-    .addItem("✉️ Désactiver les rappels email", "desactiverRappelEmail")
+    .addItem("🔗 Obtenir le lien du calendrier public", "obtenirLienCalendrierAmis")
+    .addItem("📱 Obtenir le lien de la page mobile", "obtenirLienPageMobile");
+
+  // Menu regroupant les outils
+  const menuOutils = ui.createMenu("🧰 Outils & Configuration")
+    .addSubMenu(menuMaintenance)
+    .addSubMenu(menuAPI)
+    .addSubMenu(menuAcces)
     .addSeparator()
-    .addItem("🤖 Activer la recherche auto hebdo (Watchlist)", "activerSyncAutoHebdo")
-    .addItem("🛑 Désactiver la recherche auto hebdo", "desactiverSyncAutoHebdo");
+    .addSubMenu(creerSousMenuExtras_(ui));
 
-  const menuActions = ui.createMenu("🛠️ Actions & Outils")
-    .addItem("⚡ Générateur d'épisodes avancé", "ouvrirGenerateurEpisodes")
-    .addItem("⏩ Décaler une série (retard / avance)", "decalerEpisodesSerie")
-    .addItem("🎨 Griser les sorties vues (✔️)", "appliquerMiseEnFormeConditionnelle")
-    .addItem("⏳ Voir / Valider les propositions d'amis", "voirFeuilleEnAttente")
-    .addItem("❌ Remplir les statuts vides avec ❌", "remplirCasesVidesParCroix")
-    .addItem("🔄 Retrier & formater tous les mois", "retrierTousLesMois")
-    .addItem("✏️ Modifier une date", "modifierDate")
-    .addItem("✅ Modifier le statut (Vu / Pas vu)", "marquerStatutSortie")
-    .addItem("🗑️ Supprimer une sortie", "supprimerSortie")
-    .addItem("♻️ Restaurer une sortie", "restaurerSortie")
-    .addItem("🧾 Voir le journal des ajouts (amis)", "voirJournalAmis")
-    .addItem("📏 Redimensionner la grille", "ajusterLargeurColonnes")
-    .addItem("🧬 Détecter les doublons cachés", "detecterDoublonsCalendrier")
-    .addItem("📤 Exporter en CSV (Drive)", "exporterCalendrierVersCSV");
 
+  // MENU PRINCIPAL
   ui.createMenu("🗓️ Calendrier")
-    .addItem("➕ Ajouter une sortie", "ouvrirFormulaire")
-    .addItem("🤖 Ajouter depuis un post / tweet (IA)", "ajouterDepuisPostRS")
+  .addItem("➕ Ajouter une sortie", "ouvrirFormulaire")
+  .addItem("🤖 Ajouter depuis un post / tweet (IA)", "ajouterDepuisPostRS")
+  .addItem("🔎 Rechercher une sortie", "rechercherSortieRapide")
+  .addItem("🧭 Ouvrir l'Explorateur", "ouvrirExplorateur")
+  .addItem("🔥 Voir les sorties du jour", "allerAuxSortiesDuJour")
+  .addItem("🎯 Aller au mois en cours", "allerAuMoisEnCours")
+  .addItem("🗓️ Ouvrir la vue Agenda", "genererVueAgenda")
+  .addSeparator()
+
+    // Sous-menus
     .addSubMenu(menuValidation)
-    .addItem("🗓️ Vue Agenda (chronologique)", "genererVueAgenda")
-    .addItem("🔥 Voir les sorties du jour", "allerAuxSortiesDuJour")
-    .addItem("🎯 Aller au mois en cours", "allerAuMoisEnCours")
-    .addItem("🔎 Rechercher une sortie", "rechercherSortieRapide")
-    .addItem("🧭 Ouvrir l'Explorateur", "ouvrirExplorateur")
-    .addSeparator()
-    .addItem("🚀 ENRICHIR (Animés, Films, Jeux ou TOUT)", "enrichirAuChoix")
-    .addItem("🍿 Enrichir Animés (AniList)", "recupererInfosAnimesAniList")
-    .addItem("🖼️ Enrichir Films/Séries (TMDB)", "recupererInfosTMDB")
-    .addItem("🎮 Enrichir Jeux (IGDB)", "recupererInfosJeuxIGDB")
-    .addItem("🖼️ Récupérer toutes les affiches & résumés", "recupererAffiches")
-    .addItem("📰 Lier des articles aux sorties (Mediastack)", "enrichirLiensAvecMediastack")
-    .addItem("🎥 Lier des bandes-annonces (YouTube)", "enrichirLiensAvecYoutube")
-    .addItem("🗞️ Générer l'onglet Actualités (Mediastack)", "genererOngletNews")
-    .addSeparator()
-    .addItem("🔭 Ajouter un titre à surveiller (Watchlist)", "ajouterALaWatchlist")
-    .addItem("📋 Voir ma Watchlist", "voirWatchlist")
-    .addItem("🤖 Rechercher les nouvelles sorties (Watchlist → Calendrier)", "synchroniserSortiesAutomatiquement")
-    .addSeparator()
-    .addItem("📋 Actualiser le Tableau de bord", "actualiserTableauDeBord")
-    .addItem("📆 Synchroniser Google Calendar", "synchroniserGoogleCalendar")
-    .addItem("🌐 Lien du calendrier public (Web App)", "obtenirLienCalendrierAmis")
-    .addItem("📱 Lien page mobile", "obtenirLienPageMobile")
-    .addSeparator()
-    .addSubMenu(menuActions)
-    .addSubMenu(menuConfig)
+    .addSubMenu(menuGestion)
+    .addSubMenu(menuEnrichissement)
+    .addSubMenu(menuSync)
+    .addSubMenu(menuOutils)
+
     .addSeparator()
     .addItem("✨ Initialiser le calendrier", "initialiserCalendrier")
     .addToUi();
@@ -1709,19 +1848,80 @@ function insererEntree_(nom, dateStr, cat, plateforme, lien, statut, options) {
   lien = (lien || "").toString().trim();
   statut = (statut && statut.toString().trim()) ? statut.toString().trim() : "❌";
 
-  const parsed = _parseDateEntree(dateStr);
+  let parsed = _parseDateEntree(dateStr);
   if (parsed.type === "invalide") return `❌ Date invalide : "${dateStr}" (${parsed.raison || "Format non reconnu"})`;
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(NOM_FEUILLE);
   if (!sheet) return `❌ Onglet "${NOM_FEUILLE}" introuvable.`;
 
-  // Vérification globale des doublons sur toute l'année (tous mois + date indéterminée)
-  const doublon = _trouverDoublonCalendrier_(sheet, nom, parsed.annee, cat);
+  // Identité TMDB : pour les films, elle sert aussi à récupérer la date de sortie
+  // officielle en France. La date US ou internationale saisie par la source n'est
+  // jamais simplement décalée de deux jours : on utilise la vraie date française.
+  const utiliserLot = !options.autoriserMajIndet && !options.sansLot;
+  let identiteNouvelle = _extraireTMDBIdentite_(lien);
+  if (!identiteNouvelle && !options.skipDateFranceNormalization && !options.skipDuplicateCheck) {
+    identiteNouvelle = _rechercherIdentiteTMDBDoublon_(nom, cat, parsed.annee);
+  } else if (!identiteNouvelle && utiliserLot && !options.skipDuplicateCheck) {
+    identiteNouvelle = _rechercherIdentiteTMDBDoublon_(nom, cat, parsed.annee);
+  }
+
+  let dateFranceAppliquee = false;
+  let dateFranceRetenue = null;
+  if (!options.skipDateFranceNormalization && _typeTMDBDoublonDepuisCategorie_(cat) === "movie") {
+    const normalisation = _normaliserDateFilmVersFrance_(nom, cat, lien, identiteNouvelle, parsed);
+    if (normalisation.identite) identiteNouvelle = normalisation.identite;
+    if (normalisation.dateFrance && normalisation.parsedFrance) {
+      dateStr = normalisation.dateFrance;
+      parsed = normalisation.parsedFrance;
+      dateFranceAppliquee = true;
+      dateFranceRetenue = normalisation.dateFrance;
+    }
+  }
+
+  // Conserver le lien TMDB vérifié pour les prochaines détections et normalisations.
+  if (identiteNouvelle && !lien) {
+    lien = identiteNouvelle.url || `https://www.themoviedb.org/${identiteNouvelle.type}/${identiteNouvelle.id}`;
+  }
+
+  // Recherche sur tout le calendrier : les liens TMDB permettent aussi de repérer
+  // une même œuvre déplacée d'une année à l'autre. Sans ID, le rapprochement textuel
+  // reste volontairement limité à la même année pour éviter les remakes.
+  const doublon = options.skipDuplicateCheck
+    ? null
+    : _trouverDoublonCalendrier_(sheet, nom, parsed.annee, cat, utiliserLot, lien, identiteNouvelle);
   if (doublon) {
     const locEx = doublon.indetermine
       ? `${doublon.periodeActuelle || doublon.annee}`
       : `${doublon.jourNum !== null ? _pad2(doublon.jourNum) + "/" : "?/"}${_pad2(doublon.mois + 1)}/${doublon.annee}`;
+
+    // Si TMDB confirme qu'il s'agit exactement du même film et qu'une date France
+    // officielle vient d'être trouvée, on corrige l'entrée existante au lieu de
+    // bloquer l'opération en laissant l'ancienne date US dans le calendrier.
+    if (dateFranceAppliquee && doublon._raisonDoublon === "TMDB") {
+      const memeDate = _dateEntreeEgaleDateParse_(doublon, parsed);
+      if (!memeDate) {
+        const titreConserve = doublon.titre;
+        const catConservee = doublon.cat || cat;
+        const plateformeConservee = doublon.plateforme || plateforme;
+        const lienConserve = doublon.lien || lien;
+        const statutConserve = doublon.statut || statut;
+        supprimerEntreeInterne_(ss, doublon, false, { skipRefresh: true });
+        const resultatDeplacement = insererEntree_(titreConserve, dateFranceRetenue, catConservee,
+          plateformeConservee, lienConserve, statutConserve, {
+            sansLot: true,
+            skipDuplicateCheck: true,
+            skipDateFranceNormalization: true,
+            skipRefresh: true
+          });
+        _rafraichirCompteursRapide(sheet);
+        _invaliderCacheJSON();
+        if (String(resultatDeplacement || "").startsWith("✅")) {
+          return `🔄 DOUBLON RECONNU : « ${titreConserve} » existait déjà (${locEx}). Sa date a été corrigée vers la sortie française officielle : ${dateFranceRetenue}.`;
+        }
+        return `⚠️ L'ancienne entrée a été retirée, mais le déplacement vers ${dateFranceRetenue} a échoué : ${resultatDeplacement}`;
+      }
+    }
 
     const existantSansJourPrecis = doublon.indetermine || doublon.jourNum === null;
     const nouvelleDatePrecise = parsed.type === "mois" && parsed.jour !== "?";
@@ -1729,11 +1929,13 @@ function insererEntree_(nom, dateStr, cat, plateforme, lien, statut, options) {
     if (existantSansJourPrecis && nouvelleDatePrecise && options.autoriserMajIndet) {
       if (!plateforme && doublon.plateforme) plateforme = doublon.plateforme;
       if (!lien && doublon.lien) lien = doublon.lien;
-      supprimerEntreeInterne_(ss, doublon, false);
+      supprimerEntreeInterne_(ss, doublon, false, { skipRefresh: !!options.skipRefresh });
     } else {
-      return `⚠️ DOUBLON : "${doublon.titre}" existe déjà (${locEx}).`;
+      return `⚠️ DOUBLON : "${doublon.titre}" existe déjà (${locEx})${dateFranceAppliquee ? ` • date France TMDB : ${dateFranceRetenue}` : ""}.`;
     }
   }
+  // Pas de mémoire de lot séparée : chaque ajout est immédiatement écrit dans la grille,
+  // et la prochaine insertion relit donc déjà l'entrée précédente.
 
   if (parsed.type === "annee" || parsed.type === "saison") {
     return _insererEntreeIndetermine(sheet, nom, parsed, cat, plateforme, lien, statut, options);
@@ -1796,7 +1998,9 @@ function insererEntree_(nom, dateStr, cat, plateforme, lien, statut, options) {
     _rafraichirCompteursRapide(sheet);
     _invaliderCacheJSON();
   }
-  return `✅ "${nom}" ajouté !`;
+  return dateFranceAppliquee
+    ? `✅ "${nom}" ajouté !\n🇫🇷 Date française officielle TMDB retenue : ${dateFranceRetenue}.`
+    : `✅ "${nom}" ajouté !`;
 }
 
 function _insererEntreeIndetermine(sheet, nom, parsed, cat, plateforme, lien, statut, options) {
@@ -1877,7 +2081,8 @@ function remplirCasesVidesParCroix() {
   _alerte(`✅ ${vides.length} statut(s) vide(s) remplacé(s) par ❌.`);
 }
 
-function supprimerEntreeInterne_(ss, cible, archiver) {
+function supprimerEntreeInterne_(ss, cible, archiver, options) {
+  options = options || {};
   if (archiver) {
     const horodatage = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm");
     const dateRestaurable = cible.indetermine
@@ -1917,8 +2122,10 @@ function supprimerEntreeInterne_(ss, cible, archiver) {
   if (cible.indetermine) _stylerBlocIndetermine(sheet, infoRef, vals);
   else _stylerBlocMois(sheet, infoRef, cible.mois, vals, cible.annee);
 
-  _rafraichirCompteursRapide(sheet);
-  _invaliderCacheJSON();
+  if (!options.skipRefresh) {
+    _rafraichirCompteursRapide(sheet);
+    _invaliderCacheJSON();
+  }
 }
 
 // ============================================================
@@ -2767,6 +2974,258 @@ function _dateReleaseFR(res, apiKey) {
   return _isoVersJJMMAAAA(res.dateSortie);
 }
 
+/**
+ * Extrait uniquement une date de sortie officiellement enregistrée pour la France.
+ * Contrairement à _dateReleaseFR(), cette fonction ne retombe JAMAIS sur la date
+ * mondiale/américaine lorsqu'aucune date FR n'est disponible.
+ */
+function _extraireDateFranceOfficielle_(json) {
+  const pays = (json && json.results || []).find(r => r.iso_3166_1 === "FR");
+  if (!pays || !Array.isArray(pays.release_dates) || !pays.release_dates.length) return null;
+
+  // Priorité au cinéma français : sortie cinéma, puis sortie limitée, puis
+  // numérique/physique/TV si aucun calendrier cinéma n'est renseigné.
+  const priorites = [3, 2, 4, 5, 6, 1];
+  for (const type of priorites) {
+    const dates = pays.release_dates
+      .filter(x => x.type === type && x.release_date && /^\d{4}-\d{2}-\d{2}/.test(x.release_date))
+      .sort((a, b) => a.release_date.localeCompare(b.release_date));
+    if (dates.length) return _isoVersJJMMAAAA(dates[0].release_date);
+  }
+  return null;
+}
+
+function _cleCacheDateFranceTMDB_(id) {
+  return "TMDB_FR_DATE_MOVIE_" + String(id);
+}
+
+/**
+ * Récupère les dates France TMDB pour une liste d'identifiants film, avec cache
+ * et requêtes groupées. Retourne une Map id -> JJ/MM/AAAA ou null.
+ */
+function _chargerDatesFranceFilmsTMDB_(identites, apiKey) {
+  const resultat = new Map();
+  const uniques = [...new Map((identites || [])
+    .filter(x => x && x.type === "movie" && x.id)
+    .map(x => [String(x.id), { type: "movie", id: String(x.id) }])).values()];
+  if (!uniques.length || !apiKey) return resultat;
+
+  const cache = CacheService.getScriptCache();
+  const cles = uniques.map(x => _cleCacheDateFranceTMDB_(x.id));
+  const cacheValeurs = cache.getAll(cles) || {};
+  const aCharger = [];
+
+  uniques.forEach(x => {
+    const cle = _cleCacheDateFranceTMDB_(x.id);
+    const valeur = cacheValeurs[cle];
+    if (valeur !== undefined) {
+      resultat.set(x.id, valeur === "__AUCUNE_DATE_FR__" ? null : valeur);
+    } else {
+      aCharger.push(x);
+    }
+  });
+
+  if (aCharger.length) {
+    const requetes = aCharger.map(x => ({
+      url: `https://api.themoviedb.org/3/movie/${encodeURIComponent(x.id)}/release_dates?api_key=${encodeURIComponent(apiKey)}`,
+      muteHttpExceptions: true
+    }));
+    let reponses = [];
+    try {
+      reponses = _fetchAllTMDBParLots_(requetes);
+    } catch (e) {
+      Logger.log("Erreur récupération des dates françaises TMDB : " + e.message);
+      aCharger.forEach(x => resultat.set(x.id, null));
+      return resultat;
+    }
+
+    const aMettreEnCache = {};
+    aCharger.forEach((x, i) => {
+      let dateFR = null;
+      const resp = reponses[i];
+      // Ne mémoriser l'absence de date FR que si TMDB a réellement répondu 200.
+      // Une panne, une clé invalide ou un quota dépassé ne doit pas bloquer les essais suivants.
+      if (resp && resp.getResponseCode() === 200) {
+        try {
+          dateFR = _extraireDateFranceOfficielle_(JSON.parse(resp.getContentText()));
+          aMettreEnCache[_cleCacheDateFranceTMDB_(x.id)] = dateFR || "__AUCUNE_DATE_FR__";
+        } catch (e) {
+          Logger.log(`Réponse release_dates illisible (${x.id}) : ${e.message}`);
+        }
+      }
+      resultat.set(x.id, dateFR);
+    });
+    try { cache.putAll(aMettreEnCache, 21600); } catch (e) {}
+  }
+  return resultat;
+}
+
+function _dateEntreeEgaleDateParse_(entree, parsed) {
+  if (!entree || !parsed || parsed.type !== "mois" || parsed.jour === "?") return false;
+  return !entree.indetermine && Number(entree.annee) === Number(parsed.annee)
+    && Number(entree.mois) === Number(parsed.mois - 1)
+    && Number(entree.jourNum) === Number(parsed.jour);
+}
+
+/**
+ * Normalise la date d'un film vers sa date France TMDB lorsqu'elle existe.
+ * L'identification doit être confirmée par un ID TMDB direct ou par la recherche
+ * stricte déjà utilisée par le moteur de dédoublonnage.
+ */
+function _normaliserDateFilmVersFrance_(titre, cat, lien, identiteConnue, parsedSource) {
+  if (_typeTMDBDoublonDepuisCategorie_(cat) !== "movie") {
+    return { identite: identiteConnue || _extraireTMDBIdentite_(lien), dateFrance: null, appliquee: false };
+  }
+  const apiKey = PropertiesService.getScriptProperties().getProperty(PROP_KEY_TMDB);
+  if (!apiKey) return { identite: identiteConnue || _extraireTMDBIdentite_(lien), dateFrance: null, appliquee: false, raison: "clé TMDB absente" };
+
+  let identite = identiteConnue || _extraireTMDBIdentite_(lien);
+  if (!identite) identite = _rechercherIdentiteTMDBDoublon_(titre, cat, parsedSource && parsedSource.annee);
+  if (!identite || identite.type !== "movie" || !identite.id) {
+    return { identite: null, dateFrance: null, appliquee: false, raison: "identité TMDB non confirmée" };
+  }
+
+  const dates = _chargerDatesFranceFilmsTMDB_([identite], apiKey);
+  const dateFrance = dates.get(String(identite.id)) || null;
+  if (!dateFrance) return { identite, dateFrance: null, appliquee: false, raison: "aucune date France TMDB" };
+
+  const parsedFrance = _parseDateEntree(dateFrance);
+  if (parsedFrance.type !== "mois" || parsedFrance.jour === "?") {
+    return { identite, dateFrance: null, appliquee: false, raison: "date France invalide" };
+  }
+  if (!YEARS.includes(parsedFrance.annee)) {
+    return { identite, dateFrance, appliquee: false, raison: `date France hors calendrier (${parsedFrance.annee})` };
+  }
+
+  return {
+    identite,
+    dateFrance,
+    parsedFrance,
+    appliquee: !_dateEntreeEgaleDateParse_({
+      annee: parsedSource.annee,
+      mois: parsedSource.mois - 1,
+      jourNum: parsedSource.jour === "?" ? null : Number(parsedSource.jour),
+      indetermine: parsedSource.type !== "mois"
+    }, parsedFrance)
+  };
+}
+
+/**
+ * Outil de rattrapage : corrige les dates déjà inscrites dans le calendrier.
+ * Il ne supprime aucune œuvre et ne fusionne aucun doublon : il déplace chaque
+ * entrée ayant un ID TMDB confirmé vers la date France officielle.
+ */
+function corrigerDatesFilmsVersFrance() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ui = SpreadsheetApp.getUi();
+  const sheet = ss.getSheetByName(NOM_FEUILLE);
+  const apiKey = PropertiesService.getScriptProperties().getProperty(PROP_KEY_TMDB);
+  if (!sheet) return ui.alert(`❌ Onglet « ${NOM_FEUILLE} » introuvable.`);
+  if (!apiKey) return ui.alert("❌ Clé TMDB manquante. Configure-la dans ⚙️ Configuration & API.");
+
+  const entries = _parcourirEntrees(sheet, e => _typeTMDBDoublonDepuisCategorie_(e.cat) === "movie");
+  if (!entries.length) return ui.alert("Aucun film à analyser.");
+
+  const resolues = [];
+  let sansIdentite = 0;
+  let sansDateFrance = 0;
+  let horsPeriode = 0;
+  let recherchesSansLien = 0;
+
+  entries.forEach(e => {
+    let identite = _extraireTMDBIdentite_(e.lien || "");
+    // Les lignes qui n'ont pas encore de lien TMDB peuvent tout de même être
+    // reconnues, mais on limite ces recherches pour éviter de vider le quota.
+    if (!identite && recherchesSansLien < 25) {
+      recherchesSansLien++;
+      identite = _rechercherIdentiteTMDBDoublon_(e.titre, e.cat, e.annee);
+    }
+    if (!identite || identite.type !== "movie") { sansIdentite++; return; }
+    resolues.push({ entree: e, identite });
+  });
+
+  if (!resolues.length) {
+    return ui.alert(`Aucun ID TMDB fiable trouvé.\nFilms analysés : ${entries.length}\nSans identité TMDB : ${sansIdentite}\n\nLance d'abord « Enrichir Films/Séries (TMDB) » pour ajouter les liens TMDB.`);
+  }
+
+  const datesFR = _chargerDatesFranceFilmsTMDB_(resolues.map(x => x.identite), apiKey);
+  const corrections = [];
+  resolues.forEach(x => {
+    const dateFR = datesFR.get(String(x.identite.id));
+    if (!dateFR) { sansDateFrance++; return; }
+    const parsedFR = _parseDateEntree(dateFR);
+    if (parsedFR.type !== "mois" || parsedFR.jour === "?") { sansDateFrance++; return; }
+    if (!YEARS.includes(parsedFR.annee)) { horsPeriode++; return; }
+    if (!_dateEntreeEgaleDateParse_(x.entree, parsedFR)) {
+      corrections.push({ entree: x.entree, identite: x.identite, dateFR, parsedFR });
+    }
+  });
+
+  if (!corrections.length) {
+    return ui.alert(`✅ Vérification terminée.\nFilms analysés : ${entries.length}\nDéjà à la date France : ${entries.length - sansDateFrance - horsPeriode - sansIdentite}\nÀ corriger : 0\nSans date France : ${sansDateFrance}\nSans ID TMDB fiable : ${sansIdentite}\nHors période du calendrier : ${horsPeriode}`);
+  }
+
+  const confirmation = ui.alert(
+    "🇫🇷 Corriger les dates vers la France ?",
+    `${corrections.length} film(s) seront déplacés vers leur date France officielle TMDB.\n\nAucun doublon ne sera supprimé ; titres, catégories, plateformes, liens et statuts seront conservés. Une copie de sauvegarde de l'onglet sera créée avant les modifications.\n\nContinuer ?`,
+    ui.ButtonSet.YES_NO
+  );
+  if (confirmation !== ui.Button.YES) return;
+
+  const backupName = _creerBackupDatesFrance_(ss, sheet);
+  let corrigees = 0, erreurs = 0;
+  // Rechercher chaque ligne juste avant son déplacement : les insertions précédentes
+  // peuvent modifier l'ordre des entrées dans un même bloc mensuel.
+  corrections.forEach(c => {
+    try {
+      const current = _parcourirEntrees(sheet, e => {
+        if (e.titre !== c.entree.titre || e.cat !== c.entree.cat) return false;
+        if (e.indetermine !== c.entree.indetermine) return false;
+        if (Number(e.annee) !== Number(c.entree.annee)) return false;
+        if (!e.indetermine && (Number(e.mois) !== Number(c.entree.mois) || Number(e.jourNum) !== Number(c.entree.jourNum))) return false;
+        const idActuel = _extraireTMDBIdentite_(e.lien || "");
+        if (idActuel) return idActuel.type === c.identite.type && String(idActuel.id) === String(c.identite.id);
+        return e.lien === c.entree.lien;
+      })[0];
+      if (!current) { erreurs++; return; }
+
+      const lienFinal = current.lien || c.identite.url || `https://www.themoviedb.org/movie/${c.identite.id}`;
+      supprimerEntreeInterne_(ss, current, false);
+      const resultat = insererEntree_(current.titre, c.dateFR, current.cat, current.plateforme, lienFinal, current.statut, {
+        sansLot: true,
+        skipDuplicateCheck: true,
+        skipDateFranceNormalization: true,
+        skipRefresh: true
+      });
+      if (String(resultat || "").startsWith("✅")) corrigees++;
+      else erreurs++;
+    } catch (e) {
+      Logger.log(`Erreur correction date France (${c.entree.titre}) : ${e.message}`);
+      erreurs++;
+    }
+  });
+
+  _rafraichirCompteursRapide(sheet);
+  mettreEnValeurProchaineSortie();
+  _invaliderCacheJSON();
+  SpreadsheetApp.flush();
+  ui.alert(
+    `🇫🇷 Correction terminée.\n\n✅ Dates corrigées : ${corrigees}\n⚠️ Erreurs : ${erreurs}\nℹ️ Sans date France TMDB : ${sansDateFrance}\nℹ️ Sans ID TMDB fiable : ${sansIdentite}\nℹ️ Dates hors période ${YEARS[0]}–${YEARS[YEARS.length - 1]} : ${horsPeriode}\n\nSauvegarde créée : ${backupName}\nLes doublons éventuels ont été conservés : utilise ensuite « Détecter les doublons cachés » pour les examiner.`
+  );
+}
+
+function _creerBackupDatesFrance_(ss, sourceSheet) {
+  const timezone = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
+  const timestamp = Utilities.formatDate(new Date(), timezone, "yyyyMMdd_HHmmss");
+  let name = "BACKUP_DATES_FR_" + timestamp;
+  let suffix = 1;
+  while (ss.getSheetByName(name)) name = "BACKUP_DATES_FR_" + timestamp + "_" + suffix++;
+  const backup = sourceSheet.copyTo(ss);
+  backup.setName(name);
+  backup.setTabColor("#64748b");
+  return name;
+}
+
 function _rechercherSortieRecenteTMDB(titre, cat, apiKey) {
   const type = "movie";
   const anneeMin = Math.min(...YEARS);
@@ -3039,145 +3498,374 @@ function voirWatchlist() {
   ss.setActiveSheet(f);
 }
 
-function synchroniserSortiesAutomatiquement() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(NOM_FEUILLE);
-  if (!sheet) return _alerte(`❌ Onglet "${NOM_FEUILLE}" introuvable.`);
+// ============================================================
+//   VEILLE AUTOMATISÉE — PROPOSITIONS SOURCÉES, JAMAIS PUBLIÉES SANS VALIDATION
+// ============================================================
 
-  const fWatch = _getOrCreateWatchlist(ss);
-  const data = fWatch.getDataRange().getValues();
-  const lignes = data.slice(1);
+const NOM_FEUILLE_JOURNAL_VEILLE = "🛰️ JOURNAL DE VEILLE";
+const MAX_WATCHLIST_PAR_EXECUTION = 18;
 
-  if (lignes.length === 0 || lignes.every(r => !r[0])) {
-    return _alerte("ℹ️ La watchlist est vide. Utilise \"🔭 Ajouter un titre à surveiller\" d'abord.");
+function _getOrCreateJournalVeille_(ss) {
+  let f = ss.getSheetByName(NOM_FEUILLE_JOURNAL_VEILLE);
+  const headers = ["VÉRIFIÉ LE", "TITRE SURVEILLÉ", "TYPE", "RÉSULTAT", "DATE CANDIDATE", "NIVEAU", "SOURCE", "URL SOURCE"];
+  if (!f) {
+    f = ss.insertSheet(NOM_FEUILLE_JOURNAL_VEILLE);
+    f.setTabColor("#0F766E");
+    f.setFrozenRows(1);
+  }
+  f.getRange(1, 1, 1, headers.length).setValues([headers])
+    .setFontWeight("bold").setBackground("#102A43").setFontColor("#FFFFFF");
+  [155, 240, 100, 260, 130, 180, 130, 300].forEach((w, i) => f.setColumnWidth(i + 1, w));
+  return f;
+}
+
+function _normaliserTitreVeille_(s) {
+  return _normaliserTitreDoublon_(String(s || "").replace(/\s*\([^)]*\)\s*$/, ""));
+}
+
+function _titreCorrespondVeille_(titreRecherche, candidats) {
+  const cible = _normaliserTitreVeille_(titreRecherche);
+  if (!cible) return null;
+  for (const c of (candidats || [])) {
+    const titres = [c.title, c.name, c.original_title, c.original_name, c.romaji, c.english].filter(Boolean);
+    if (titres.some(t => _normaliserTitreVeille_(t) === cible)) return c;
+  }
+  return null;
+}
+
+function _dateCandidateDansCalendrier_(dateCandidate) {
+  const p = _parseDateEntree(dateCandidate);
+  if (p.type === "invalide") return false;
+  return YEARS.includes(p.annee);
+}
+
+function _chercherFilmVeille_(titre, apiKey) {
+  const requete = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&language=fr-FR&include_adult=false&query=${encodeURIComponent(titre)}`;
+  const resp = UrlFetchApp.fetch(requete, { muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) throw new Error(`TMDB ${resp.getResponseCode()} (recherche film)`);
+  const json = JSON.parse(resp.getContentText());
+  const cand = _titreCorrespondVeille_(titre, json.results || []);
+  if (!cand) return { status: "Aucun résultat exact sur TMDB", level: "Non trouvé" };
+
+  const url = `https://www.themoviedb.org/movie/${cand.id}/releases`;
+  const rel = UrlFetchApp.fetch(`https://api.themoviedb.org/3/movie/${cand.id}/release_dates?api_key=${encodeURIComponent(apiKey)}`, { muteHttpExceptions: true });
+  if (rel.getResponseCode() !== 200) throw new Error(`TMDB ${rel.getResponseCode()} (dates France)`);
+  const dateFR = _extraireDateFranceOfficielle_(JSON.parse(rel.getContentText()));
+  if (dateFR) {
+    const p = _parseDateEntree(dateFR);
+    if (_dateCandidateDansCalendrier_(dateFR)) return { date: dateFR, url, status: "Date France trouvée dans TMDB", level: "France — date référencée" };
+    return { url, status: `Date France hors fenêtre du calendrier (${p.annee})`, level: "À étendre" };
   }
 
+  const dateMonde = String(cand.release_date || "").slice(0, 10);
+  const annee = dateMonde.match(/^\d{4}/);
+  if (annee && _dateCandidateDansCalendrier_(annee[0])) {
+    return { date: annee[0], url: `https://www.themoviedb.org/movie/${cand.id}`, status: "Pas de date France TMDB ; année mondiale proposée en indicatif", level: "Indicatif — hors France" };
+  }
+  return { url, status: "Aucune date France exploitable dans TMDB", level: "À vérifier manuellement" };
+}
+
+function _chercherSerieVeille_(titre, apiKey) {
+  const url = `https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(apiKey)}&language=fr-FR&query=${encodeURIComponent(titre)}`;
+  const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) throw new Error(`TMDB ${resp.getResponseCode()} (recherche série)`);
+  const json = JSON.parse(resp.getContentText());
+  const cand = _titreCorrespondVeille_(titre, json.results || []);
+  if (!cand) return { status: "Aucun résultat exact sur TMDB", level: "Non trouvé" };
+  const annee = String(cand.first_air_date || "").slice(0, 4);
+  const source = `https://www.themoviedb.org/tv/${cand.id}`;
+  if (annee && _dateCandidateDansCalendrier_(annee)) {
+    return { date: annee, url: source, status: "Première diffusion internationale — année indicative, France non confirmée", level: "Indicatif — pas une date France" };
+  }
+  return { url: source, status: "Pas d'année de diffusion exploitable", level: "À vérifier manuellement" };
+}
+
+function _chercherAnimeVeille_(titre) {
+  const query = `query ($search: String) { Media(search: $search, type: ANIME) { id siteUrl startDate { year } title { romaji english native } } }`;
+  const resp = UrlFetchApp.fetch("https://graphql.anilist.co", {
+    method: "post", contentType: "application/json",
+    payload: JSON.stringify({ query, variables: { search: titre } }), muteHttpExceptions: true
+  });
+  if (resp.getResponseCode() !== 200) throw new Error(`AniList ${resp.getResponseCode()}`);
+  const json = JSON.parse(resp.getContentText());
+  const media = json && json.data && json.data.Media;
+  if (!media || !_titreCorrespondVeille_(titre, [
+    { romaji: media.title && media.title.romaji, english: media.title && media.title.english, name: media.title && media.title.native }
+  ])) return { status: "Aucun résultat exact sur AniList", level: "Non trouvé" };
+  const annee = media.startDate && media.startDate.year ? String(media.startDate.year) : "";
+  if (annee && _dateCandidateDansCalendrier_(annee)) {
+    return { date: annee, url: media.siteUrl || `https://anilist.co/anime/${media.id}`, status: "Année de début de diffusion — disponibilité France non confirmée", level: "Indicatif — pas une date France" };
+  }
+  return { url: media.siteUrl || `https://anilist.co/anime/${media.id}`, status: "Pas d'année de diffusion exploitable", level: "À vérifier manuellement" };
+}
+
+function _chercherJeuVeille_(titre) {
+  const props = PropertiesService.getScriptProperties();
+  const clientId = props.getProperty(PROP_KEY_IGDB_CLIENT_ID);
+  const secret = props.getProperty(PROP_KEY_IGDB_CLIENT_SECRET);
+  if (!clientId || !secret) return { status: "Clés IGDB absentes — configurer IGDB", level: "Configuration requise" };
+  const token = _obtenirTokenIGDB(clientId, secret);
+  if (!token) throw new Error("Impossible d'obtenir le jeton IGDB");
+  const q = titre.replace(/"/g, "\\\"");
+  const resp = _fetchAvecRetryIGDB_({
+    url: "https://api.igdb.com/v4/games", method: "post",
+    headers: { "Client-ID": clientId, Authorization: `Bearer ${token}` },
+    payload: `search "${q}"; fields name,url,first_release_date; limit 10;`, muteHttpExceptions: true
+  });
+  if (resp.getResponseCode() !== 200) throw new Error(`IGDB ${resp.getResponseCode()}`);
+  const jeux = JSON.parse(resp.getContentText()) || [];
+  const cand = _titreCorrespondVeille_(titre, jeux);
+  if (!cand) return { status: "Aucun résultat exact sur IGDB", level: "Non trouvé" };
+  const annee = cand.first_release_date ? String(new Date(cand.first_release_date * 1000).getUTCFullYear()) : "";
+  if (annee && _dateCandidateDansCalendrier_(annee)) {
+    return { date: annee, url: cand.url || "https://www.igdb.com/", status: "Année de sortie mondiale — date France non confirmée", level: "Indicatif — pas une date France" };
+  }
+  return { url: cand.url || "https://www.igdb.com/", status: "Pas d'année de sortie exploitable", level: "À vérifier manuellement" };
+}
+
+function _lireIndexTitresVeille_(sheetCal, sheetPending) {
+  const cal = new Set();
+  const pending = new Set();
+  if (sheetCal) _parcourirEntrees(sheetCal, () => true).forEach(e => {
+    cal.add(`${_normaliserTitreVeille_(e.titre)}|${e.annee}`);
+  });
+  if (sheetPending && sheetPending.getLastRow() > 1) {
+    sheetPending.getRange(2, 1, sheetPending.getLastRow() - 1, 10).getDisplayValues().forEach(r => {
+      const p = _parseDateEntree(r[4]);
+      if (r[3] && p.type !== "invalide") pending.add(`${_normaliserTitreVeille_(r[3])}|${p.annee}`);
+    });
+  }
+  return { cal, pending };
+}
+
+function _ajouterPropositionVeille_(pendingSheet, auteur, titre, date, categorie, sourceUrl, index) {
+  const row = pendingSheet.getLastRow() + 1;
+  pendingSheet.getRange(row, 1, 1, 10).setValues([[
+    false, false, auteur, _neutraliserFormule(titre), date, categorie, "📦 Non précisé", "", new Date(), "À analyser"
+  ]]);
+  if (sourceUrl) {
+    const rich = SpreadsheetApp.newRichTextValue().setText("Consulter la source").setLinkUrl(sourceUrl).build();
+    pendingSheet.getRange(row, 8).setRichTextValue(rich);
+  }
+  index.pending.add(`${_normaliserTitreVeille_(titre)}|${_parseDateEntree(date).annee}`);
+  return row;
+}
+
+function synchroniserSortiesAutomatiquement(silencieux) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    _toast("Une autre synchronisation est déjà en cours.", "Veille automatique", 5);
+    return { ok: false, raison: "verrou" };
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const watch = _getOrCreateWatchlist(ss);
+  const pending = _getOrCreateFeuilleEnAttente(ss);
+  const journal = _getOrCreateJournalVeille_(ss);
+  const cal = ss.getSheetByName(NOM_FEUILLE);
   const props = PropertiesService.getScriptProperties();
   const tmdbKey = props.getProperty(PROP_KEY_TMDB);
-  const igdbId = props.getProperty(PROP_KEY_IGDB_CLIENT_ID);
-  const igdbSecret = props.getProperty(PROP_KEY_IGDB_CLIENT_SECRET);
-  let igdbToken = null;
-  if (igdbId && igdbSecret) igdbToken = _obtenirTokenIGDB(igdbId, igdbSecret);
-
-  const existants = new Set(_parcourirEntrees(sheet, () => true).map(e => _normSimple(e.titre)));
-
-  let ajouts = 0, ignores = 0, echecs = 0;
-  const details = [];
-  const plage = `${Math.min(...YEARS)}-${Math.max(...YEARS)}`;
-
-  lignes.forEach((row, i) => {
-    const titre = (row[0] || "").toString().trim();
-    const type = (row[1] || "").toString().trim().toLowerCase();
-    if (!titre || !type) return;
-
-    let dateFR = null;
-    let cat = CATEGORIES[0];
-    let titreFinal = titre;
-    let statutMaj = "";
-
-    try {
-      if (type === "film") {
-        if (!tmdbKey) { statutMaj = "⚠️ Clé TMDB manquante"; }
-        else {
-          cat = "🎬 Films";
-          const res = _rechercherSortieRecenteTMDB(titre, cat, tmdbKey);
-          if (res && res.dateFR) {
-            dateFR = res.dateFR;
-            statutMaj = `✅ Trouvé (${plage}) : ${dateFR}`;
+  const last = watch.getLastRow();
+  let verifiees = 0, ajoutees = 0, erreurs = 0, ignorees = 0;
+  const lignesJournal = [];
+  const now = new Date();
+  try {
+    const data = last >= 2 ? watch.getRange(2, 1, last - 1, Math.max(7, watch.getLastColumn())).getValues() : [];
+    if (!data.length && !silencieux) _toast("Watchlist vide : contrôle des dates France du calendrier uniquement.", "Veille automatique", 5);
+    const index = _lireIndexTitresVeille_(cal, pending);
+    const limite = Math.min(data.length, MAX_WATCHLIST_PAR_EXECUTION);
+    const curseur = data.length ? (parseInt(props.getProperty("WATCHLIST_CURSOR") || "0", 10) % data.length) : 0;
+    for (let j = 0; j < limite; j++) {
+      const i = (curseur + j) % data.length;
+      const row = i + 2;
+      const titre = String(data[i][0] || "").trim();
+      const type = String(data[i][1] || "").trim().toLowerCase();
+      if (!titre || !["film", "serie", "jeu", "anime"].includes(type)) { ignorees++; continue; }
+      let result = null;
+      try {
+        if ((type === "film" || type === "serie") && !tmdbKey) throw new Error("Clé TMDB absente — configurer la clé TMDB");
+        if (type === "film") result = _chercherFilmVeille_(titre, tmdbKey);
+        else if (type === "serie") result = _chercherSerieVeille_(titre, tmdbKey);
+        else if (type === "anime") result = _chercherAnimeVeille_(titre);
+        else result = _chercherJeuVeille_(titre);
+        verifiees++;
+        let statut = result.status || "Vérification terminée";
+        let dateCandidate = result.date || "";
+        const categorie = ({ film: "🎬 Films", serie: "📺 Séries", jeu: "🎮 Jeux", anime: "🍿 Animés" })[type];
+        if (dateCandidate) {
+          const key = `${_normaliserTitreVeille_(titre)}|${_parseDateEntree(dateCandidate).annee}`;
+          if (index.cal.has(key)) {
+            statut += " • déjà présent au calendrier";
+          } else if (index.pending.has(key)) {
+            statut += " • proposition déjà en attente";
           } else {
-            statutMaj = `ℹ️ Aucune sortie ${plage} trouvée sur TMDB pour ce titre`;
+            const auteur = result.level && result.level.indexOf("France —") === 0 ? "AUTO • TMDB FR" : `AUTO • ${result.level || "INDICATIF"}`;
+            _ajouterPropositionVeille_(pending, auteur, titre, dateCandidate, categorie, result.url || "", index);
+            ajoutees++;
+            statut += " • proposition créée dans À VALIDER";
           }
         }
-      } else if (type === "serie") {
-        if (!tmdbKey) { statutMaj = "⚠️ Clé TMDB manquante"; }
-        else {
-          cat = "📺 Séries";
-          const res = _rechercherSerieTMDB(titre, tmdbKey);
-          if (res && res.dateFR) {
-            dateFR = res.dateFR;
-            if (res.prochainEp && res.episode) {
-              titreFinal = (res.saison && res.saison > 1)
-                ? `${titre} S${res.saison} - Ep. ${res.episode}`
-                : `${titre} - Ep. ${res.episode}`;
-              statutMaj = `✅ Prochain épisode (${res.episode}) : ${dateFR}`;
-            } else {
-              statutMaj = `✅ Première diffusion : ${dateFR}`;
-            }
-          } else {
-            statutMaj = `ℹ️ Aucun épisode / lancement ${plage} trouvé sur TMDB`;
-          }
+        watch.getRange(row, 3, 1, 5).setValues([[now, statut, result.url || "", dateCandidate, result.level || ""]]);
+        watch.getRange(row, 3).setNumberFormat("dd/MM/yyyy HH:mm");
+        if (result.url) {
+          watch.getRange(row, 5).setRichTextValue(SpreadsheetApp.newRichTextValue().setText("Consulter la source").setLinkUrl(result.url).build());
         }
-      } else if (type === "jeu") {
-        if (!igdbToken) { statutMaj = "⚠️ Clés IGDB manquantes/invalides"; }
-        else {
-          cat = "🎮 Jeux";
-          const res = _rechercherSortieRecenteIGDB(titre, igdbId, igdbToken);
-          if (res && res.dateFR) {
-            dateFR = res.dateFR;
-            statutMaj = `✅ Trouvé (${plage}) : ${dateFR}`;
-          } else {
-            statutMaj = `ℹ️ Aucune sortie ${plage} trouvée sur IGDB pour ce titre`;
-          }
-        }
-      } else if (type === "anime") {
-        cat = "🍿 Animés";
-        const res = _rechercherProchainEpisodeAniList(titre);
-        if (res && res.airingAt) {
-          const d = new Date(res.airingAt * 1000);
-          dateFR = Utilities.formatDate(d, FUSEAU_FR, "dd/MM/yyyy");
-          titreFinal = `${titre} - Ep. ${res.episode}`;
-          statutMaj = `✅ Prochain épisode (${res.episode}) : ${dateFR}`;
-        } else {
-          statutMaj = "ℹ️ Pas de diffusion en cours détectée";
-        }
-      } else {
-        statutMaj = "❌ Type invalide";
+        lignesJournal.push([now, titre, type, statut, dateCandidate, result.level || "", result.url ? "Source externe" : "—", result.url || ""]);
+      } catch (err) {
+        erreurs++;
+        const statutErreur = `Erreur : ${String(err.message || err).slice(0, 180)}`;
+        watch.getRange(row, 3, 1, 5).setValues([[now, statutErreur, "", "", "Erreur"]]);
+        lignesJournal.push([now, titre, type, statutErreur, "", "Erreur", "—", ""]);
+        Logger.log(`Veille ${titre} (${type}) : ${err.stack || err}`);
       }
-    } catch (err) {
-      statutMaj = "❌ Erreur : " + err.message;
+      Utilities.sleep(120);
     }
-
-    fWatch.getRange(i + 2, 3).setValue(Utilities.formatDate(new Date(), FUSEAU_FR, "dd/MM/yyyy HH:mm"));
-    fWatch.getRange(i + 2, 4).setValue(statutMaj);
-
-    if (!dateFR) { echecs++; return; }
-
-    const titreNorm = _normSimple(titreFinal);
-    if (existants.has(titreNorm)) {
-      ignores++;
-      return;
+    if (data.length) props.setProperty("WATCHLIST_CURSOR", String((curseur + limite) % data.length));
+    if (lignesJournal.length) {
+      journal.getRange(journal.getLastRow() + 1, 1, lignesJournal.length, 8).setValues(lignesJournal);
+      journal.getRange(journal.getLastRow() - lignesJournal.length + 1, 1, lignesJournal.length, 1).setNumberFormat("dd/MM/yyyy HH:mm");
     }
+    if (ajoutees) {
+      _toast(`${ajoutees} proposition(s) ajoutée(s) à la file de validation.`, "Veille automatique", 8);
+    }
+    let changementsDates = 0;
+    try { changementsDates = detecterChangementsDatesFrance(true).detectes || 0; }
+    catch (e) { Logger.log("Surveillance des changements de dates France : " + e.message); }
+    if (!silencieux) _alerte(`Veille terminée.\n\n• Titres vérifiés : ${verifiees}\n• Propositions créées : ${ajoutees}\n• Changements de dates France détectés : ${changementsDates}\n• Erreurs : ${erreurs}\n• Lignes ignorées : ${ignorees}\n\nAucune sortie n'a été publiée automatiquement : les propositions restent à valider.`);
+    return { ok: true, verifiees, ajoutees, changementsDates, erreurs, ignorees };
+  } finally {
+    lock.releaseLock();
+  }
+}
 
-    const msg = insererEntree_(titreFinal, dateFR, cat, "", "", "❌");
-    if (msg.startsWith("✅")) {
-      ajouts++;
-      existants.add(titreNorm);
-      details.push(`• ${titreFinal} → ${dateFR}`);
-    } else if (msg.startsWith("⚠️")) {
-      ignores++;
+const NOM_FEUILLE_DATES_A_CONFIRMER = "🔁 DATES À CONFIRMER";
+const MAX_CONTROLES_DATES_FR = 40;
+
+function _getOrCreateFeuilleDatesConfirmer_(ss) {
+  let f = ss.getSheetByName(NOM_FEUILLE_DATES_A_CONFIRMER);
+  const headers = ["APPLIQUER ?", "TITRE", "DATE ACTUELLE", "DATE FR TMDB", "SOURCE TMDB", "ID TMDB", "LIGNE CALENDRIER", "STATUT"];
+  if (!f) {
+    f = ss.insertSheet(NOM_FEUILLE_DATES_A_CONFIRMER);
+    f.setTabColor("#D97706");
+    f.setFrozenRows(1);
+  }
+  if (f.getMaxColumns() < headers.length) f.insertColumnsAfter(f.getMaxColumns(), headers.length - f.getMaxColumns());
+  f.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#7C2D12").setFontColor("#FFFFFF");
+  [90, 250, 140, 140, 260, 100, 130, 180].forEach((w, i) => f.setColumnWidth(i + 1, w));
+  return f;
+}
+
+function _dateLisibleEntreeVeille_(e) {
+  if (e.indetermine) return String(e.periodeActuelle || e.annee);
+  if (e.jourNum !== null && e.jourNum !== undefined) return `${_pad2(e.jourNum)}/${_pad2(e.mois + 1)}/${e.annee}`;
+  return `${_pad2(e.mois + 1)}/${e.annee}`;
+}
+
+function detecterChangementsDatesFrance(silencieux) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(NOM_FEUILLE);
+  if (!sheet) throw new Error(`Onglet ${NOM_FEUILLE} introuvable`);
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = props.getProperty(PROP_KEY_TMDB);
+  if (!apiKey) throw new Error("Clé TMDB absente");
+  const f = _getOrCreateFeuilleDatesConfirmer_(ss);
+  const toutesEntrees = _parcourirEntrees(sheet, e => _estFilmOuSerie(e.cat) && String(e.cat).includes("Films") && !!_extraireTMDBIdentite_(e.lien) && _extraireTMDBIdentite_(e.lien).type === "movie")
+    .filter(e => e.annee >= Math.min(...YEARS) && !e.indetermine);
+  const propsCursor = PropertiesService.getScriptProperties();
+  const curseurDates = toutesEntrees.length ? (parseInt(propsCursor.getProperty("DATES_FR_CURSOR") || "0", 10) % toutesEntrees.length) : 0;
+  const entries = toutesEntrees.length
+    ? Array.from({ length: Math.min(toutesEntrees.length, MAX_CONTROLES_DATES_FR) }, (_, i) => toutesEntrees[(curseurDates + i) % toutesEntrees.length])
+    : [];
+  if (!entries.length) {
+    if (!silencieux) _alerte("Aucun film lié à un identifiant TMDB n'est à contrôler.");
+    return { controles: 0, detectes: 0 };
+  }
+  propsCursor.setProperty("DATES_FR_CURSOR", String((curseurDates + entries.length) % toutesEntrees.length));
+  const ids = entries.map(e => _extraireTMDBIdentite_(e.lien));
+  const dates = _chargerDatesFranceFilmsTMDB_(ids, apiKey);
+  const existants = new Set();
+  if (f.getLastRow() > 1) {
+    f.getRange(2, 1, f.getLastRow() - 1, 8).getValues().forEach(r => {
+      if (r[5] && r[3] && String(r[7]) !== "Appliquée") existants.add(`${r[5]}|${r[3]}`);
+    });
+  }
+  const rows = [];
+  entries.forEach(e => {
+    const identite = _extraireTMDBIdentite_(e.lien);
+    if (!identite || identite.type !== "movie") return;
+    const dateFR = dates.get(identite.id);
+    if (!dateFR) return;
+    const parsed = _parseDateEntree(dateFR);
+    if (parsed.type === "invalide" || !YEARS.includes(parsed.annee)) return;
+    const ancienne = _dateLisibleEntreeVeille_(e);
+    const memeDate = (!e.indetermine && e.jourNum !== null)
+      ? (e.jourNum === parseInt(parsed.jour, 10) && e.mois + 1 === parsed.mois && e.annee === parsed.annee)
+      : false;
+    if (memeDate) return;
+    const cle = `${identite.id}|${dateFR}`;
+    if (existants.has(cle)) return;
+    rows.push([false, e.titre, ancienne, dateFR, `https://www.themoviedb.org/movie/${identite.id}/releases`, identite.id, e.ligneAbs, "À examiner"]);
+    existants.add(cle);
+  });
+  if (rows.length) {
+    const start = f.getLastRow() + 1;
+    f.getRange(start, 1, rows.length, 8).setValues(rows);
+    f.getRange(start, 1, rows.length, 1).insertCheckboxes();
+    rows.forEach((r, i) => {
+      const rich = SpreadsheetApp.newRichTextValue().setText("Voir les dates France TMDB").setLinkUrl(r[4]).build();
+      f.getRange(start + i, 5).setRichTextValue(rich);
+    });
+  }
+  if (!silencieux) _alerte(`${entries.length} film(s) contrôlé(s). ${rows.length} différence(s) de date détectée(s).\\n\\nLes dates ne sont pas modifiées automatiquement : coche les lignes à appliquer puis utilise le menu Maintenance.`);
+  return { controles: entries.length, detectes: rows.length };
+}
+
+function appliquerDatesFranceSelectionnees() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const f = ss.getActiveSheet();
+  if (!f || f.getName() !== NOM_FEUILLE_DATES_A_CONFIRMER) {
+    return _alerte(`Ouvre d'abord l'onglet « ${NOM_FEUILLE_DATES_A_CONFIRMER} » et sélectionne les lignes à appliquer.`);
+  }
+  const rangeList = f.getActiveRangeList();
+  if (!rangeList) return _alerte("Sélectionne les lignes à traiter.");
+  const rows = new Set();
+  rangeList.getRanges().forEach(r => {
+    for (let n = r.getRow(); n < r.getRow() + r.getNumRows(); n++) if (n > 1) rows.add(n);
+  });
+  let appliquees = 0, echec = 0;
+  [...rows].sort((a, b) => b - a).forEach(row => {
+    const v = f.getRange(row, 1, 1, 8).getValues()[0];
+    if (v[0] !== true || String(v[7]) !== "À examiner") return;
+    const identite = v[5] ? { type: "movie", id: String(v[5]) } : null;
+    const entries = _parcourirEntrees(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOM_FEUILLE), e => {
+      const idCourant = _extraireTMDBIdentite_(e.lien);
+      return idCourant && idCourant.type === "movie" && idCourant.id === String(identite && identite.id) && _normaliserTitreVeille_(e.titre) === _normaliserTitreVeille_(v[1]);
+    });
+    const cible = entries[0];
+    if (!identite || !cible) {
+      f.getRange(row, 8).setValue("Conflit : entrée modifiée depuis le contrôle"); echec++; return;
+    }
+    const resultat = insererEntree_(cible.titre, String(v[3]), cible.cat, cible.plateforme, cible.lien, cible.statut, { autoriserMajIndet: true, sansLot: true });
+    if (String(resultat || "").startsWith("🔄") || String(resultat || "").startsWith("✅")) {
+      f.getRange(row, 8).setValue("Appliquée");
+      f.getRange(row, 1).setValue(false);
+      appliquees++;
     } else {
-      echecs++;
+      f.getRange(row, 8).setValue(`Échec : ${String(resultat).slice(0, 130)}`); echec++;
     }
   });
-
-  mettreEnValeurProchaineSortie();
   _invaliderCacheJSON();
-  SpreadsheetApp.flush();
-
-  let rapport = `🤖 Synchronisation terminée !\n\n✅ ${ajouts} nouvelle(s) sortie(s) ajoutée(s)\n➖ ${ignores} déjà présente(s) / ignorée(s)\n❌ ${echecs} non trouvée(s) ou en erreur`;
-  if (details.length > 0) rapport += `\n\nAjouts :\n` + details.join("\n");
-  _alerte(rapport);
+  _alerte(`Corrections traitées : ${appliquees} appliquée(s), ${echec} conflit(s)/échec(s).`);
 }
 
 function activerSyncAutoHebdo() {
   _supprimerTriggersParFonction_("synchroniserSortiesAutomatiquement");
   ScriptApp.newTrigger("synchroniserSortiesAutomatiquement").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).create();
-  SpreadsheetApp.getUi().alert("✅ Recherche automatique activée : tous les lundis à 7h (heure de Paris), le script vérifiera la watchlist et ajoutera les nouvelles sorties trouvées.");
+  _alerte("Recherche automatique activée : chaque lundi à 7 h. Les résultats seront enregistrés dans le journal et soumis à validation avant publication.");
 }
 
 function desactiverSyncAutoHebdo() {
   const count = _supprimerTriggersParFonction_("synchroniserSortiesAutomatiquement");
-  SpreadsheetApp.getUi().alert(count > 0 ? "🛑 Recherche automatique désactivée." : "ℹ️ Aucune recherche automatique active.");
+  _alerte(count > 0 ? "Recherche automatique désactivée." : "Aucune recherche automatique active.");
 }
 
 // ============================================================
@@ -3533,15 +4221,67 @@ function obtenirLienCalendrierAmis() {
   ui.alert("🌐 Liens d'accès", `Formulaire d'ajout :\n${url}?vue=ajouter\n\nCalendrier (WebApp) :\n${url}\n\nAPI JSON :\n${url}?format=json\n\nCode secret actuel : ${code || "Aucun"}`, ui.ButtonSet.OK);
 }
 
-function journaliserAjoutPublic_(a, t, d) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+function _getOrCreateJournalAmis_(ss) {
   let f = ss.getSheetByName(NOM_FEUILLE_JOURNAL_AMIS);
   if (!f) {
     f = ss.insertSheet(NOM_FEUILLE_JOURNAL_AMIS);
     f.getRange(1, 1, 1, 4).setValues([["DATE AJOUT", "AUTEUR", "TITRE", "DATE SORTIE"]]).setFontWeight("bold");
     f.hideSheet();
   }
+  return f;
+}
+
+function journaliserAjoutPublic_(a, t, d) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const f = _getOrCreateJournalAmis_(ss);
   f.appendRow([Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm"), _neutraliserFormule(a), _neutraliserFormule(t), _neutraliserFormule(d)]);
+}
+
+function _journaliserAjoutsPublicBatch_(propositions) {
+  if (!propositions || !propositions.length) return;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const f = _getOrCreateJournalAmis_(ss);
+  const horodatage = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm");
+  const lignes = propositions.map(p => [horodatage, _neutraliserFormule(p.a), _neutraliserFormule(p.t), _neutraliserFormule(p.d)]);
+  f.getRange(f.getLastRow() + 1, 1, lignes.length, 4).setValues(lignes);
+}
+
+function _preparerDonneesValidation_(sheetPending) {
+  const lastRow = sheetPending.getLastRow();
+  if (lastRow < 2) return new Map();
+  const nb = lastRow - 1;
+  const lignes = sheetPending.getRange(2, 1, nb, 10).getDisplayValues();
+  const cases = sheetPending.getRange(2, 1, nb, 2).getValues();
+  const liens = sheetPending.getRange(2, 8, nb, 1).getRichTextValues();
+  const resultat = new Map();
+  for (let i = 0; i < nb; i++) {
+    const rich = liens[i] && liens[i][0];
+    const url = rich && rich.getLinkUrl ? rich.getLinkUrl() : "";
+    resultat.set(i + 2, { data: lignes[i], cases: cases[i], lien: url || lignes[i][7] || "" });
+  }
+  return resultat;
+}
+
+function _supprimerLignesEnAttenteBatch_(sheetPending, rows) {
+  const uniques = [...new Set((rows || []).filter(r => Number.isInteger(r) && r > 1))].sort((a, b) => b - a);
+  if (!uniques.length) return 0;
+  let debut = uniques[0];
+  let nombre = 1;
+  let supprimees = 0;
+  for (let i = 1; i < uniques.length; i++) {
+    const ligne = uniques[i];
+    if (ligne === debut - nombre) {
+      nombre++;
+    } else {
+      sheetPending.deleteRows(debut - nombre + 1, nombre);
+      supprimees += nombre;
+      debut = ligne;
+      nombre = 1;
+    }
+  }
+  sheetPending.deleteRows(debut - nombre + 1, nombre);
+  supprimees += nombre;
+  return supprimees;
 }
 
 function voirJournalAmis() {
@@ -3581,21 +4321,48 @@ function _quotaPropositionsAtteint() {
   return false;
 }
 
-function _diagnostiquerProposition_(nom, dateStr, cat, entriesCal, lignesFile, indexDansFile) {
+function _infosPropositionAvecCache_(cacheLocal, titre, cat, annee, lien) {
+  const info = _infosDoublon_(titre, lien || "");
+  if (info.tmdbIdentity) return info;
+
+  const type = _typeTMDBDoublonDepuisCategorie_(cat);
+  if (!type || !titre) return info;
+
+  const cle = _cleCacheTMDBDoublon_(titre, type, annee);
+  if (cacheLocal.has(cle)) {
+    const identiteMemoire = cacheLocal.get(cle);
+    if (identiteMemoire) info.tmdbIdentity = identiteMemoire;
+    return info;
+  }
+
+  const identite = _rechercherIdentiteTMDBDoublon_(titre, cat, annee);
+  cacheLocal.set(cle, identite || null);
+  if (identite) info.tmdbIdentity = identite;
+  return info;
+}
+
+function _diagnostiquerProposition_(nom, dateStr, cat, entriesCal, lignesFile, indexDansFile, lienProposition, cacheIdentitesLocal) {
   const parsed = _parseDateEntree(dateStr);
   if (parsed.type === "invalide") {
     return { type: "erreur", label: `❌ Date invalide (${parsed.raison || ""})`, bg: "#FEE2E2", fc: "#B91C1C" };
   }
 
-  const infoProp = _infosDoublon_(nom);
+  const cacheIdentites = cacheIdentitesLocal || new Map();
+  const infoProp = _infosPropositionAvecCache_(cacheIdentites, nom, cat, parsed.annee, lienProposition);
+
   let meilleurMatchCal = null;
   let meilleurScoreCal = 0;
+  let meilleureRaisonCal = "titre";
 
   entriesCal.forEach(e => {
-    if (e.annee !== parsed.annee) return;
-    const score = _calculerScoreDoublon_(infoProp, e._info || _infosDoublon_(e.titre), cat, e.cat);
+    const infoEx = e._info || _infosDoublon_(e.titre, e.lien || "");
+    const score = _scoreEntreesDoublon_(
+      { titre: nom, annee: parsed.annee, cat: cat, _info: infoProp },
+      Object.assign({}, e, { _info: infoEx })
+    );
     if (score >= SEUIL_SIMILARITE_DOUBLON && score > meilleurScoreCal) {
       meilleurScoreCal = score;
+      meilleureRaisonCal = (infoProp.tmdbIdentity && infoEx.tmdbIdentity) ? "TMDB" : "titre";
       meilleurMatchCal = e;
     }
   });
@@ -3614,27 +4381,38 @@ function _diagnostiquerProposition_(nom, dateStr, cat, entriesCal, lignesFile, i
         label: `🔄 MAJ date (remplace ${meilleurMatchCal.titre} • ${loc})`,
         bg: "#E0F2FE",
         fc: "#0369A1",
-        cible: meilleurMatchCal
+        cible: meilleurMatchCal,
+        raison: meilleureRaisonCal
       };
     }
     return {
       type: "doublon_cal",
-      label: `⚠️ Déjà au calendrier : ${meilleurMatchCal.titre} (${loc})`,
+      label: `⚠️ Déjà au calendrier : ${meilleurMatchCal.titre} (${loc})${meilleureRaisonCal === "TMDB" ? " • même ID TMDB" : ""}`,
       bg: "#FEE2E2",
       fc: "#B91C1C",
-      cible: meilleurMatchCal
+      cible: meilleurMatchCal,
+      raison: meilleureRaisonCal
     };
   }
 
-  // Vérification parmi les lignes précédentes de "⏳ À VALIDER"
+  // Vérification parmi les propositions précédentes : même ID TMDB si disponible,
+  // sinon comparaison textuelle prudente pour une même année.
   for (let k = 0; k < indexDansFile; k++) {
     const autre = lignesFile[k];
     const autreTitre = (autre[3] || "").toString().trim();
     if (!autreTitre) continue;
     const parsedAutre = _parseDateEntree(autre[4]);
-    if (parsedAutre.type !== "invalide" && parsedAutre.annee !== parsed.annee) continue;
-
-    const scoreFile = _calculerScoreDoublon_(infoProp, _infosDoublon_(autreTitre), cat, (autre[5] || "").toString().trim());
+    const infoAutre = _infosPropositionAvecCache_(
+      cacheIdentites,
+      autreTitre,
+      (autre[5] || "").toString().trim(),
+      parsedAutre.type === "invalide" ? parsed.annee : parsedAutre.annee,
+      autre[7] || ""
+    );
+    const scoreFile = _scoreEntreesDoublon_(
+      { titre: nom, annee: parsed.annee, cat: cat, _info: infoProp },
+      { titre: autreTitre, annee: parsedAutre.type === "invalide" ? parsed.annee : parsedAutre.annee, cat: (autre[5] || "").toString().trim(), lien: autre[7] || "", _info: infoAutre }
+    );
     if (scoreFile >= SEUIL_SIMILARITE_DOUBLON) {
       return {
         type: "doublon_file",
@@ -3648,66 +4426,6 @@ function _diagnostiquerProposition_(nom, dateStr, cat, entriesCal, lignesFile, i
   return { type: "ok", label: "✅ OK (nouveau)", bg: "#DCFCE7", fc: "#15803D" };
 }
 
-function ajouterSortiePublique(data) {
-  data = data || {};
-  const props = PropertiesService.getScriptProperties();
-  const codeAttendu = props.getProperty(PROP_KEY_CODE_AMIS);
-  if (codeAttendu && (!data.code || data.code.toString().trim() !== codeAttendu.trim())) {
-    return "❌ Code d'accès incorrect.";
-  }
-  if (!data.nom || !data.date) return "❌ Le nom et la date sont obligatoires.";
-
-  const nom = data.nom.toString().trim().slice(0, 120);
-  const date = data.date.toString().trim().slice(0, 40);
-  if (!nom || !date) return "❌ Le nom et la date sont obligatoires.";
-
-  const parsed = _parseDateEntree(date);
-  if (parsed.type === "invalide") return `❌ Format de date non supporté : ${parsed.raison || ""}`;
-
-  if (_quotaPropositionsAtteint()) return "⏳ Trop de propositions en peu de temps, réessaie dans un moment.";
-
-  const categorie = CATEGORIES.includes(data.categorie) ? data.categorie : CATEGORIES[0];
-  const lien = _urlSure(data.lien);
-
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheetCal = ss.getSheetByName(NOM_FEUILLE);
-    const fEnAttente = _getOrCreateFeuilleEnAttente(ss);
-
-    const entriesCal = sheetCal ? _parcourirEntrees(sheetCal, e => e.annee === parsed.annee) : [];
-    const lastRowActuel = fEnAttente.getLastRow();
-    const lignesFile = lastRowActuel >= 2 ? fEnAttente.getRange(2, 1, lastRowActuel - 1, 10).getDisplayValues() : [];
-
-    const diag = _diagnostiquerProposition_(nom, date, categorie, entriesCal, lignesFile, lignesFile.length);
-    if (diag.type === "doublon_cal") {
-      return `⚠️ Cette sortie est déjà dans le calendrier (${diag.label.replace(/^⚠️ Déjà au calendrier : /, "")}) !`;
-    }
-    if (diag.type === "doublon_file") {
-      return "⏳ Cette sortie a déjà été proposée et attend déjà validation !";
-    }
-
-    const lastRow = lastRowActuel + 1;
-    fEnAttente.getRange(lastRow, 3, 1, 8).setValues([[
-      _neutraliserFormule((data.auteur || "Ami·e").toString().trim().slice(0, 40)),
-      _neutraliserFormule(nom),
-      _neutraliserFormule(date),
-      categorie,
-      _neutraliserFormule((data.plateforme || "").toString().trim().slice(0, 60)),
-      lien,
-      Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm"),
-      diag.label
-    ]]);
-    fEnAttente.getRange(lastRow, 1, 1, 2).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build()).setValues([[false, false]]);
-    fEnAttente.getRange(lastRow, 10).setBackground(diag.bg).setFontColor(diag.fc).setFontWeight("bold");
-  } finally {
-    lock.releaseLock();
-  }
-
-  return "✅ Proposition transmise dans la file d'attente !";
-}
-
 function analyserDoublonsEnAttente(silencieux) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const f = _getOrCreateFeuilleEnAttente(ss);
@@ -3719,18 +4437,27 @@ function analyserDoublonsEnAttente(silencieux) {
 
   const sheetCal = ss.getSheetByName(NOM_FEUILLE);
   const entriesCal = sheetCal ? _parcourirEntrees(sheetCal, () => true).map(e => {
-    e._info = _infosDoublon_(e.titre);
+    e._info = _infosDoublon_(e.titre, e.lien || "");
     return e;
   }) : [];
 
   const lignes = f.getRange(2, 1, lastRow - 1, 10).getDisplayValues();
+  // getDisplayValues() ne renvoie que le libellé du lien (ex. « TMDB »), pas son URL.
+  // On récupère donc séparément l'URL masquée de la colonne LIEN.
+  const liensRichText = f.getRange(2, 8, lastRow - 1, 1).getRichTextValues();
+  lignes.forEach((row, i) => {
+    const rich = liensRichText[i] && liensRichText[i][0];
+    const url = rich && rich.getLinkUrl ? rich.getLinkUrl() : "";
+    if (url) row[7] = url;
+  });
   const colDiagVals = [];
   const colDiagBgs = [];
   const colDiagFcs = [];
+  const cacheIdentitesLocal = new Map();
   let ok = 0, maj = 0, doublons = 0, erreurs = 0;
 
   lignes.forEach((row, idx) => {
-    const diag = _diagnostiquerProposition_(row[3], row[4], row[5], entriesCal, lignes, idx);
+    const diag = _diagnostiquerProposition_(row[3], row[4], row[5], entriesCal, lignes, idx, row[7], cacheIdentitesLocal);
     colDiagVals.push([diag.label]);
     colDiagBgs.push([diag.bg]);
     colDiagFcs.push([diag.fc]);
@@ -3762,35 +4489,42 @@ function gererEditionValidation(e, sheet) {
     analyserDoublonsEnAttente(true);
     return;
   }
-
   if (startCol > 2) return;
 
   let nbValides = 0;
   let nbRefuses = 0;
+  const lignesASupprimer = [];
+  const journal = [];
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    const donnees = _preparerDonneesValidation_(sheet);
     for (let r = numRows - 1; r >= 0; r--) {
       const rowIdx = startRow + r;
       if (rowIdx <= 1) continue;
-
-      const rowVals = sheet.getRange(rowIdx, 1, 1, 2).getValues()[0];
-      const valCol1 = rowVals[0];
-      const valCol2 = rowVals[1];
+      const ligne = donnees.get(rowIdx);
+      if (!ligne) continue;
+      const valCol1 = ligne.cases[0];
+      const valCol2 = ligne.cases[1];
 
       if (valCol1 === true || String(valCol1).toUpperCase() === "TRUE") {
-        const res = _validerLigneEnAttente(sheet, rowIdx, true);
+        const res = _validerLigneEnAttente(sheet, rowIdx, true, {
+          data: ligne.data, lien: ligne.lien, deferDelete: true,
+          lignesASupprimer, journal
+        });
         if (res.ok) nbValides++;
       } else if (valCol2 === true || String(valCol2).toUpperCase() === "TRUE") {
-        sheet.deleteRow(rowIdx);
+        lignesASupprimer.push(rowIdx);
         nbRefuses++;
       }
     }
+    _supprimerLignesEnAttenteBatch_(sheet, lignesASupprimer);
   } finally {
     lock.releaseLock();
   }
 
+  try { _journaliserAjoutsPublicBatch_(journal); } catch (err) { Logger.log("Journal amis : " + err.message); }
   if (nbValides > 0) {
     if (sheetCal) _rafraichirCompteursRapide(sheetCal);
     mettreEnValeurProchaineSortie();
@@ -3801,18 +4535,29 @@ function gererEditionValidation(e, sheet) {
   }
 }
 
-function _validerLigneEnAttente(sheetPending, row, modeBatch) {
-  const data = sheetPending.getRange(row, 1, 1, 10).getDisplayValues()[0];
+function _validerLigneEnAttente(sheetPending, row, modeBatch, options) {
+  options = options || {};
+  const donneesPrechargees = options.data;
+  const data = donneesPrechargees || sheetPending.getRange(row, 1, 1, 10).getDisplayValues()[0];
+  let lien = options.lien;
+  if (lien === undefined) {
+    const rich = sheetPending.getRange(row, 8).getRichTextValue();
+    lien = rich && rich.getLinkUrl ? (rich.getLinkUrl() || data[7]) : data[7];
+  }
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  const msg = insererEntree_(data[3], data[4], data[5], data[6], data[7], "❌", {
+  const msg = insererEntree_(data[3], data[4], data[5], data[6], lien || "", "❌", {
     autoriserMajIndet: true,
     skipRefresh: !!modeBatch
   });
 
   if (msg.startsWith("✅")) {
-    try { journaliserAjoutPublic_(data[2], data[3], data[4]); } catch (err) { Logger.log("Journal amis : " + err.message); }
-    sheetPending.deleteRow(row);
+    if (options.journal) options.journal.push({ a: data[2], t: data[3], d: data[4] });
+    else {
+      try { journaliserAjoutPublic_(data[2], data[3], data[4]); } catch (err) { Logger.log("Journal amis : " + err.message); }
+    }
+    if (options.deferDelete && options.lignesASupprimer) options.lignesASupprimer.push(row);
+    else sheetPending.deleteRow(row);
     if (!modeBatch) {
       mettreEnValeurProchaineSortie();
       ss.toast(`✅ Validé : ${data[3]}`);
@@ -3835,19 +4580,28 @@ function validerToutEnAttenteSansDoublons() {
   analyserDoublonsEnAttente(true);
 
   const sheetCal = ss.getSheetByName(NOM_FEUILLE);
-  const lignes = f.getRange(2, 1, lastRow - 1, 10).getDisplayValues();
+  const donnees = _preparerDonneesValidation_(f);
+  const lignesASupprimer = [];
+  const journal = [];
   let valides = 0, ignores = 0;
 
-  for (let i = lignes.length - 1; i >= 0; i--) {
-    const diagTxt = (lignes[i][9] || "").toString();
+  for (let row = lastRow; row >= 2; row--) {
+    const ligne = donnees.get(row);
+    if (!ligne) continue;
+    const diagTxt = (ligne.data[9] || "").toString();
     if (diagTxt.startsWith("✅") || diagTxt.startsWith("🔄")) {
-      const res = _validerLigneEnAttente(f, i + 2, true);
+      const res = _validerLigneEnAttente(f, row, true, {
+        data: ligne.data, lien: ligne.lien, deferDelete: true,
+        lignesASupprimer, journal
+      });
       if (res.ok) valides++;
       else ignores++;
     } else {
       ignores++;
     }
   }
+  _supprimerLignesEnAttenteBatch_(f, lignesASupprimer);
+  try { _journaliserAjoutsPublicBatch_(journal); } catch (err) { Logger.log("Journal amis : " + err.message); }
 
   if (valides > 0) {
     if (sheetCal) _rafraichirCompteursRapide(sheetCal);
@@ -3882,12 +4636,22 @@ function validerSelectionEnAttente() {
   const rows = [...rowsSet].sort((a, b) => b - a);
   if (rows.length === 0) return _alerte("❌ Sélectionne au moins une ligne de proposition (ligne 2 ou plus).");
 
+  const donnees = _preparerDonneesValidation_(f);
+  const lignesASupprimer = [];
+  const journal = [];
   let valides = 0, echecs = 0;
   rows.forEach(r => {
-    const res = _validerLigneEnAttente(f, r, true);
+    const ligne = donnees.get(r);
+    if (!ligne) return;
+    const res = _validerLigneEnAttente(f, r, true, {
+      data: ligne.data, lien: ligne.lien, deferDelete: true,
+      lignesASupprimer, journal
+    });
     if (res.ok) valides++;
     else echecs++;
   });
+  _supprimerLignesEnAttenteBatch_(f, lignesASupprimer);
+  try { _journaliserAjoutsPublicBatch_(journal); } catch (err) { Logger.log("Journal amis : " + err.message); }
 
   if (valides > 0) {
     const sheetCal = ss.getSheetByName(NOM_FEUILLE);
@@ -3922,8 +4686,8 @@ function refuserSelectionEnAttente() {
   const rows = [...rowsSet].sort((a, b) => b - a);
   if (rows.length === 0) return;
 
-  rows.forEach(r => f.deleteRow(r));
-  _alerte(`🗑️ ${rows.length} proposition(s) supprimée(s).`);
+  const supprimees = _supprimerLignesEnAttenteBatch_(f, rows);
+  _alerte(`🗑️ ${supprimees} proposition(s) supprimée(s).`);
 }
 
 function nettoyerDoublonsEnAttente() {
@@ -3936,13 +4700,12 @@ function nettoyerDoublonsEnAttente() {
   const lignes = f.getRange(2, 1, lastRow - 1, 10).getDisplayValues();
   let supprimes = 0;
 
+  const lignesASupprimer = [];
   for (let i = lignes.length - 1; i >= 0; i--) {
     const diagTxt = (lignes[i][9] || "").toString();
-    if (diagTxt.startsWith("⚠️") || diagTxt.startsWith("🔁")) {
-      f.deleteRow(i + 2);
-      supprimes++;
-    }
+    if (diagTxt.startsWith("⚠️") || diagTxt.startsWith("🔁")) lignesASupprimer.push(i + 2);
   }
+  supprimes = _supprimerLignesEnAttenteBatch_(f, lignesASupprimer);
 
   _alerte(`🧹 ${supprimes} doublon(s) supprimé(s) de « ⏳ À VALIDER » !`);
 }
@@ -3960,18 +4723,20 @@ function voirFeuilleEnAttente() {
 // ============================================================
 
 function _majQuotidienne() {
-  mettreEnValeurProchaineSortie();
+  _majQuotidienneComplete();
 }
 
 function activerTriggerQuotidien() {
   _supprimerTriggersParFonction_("_majQuotidienne");
+  _supprimerTriggersParFonction_("_majQuotidienneComplete");
   ScriptApp.newTrigger("_majQuotidienne").timeBased().everyDays(1).atHour(6).create();
-  SpreadsheetApp.getUi().alert("✅ MAJ quotidienne activée.");
+  _alerte("Mise à jour quotidienne activée à 6 h : surbrillance, vue agenda et synchronisation Google Calendar.");
 }
 
 function desactiverTriggerQuotidien() {
-  const count = _supprimerTriggersParFonction_("_majQuotidienne");
-  SpreadsheetApp.getUi().alert(count > 0 ? `🛑 MAJ quotidienne désactivée.` : "ℹ️ Aucune MAJ active.");
+  const a = _supprimerTriggersParFonction_("_majQuotidienne");
+  const b = _supprimerTriggersParFonction_("_majQuotidienneComplete");
+  _alerte(a + b > 0 ? "Mise à jour quotidienne désactivée." : "Aucune mise à jour quotidienne active.");
 }
 
 function activerRappelEmail() {
@@ -4060,6 +4825,106 @@ function retrierTousLesMois() {
   _invaliderCacheJSON();
   SpreadsheetApp.getUi().alert("✅ Tous les mois ont été triés, formatés et mis à jour !");
 }
+
+
+// ============================================================
+//   AUDIT ÉDITORIAL — QUALITÉ DES DONNÉES PUBLIÉES
+// ============================================================
+
+function auditerFiabiliteCalendrier() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const source = ss.getSheetByName(NOM_FEUILLE);
+  if (!source) return SpreadsheetApp.getUi().alert(`❌ Onglet « ${NOM_FEUILLE} » introuvable.`);
+
+  const entries = _parcourirEntrees(source, () => true);
+  const auditName = "🧪 QUALITÉ DES DONNÉES";
+  let audit = ss.getSheetByName(auditName);
+  if (!audit) audit = ss.insertSheet(auditName);
+  audit.clear();
+  audit.setTabColor("#d4a949");
+
+  const now = new Date();
+  const rows = [];
+  let datesPrecises = 0, datesImprecises = 0, sourcesAssociees = 0, sortiesPasseesNonVues = 0;
+
+  entries.forEach(e => {
+    const precise = !e.indetermine && e.jourNum !== null;
+    if (precise) datesPrecises++; else datesImprecises++;
+    if (e.lien) sourcesAssociees++;
+
+    const dateLabel = e.indetermine
+      ? `${(e.periodeActuelle || "Période à préciser")} ${e.annee}`
+      : (e.jourNum !== null
+        ? `${_pad2(e.jourNum)}/${_pad2(e.mois + 1)}/${e.annee}`
+        : `${MOIS_NOMS[e.mois]} ${e.annee}`);
+
+    const issues = [];
+    if (!precise) issues.push("Date à préciser");
+    if (!e.lien) issues.push("Source / lien à renseigner");
+    if (precise) {
+      const d = new Date(e.annee, e.mois, e.jourNum);
+      d.setHours(0, 0, 0, 0);
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (d < today && !_statutEstVu_(e.statut)) {
+        issues.push("Sortie passée : statut à actualiser");
+        sortiesPasseesNonVues++;
+      }
+    }
+
+    if (issues.length) {
+      rows.push([
+        e.titre, dateLabel, e.cat, e.plateforme || "",
+        e.lien || "", e.statut || "", e.ligneAbs,
+        issues.join(" · ")
+      ]);
+    }
+  });
+
+  const total = entries.length;
+  const pct = n => total ? Math.round(n / total * 100) : 0;
+  audit.getRange(1, 1, 1, 8).merge()
+    .setValue("L’ŒIL CRITIQUE — AUDIT DE FIABILITÉ DU CALENDRIER")
+    .setFontWeight("bold").setFontSize(15)
+    .setBackground("#182433").setFontColor("#ffffff");
+  audit.getRange(2, 1, 1, 8).merge()
+    .setValue(`Généré le ${Utilities.formatDate(now, FUSEAU_FR, "dd/MM/yyyy à HH:mm")} · Cet audit repère les informations à compléter ; il ne certifie pas les annonces.`)
+    .setFontColor("#59636e").setFontStyle("italic");
+
+  audit.getRange(4, 1, 2, 4).setValues([
+    ["Sorties analysées", total, "Dates au jour précis", `${datesPrecises} (${pct(datesPrecises)} %) `],
+    ["Dates imprécises", `${datesImprecises} (${pct(datesImprecises)} %)`, "Liens associés", `${sourcesAssociees} (${pct(sourcesAssociees)} %)`]
+  ]);
+  audit.getRange(6, 1, 1, 4).setValues([["Sorties passées non marquées vues", sortiesPasseesNonVues, "Entrées à contrôler", rows.length]]);
+  audit.getRange(4, 1, 3, 4).setBackground("#f2ede2").setFontColor("#182433");
+  audit.getRange(4, 1, 3, 4).setFontWeight("bold");
+
+  const headers = [["Titre", "Date affichée", "Catégorie", "Plateforme", "Lien associé", "Statut", "Ligne source", "Points à contrôler"]];
+  audit.getRange(8, 1, 1, 8).setValues(headers)
+    .setFontWeight("bold").setBackground("#26354A").setFontColor("#ffffff");
+  if (rows.length) {
+    audit.getRange(9, 1, rows.length, 8).setValues(rows);
+    audit.getRange(9, 5, rows.length, 1).setFontColor("#1a73e8");
+  } else {
+    audit.getRange(9, 1, 1, 8).merge().setValue("Aucun point de contrôle détecté. Cela ne remplace pas une vérification des annonces auprès des distributeurs.");
+  }
+
+  audit.setFrozenRows(8);
+  audit.setColumnWidth(1, 280);
+  audit.setColumnWidth(2, 145);
+  audit.setColumnWidth(3, 150);
+  audit.setColumnWidth(4, 170);
+  audit.setColumnWidth(5, 280);
+  audit.setColumnWidth(6, 90);
+  audit.setColumnWidth(7, 95);
+  audit.setColumnWidth(8, 310);
+  audit.getRange(1, 1, Math.max(9, 8 + rows.length), 8).setVerticalAlignment("middle");
+  audit.getRange(9, 1, Math.max(1, rows.length), 8).setWrap(true);
+  ss.setActiveSheet(audit);
+  SpreadsheetApp.getUi().alert(
+    `Audit terminé.\n\nSorties analysées : ${total}\nDates précises : ${datesPrecises}\nDates à préciser : ${datesImprecises}\nLiens associés : ${sourcesAssociees}\nSorties passées non vues : ${sortiesPasseesNonVues}\n\nConsulte l’onglet « ${auditName} ».`
+  );
+}
+
 
 // ============================================================
 //   TABLEAU DE BORD VISUEL (KPI + BARRES + PLATEFORMES + 7 JOURS)
@@ -4286,31 +5151,18 @@ function annulerAjoutDepuisSidebar(id) {
   return { ok: true, titre: it.titre };
 }
 
-function ajouterSortiesDepuisHTMLSimple(texte) {
-  _exigerContexteTableur();
-  let ajoutees = 0;
-  const erreurs = [];
-  texte.split("\n").filter(l => l.trim() !== "").forEach(l => {
-    const p = l.split("|").map(x => x.trim());
-    if (p[0] && p[1]) {
-      const msg = insererEntree_(p[0], p[1], p[2] || CATEGORIES[0], p[3] || "", p[4] || "", p[5] || "❌");
-      if (msg.startsWith("✅")) ajoutees++;
-      else erreurs.push(`${p[0]} : ${msg}`);
-    }
-  });
-  mettreEnValeurProchaineSortie();
-  return { ajoutees, erreurs };
-}
-
 // ============================================================
 //   DÉTECTEUR DE DOUBLONS CACHÉS
 // ============================================================
 
-const SEUIL_SIMILARITE_DOUBLON = 0.84;
+// Le rapprochement textuel est volontairement strict : les titres d'une même saga
+// ne sont pas des doublons simplement parce qu'ils partagent le nom de la franchise.
+// Une identité TMDB identique, elle, confirme le doublon même si les titres sont traduits.
+const SEUIL_SIMILARITE_DOUBLON = 0.90;
 
 function _romainsVersArabes_(str) {
   const map = { ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9", x: "10" };
-  return str.replace(/\b(ii|iii|iv|v|vi|vii|viii|ix|x)\b/gi, m => map[m.toLowerCase()] || m);
+  return String(str || "").replace(/\b(ii|iii|iv|v|vi|vii|viii|ix|x)\b/gi, m => map[m.toLowerCase()] || m);
 }
 
 function _categoriesCompatibles_(catA, catB) {
@@ -4319,11 +5171,43 @@ function _categoriesCompatibles_(catA, catB) {
   return legacy.includes(catA) && legacy.includes(catB);
 }
 
-function _infosDoublon_(titreBrut) {
-  let t = (titreBrut || "").toString();
+function _extraireTMDBIdentite_(url) {
+  const s = String(url || "").trim();
+  if (!s) return null;
+  const m = s.match(/themoviedb\.org\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(movie|tv)\/(\d+)/i);
+  return m ? { type: m[1].toLowerCase(), id: String(m[2]), key: m[1].toLowerCase() + ":" + String(m[2]) } : null;
+}
+
+function _typeTMDBDoublonDepuisCategorie_(cat) {
+  const c = String(cat || "").toLowerCase();
+  if (c.includes("film") || c.includes("🎬")) return "movie";
+  if (c.includes("série") || c.includes("serie") || c.includes("anim") || c.includes("🍿") || c.includes("📺")) return "tv";
+  return "";
+}
+
+function _normaliserTitreDoublon_(valeur) {
+  let t = String(valeur || "").toLowerCase();
+  try { t = t.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+  return t
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/[’'`]/g, " ")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function _infosDoublon_(titreBrut, lien) {
+  let t = String(titreBrut || "").trim();
   t = t.replace(/\s*\[(hebdo.*?|quotidien.*?|season finale)\]\s*/gi, " ").trim();
 
   let saison = null, episode = null, cour = null, partie = null;
+  let releaseYear = null;
+  const mYear = t.match(/\s*\(((?:19|20)\d{2})\)\s*$/);
+  if (mYear) {
+    releaseYear = Number(mYear[1]);
+    t = t.replace(/\s*\(((?:19|20)\d{2})\)\s*$/, "").trim();
+  }
 
   const mSE = t.match(/\bS0*(\d{1,3})E0*(\d{1,3})\b/i);
   if (mSE) {
@@ -4339,78 +5223,201 @@ function _infosDoublon_(titreBrut) {
   const mCour = t.match(/\bcour\s*0*(\d{1,3})\b/i);
   if (mCour) cour = parseInt(mCour[1], 10);
 
-  const mPartie = t.match(/\b(?:partie|part|pt)\.?\s*0*(\d{1,3}|ii|iii|iv|v)\b/i);
+  const mPartie = t.match(/\b(?:partie|part|pt|volume|vol)\.?\s*0*(\d{1,3}|ii|iii|iv|v|vi|vii|viii|ix|x)\b/i);
   if (mPartie) partie = parseInt(_romainsVersArabes_(mPartie[1]), 10);
 
   let base = t;
   base = base.replace(/\bS0*\d{1,3}E0*\d{1,3}\b/i, " ");
-  base = base.replace(/\s*[-–—:]\s*(ep|ép|episode|épisode)\.?\s*\d+(?:\s*(?:[-–—]|à|a)\s*\d+)?\s*$/i, "");
-  base = base.replace(/\s+(ep|ép|episode|épisode)\.?\s*\d+(?:\s*(?:[-–—]|à|a)\s*\d+)?\s*$/i, "");
+  base = base.replace(/\s*[-–—:]\s*(ep|ép|episode|épisode)\.?\s*\d+(?:\s*(?:[-–—]|à|a)\s*\d+)?\s*$/i, " ");
+  base = base.replace(/\s+(ep|ép|episode|épisode)\.?\s*\d+(?:\s*(?:[-–—]|à|a)\s*\d+)?\s*$/i, " ");
   base = base.replace(/\b(?:saison|season)\s*0*\d{1,3}\b/gi, " ");
   base = base.replace(/\bcour\s*0*\d{1,3}\b/gi, " ");
-  base = base.replace(/\b(?:partie|part|pt)\.?\s*0*(?:\d{1,3}|ii|iii|iv|v)\b/gi, " ");
-  base = base.replace(/\s+/g, " ").trim();
 
-  let baseNorm = base.toLowerCase();
-  try { baseNorm = baseNorm.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
-  baseNorm = baseNorm.replace(/\b(vostfr|vost|vf|vff|vfq|uncut|oav|ova|ona)\b/gi, " ");
-  baseNorm = baseNorm.replace(/['’]/g, " ");
-  baseNorm = baseNorm.replace(/[:\/\-–—]/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  let numeroSuite = partie;
+  // « Dune 2 » et « Dune Part II » représentent le même numéro de suite.
+  const mPartDansBase = base.match(/\b(?:partie|part|pt|volume|vol)\.?\s*(\d{1,2}|ii|iii|iv|v|vi|vii|viii|ix|x)\b/i);
+  if (mPartDansBase && numeroSuite === null) numeroSuite = parseInt(_romainsVersArabes_(mPartDansBase[1]), 10);
+  base = base.replace(/\b(?:partie|part|pt|volume|vol)\.?\s*(?:\d{1,2}|ii|iii|iv|v|vi|vii|viii|ix|x)\b/gi, " ");
+
+  let baseNorm = _normaliserTitreDoublon_(base);
   baseNorm = _romainsVersArabes_(baseNorm);
 
-  // Distingue les suites numérotées ("Dune 2" == "Dune Part II", mais "Witcher 3" != "Witcher 4")
-  let numeroSuite = partie;
+  // Un chiffre final court est traité comme numéro de suite, mais jamais une année
+  // ou un nombre à quatre chiffres (ex. Blade Runner 2049).
   const mFinNum = baseNorm.match(/^(.+?)\s+(\d{1,2})$/);
   if (mFinNum && mFinNum[1].length >= 3 && numeroSuite === null && saison === null) {
     numeroSuite = parseInt(mFinNum[2], 10);
     baseNorm = mFinNum[1].trim();
   }
 
-  const sansArticle = baseNorm.replace(/^(the|le|la|les|l|un|une|des|a|an)\s+/, "").trim();
+  const articles = new Set(["the", "le", "la", "les", "l", "un", "une", "des", "a", "an"]);
+  const tokens = baseNorm.split(/\s+/).filter(Boolean);
+  const tokensSansArticles = tokens.filter(x => !articles.has(x));
+  const sansArticle = tokensSansArticles.join(" ");
   const compact = baseNorm.replace(/\s+/g, "");
   const compactSansArticle = sansArticle.replace(/\s+/g, "");
+  const tmdbIdentity = _extraireTMDBIdentite_(lien);
 
-  return { baseNorm, sansArticle, compact, compactSansArticle, saison, episode, cour, partie, numeroSuite };
+  return {
+    baseNorm, sansArticle, compact, compactSansArticle,
+    tokens: tokensSansArticles,
+    tokenSort: tokensSansArticles.slice().sort().join(" "),
+    saison, episode, cour, partie, numeroSuite, releaseYear,
+    tmdbIdentity
+  };
+}
+
+function _diceTokensDoublon_(a, b) {
+  const aa = new Set((a || []).filter(Boolean));
+  const bb = new Set((b || []).filter(Boolean));
+  if (!aa.size || !bb.size) return 0;
+  let communs = 0;
+  aa.forEach(t => { if (bb.has(t)) communs++; });
+  return (2 * communs) / (aa.size + bb.size);
 }
 
 function _calculerScoreDoublon_(a, b, catA, catB) {
   if (!a || !b || !a.baseNorm || !b.baseNorm) return 0;
   if (a.baseNorm.length < 3 || b.baseNorm.length < 3) return 0;
 
-  // Ne jamais fusionner des épisodes, saisons, cours ou suites différents
-  if ((a.episode !== null || b.episode !== null) && a.episode !== b.episode) return 0;
-  if (a.saison !== null && b.saison !== null && a.saison !== b.saison) return 0;
-  if (a.cour !== null && b.cour !== null && a.cour !== b.cour) return 0;
-  if (a.numeroSuite !== null && b.numeroSuite !== null && a.numeroSuite !== b.numeroSuite) return 0;
-
-  let score = 0;
-  if (a.baseNorm === b.baseNorm || a.compact === b.compact) {
-    score = 1;
-  } else if (a.sansArticle && a.sansArticle === b.sansArticle || (a.compactSansArticle && a.compactSansArticle === b.compactSansArticle)) {
-    score = 0.98;
-  } else {
-    const sNorm = _similariteTitres_(a.baseNorm, b.baseNorm);
-    const sComp = _similariteTitres_(a.compact, b.compact);
-    const sArt = (a.sansArticle && b.sansArticle) ? _similariteTitres_(a.sansArticle, b.sansArticle) : 0;
-    score = Math.max(sNorm, sComp, sArt);
+  // L'ID TMDB est l'arbitre principal : même ID = même œuvre ; IDs différents = œuvres distinctes.
+  if (a.tmdbIdentity && b.tmdbIdentity) {
+    return a.tmdbIdentity.type === b.tmdbIdentity.type && a.tmdbIdentity.id === b.tmdbIdentity.id ? 1 : 0;
   }
 
-  // Si les catégories sont différentes (ex: Film vs Jeu), exige un titre quasi identique (>= 0.95)
-  if (!_categoriesCompatibles_(catA, catB) && score < 0.95) return 0;
-  return score;
+  // Ne jamais fusionner des épisodes, saisons, cours ou numéros de suite différents.
+  if ((a.episode !== null || b.episode !== null) && a.episode !== b.episode) return 0;
+  if ((a.saison !== null || b.saison !== null) && a.saison !== b.saison) return 0;
+  if ((a.cour !== null || b.cour !== null) && a.cour !== b.cour) return 0;
+  if ((a.numeroSuite !== null || b.numeroSuite !== null) && a.numeroSuite !== b.numeroSuite) return 0;
+  if (a.releaseYear !== null && b.releaseYear !== null && a.releaseYear !== b.releaseYear) return 0;
+
+  if (!_categoriesCompatibles_(catA, catB)) return 0;
+
+  if (a.baseNorm === b.baseNorm || a.compact === b.compact) return 1;
+  if (a.sansArticle && a.sansArticle === b.sansArticle) return 0.995;
+  if (a.tokenSort && a.tokenSort === b.tokenSort) return 0.99;
+
+  const sNorm = _similariteTitres_(a.baseNorm, b.baseNorm);
+  const sComp = _similariteTitres_(a.compact, b.compact);
+  const sTokens = _diceTokensDoublon_(a.tokens, b.tokens);
+  const scoreTexte = Math.max(sNorm, sComp);
+
+  // Une simple racine commune (« Jumanji ») ne suffit pas : il faut une vraie
+  // proximité de titre, soutenue à la fois par les caractères et les mots.
+  if (scoreTexte >= 0.90 && sTokens >= 0.78) return Math.max(scoreTexte, sTokens);
+  if (sTokens >= 0.94 && scoreTexte >= 0.82) return Math.max(scoreTexte, sTokens);
+  return 0;
 }
 
-function _trouverDoublonCalendrier_(sheet, titre, annee, cat) {
-  const infoCible = _infosDoublon_(titre);
-  const entreesAnnee = _parcourirEntrees(sheet, e => e.annee === annee);
+function _scoreEntreesDoublon_(entreeA, entreeB) {
+  if (!entreeA || !entreeB) return 0;
+  const infoA = entreeA._info || _infosDoublon_(entreeA.titre, entreeA.lien || "");
+  const infoB = entreeB._info || _infosDoublon_(entreeB.titre, entreeB.lien || "");
+
+  // Les identifiants TMDB restent valables même si la date du calendrier a changé d'année.
+  if (infoA.tmdbIdentity && infoB.tmdbIdentity) {
+    return _calculerScoreDoublon_(infoA, infoB, entreeA.cat, entreeB.cat);
+  }
+
+  // Sans identité fiable, on ne rapproche textuellement que des entrées de la même année.
+  if (Number(entreeA.annee) !== Number(entreeB.annee)) return 0;
+  return _calculerScoreDoublon_(infoA, infoB, entreeA.cat, entreeB.cat);
+}
+
+function _cleCacheTMDBDoublon_(titre, type, anneeReference) {
+  const brut = `${type}|${anneeReference || ""}|${_normaliserTitreDoublon_(titre)}`;
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, brut);
+  return "TMDB_DBL_" + Utilities.base64EncodeWebSafe(digest).replace(/=+$/g, "").slice(0, 40);
+}
+
+function _rechercherIdentiteTMDBDoublon_(titre, cat, anneeReference) {
+  const type = _typeTMDBDoublonDepuisCategorie_(cat);
+  const apiKey = PropertiesService.getScriptProperties().getProperty(PROP_KEY_TMDB);
+  const qOriginal = String(titre || "").trim();
+  if (!type || !apiKey || qOriginal.length < 3) return null;
+
+  const cache = CacheService.getScriptCache();
+  const infoTitrePourAnnee = _infosDoublon_(qOriginal, "");
+  const anneeTMDB = infoTitrePourAnnee.releaseYear || (Number.isInteger(Number(anneeReference)) ? Number(anneeReference) : null);
+  const cacheKey = _cleCacheTMDBDoublon_(qOriginal, type, anneeTMDB);
+  const cached = cache.get(cacheKey);
+  if (cached) {
+    try {
+      const valeurCachee = JSON.parse(cached);
+      if (valeurCachee && valeurCachee.id && valeurCachee.type) return valeurCachee;
+      return null;
+    } catch (e) {}
+  }
+
+  const infoRecherche = _infosDoublon_(qOriginal, "");
+  const requetes = [...new Set([qOriginal].concat(_essaisRecherche(qOriginal) || []).filter(Boolean))].slice(0, 2);
+  let meilleur = null;
+
+  for (const langue of ["fr-FR", "en-US"]) {
+    for (const q of requetes) {
+      const filtreAnnee = type === "movie" && anneeTMDB ? `&primary_release_year=${encodeURIComponent(anneeTMDB)}` : "";
+      const params = `api_key=${encodeURIComponent(apiKey)}&language=${encodeURIComponent(langue)}&include_adult=false&query=${encodeURIComponent(q)}${filtreAnnee}`;
+      const url = `https://api.themoviedb.org/3/search/${type}?${params}`;
+      let json;
+      try {
+        const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+        if (resp.getResponseCode() !== 200) continue;
+        json = JSON.parse(resp.getContentText());
+      } catch (e) {
+        Logger.log("Recherche d'identité TMDB impossible : " + e.message);
+        continue;
+      }
+
+      const resultats = (json.results || []).slice(0, 5);
+      resultats.forEach(item => {
+        const noms = [item.title, item.original_title, item.name, item.original_name].filter(Boolean);
+        let score = 0;
+        noms.forEach(n => {
+          const infoNom = _infosDoublon_(n, "");
+          score = Math.max(score, _similariteTitres_(infoRecherche.baseNorm, infoNom.baseNorm), _diceTokensDoublon_(infoRecherche.tokens, infoNom.tokens));
+        });
+        if (!meilleur || score > meilleur.score) meilleur = { type, id: String(item.id), score, url: `https://www.themoviedb.org/${type}/${item.id}` };
+      });
+
+      // Une correspondance textuelle forte suffit ; sinon on essaie l'autre langue/requête.
+      if (meilleur && meilleur.score >= 0.94) break;
+    }
+    if (meilleur && meilleur.score >= 0.94) break;
+  }
+
+  // Seuil élevé : ne jamais enregistrer un ID TMDB sur la base d'un simple nom de saga.
+  if (meilleur && meilleur.score >= 0.90) {
+    const result = { type: meilleur.type, id: meilleur.id, key: meilleur.type + ":" + meilleur.id, url: meilleur.url };
+    cache.put(cacheKey, JSON.stringify(result), 21600);
+    return result;
+  }
+
+  cache.put(cacheKey, "{}", 1800);
+  return null;
+}
+
+function _trouverDoublonCalendrier_(sheet, titre, annee, cat, utiliserLot, lien, identiteConnue) {
+  if (!sheet || !titre) return null;
+  const identite = identiteConnue || _extraireTMDBIdentite_(lien) || (utiliserLot === false ? null : _rechercherIdentiteTMDBDoublon_(titre, cat, annee));
+  const infoNouveau = _infosDoublon_(titre, lien || (identite && identite.url) || "");
+  if (identite) infoNouveau.tmdbIdentity = identite;
+
+  const entries = _parcourirEntrees(sheet, () => true);
   let meilleur = null;
   let meilleurScore = 0;
 
-  entreesAnnee.forEach(e => {
-    const score = _calculerScoreDoublon_(infoCible, _infosDoublon_(e.titre), cat, e.cat);
+  entries.forEach(e => {
+    const infoEx = _infosDoublon_(e.titre, e.lien || "");
+    const score = _scoreEntreesDoublon_(
+      { titre, annee, cat, lien: lien || "", _info: infoNouveau },
+      Object.assign({}, e, { _info: infoEx })
+    );
     if (score >= SEUIL_SIMILARITE_DOUBLON && score > meilleurScore) {
       meilleurScore = score;
       meilleur = e;
+      meilleur._scoreDoublon = score;
+      meilleur._raisonDoublon = (infoNouveau.tmdbIdentity && infoEx.tmdbIdentity) ? "TMDB" : "titre";
     }
   });
   return meilleur;
@@ -4420,21 +5427,42 @@ function _detecterCandidatsDoublons_() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOM_FEUILLE);
   if (!sheet) return [];
 
-  const enrichies = _parcourirEntrees(sheet, () => true).map(e => Object.assign({}, e, _infosDoublon_(e.titre)));
+  const enrichies = _parcourirEntrees(sheet, () => true).map(e => Object.assign({}, e, {
+    _info: _infosDoublon_(e.titre, e.lien || "")
+  }));
 
-  const parAnnee = {};
-  enrichies.forEach(e => {
-    (parAnnee[e.annee] = parAnnee[e.annee] || []).push(e);
+  // Blocage par ID TMDB (toutes années) et par début de titre + année (sans ID).
+  // Cela évite de comparer chaque ligne avec toutes les autres sur de gros calendriers.
+  const groupes = new Map();
+  enrichies.forEach((e, idx) => {
+    const info = e._info;
+    const keys = [];
+    if (info.tmdbIdentity) {
+      keys.push("id|" + info.tmdbIdentity.type + "|" + info.tmdbIdentity.id);
+    }
+    // Le bucket textuel reste utile quand une seule des deux lignes possède un lien TMDB.
+    const premierMot = (info.tokens && info.tokens[0]) || info.baseNorm.slice(0, 3);
+    if (premierMot) keys.push("txt|" + e.annee + "|" + premierMot.slice(0, 2));
+    keys.forEach(key => {
+      if (!groupes.has(key)) groupes.set(key, []);
+      groupes.get(key).push(idx);
+    });
   });
 
+  const paires = new Set();
   const candidats = [];
-  Object.values(parAnnee).forEach(liste => {
-    for (let i = 0; i < liste.length; i++) {
-      for (let j = i + 1; j < liste.length; j++) {
-        const a = liste[i], b = liste[j];
-        const score = _calculerScoreDoublon_(a, b, a.cat, b.cat);
+  groupes.forEach(indices => {
+    for (let i = 0; i < indices.length; i++) {
+      for (let j = i + 1; j < indices.length; j++) {
+        const ia = indices[i], ib = indices[j];
+        const cle = ia < ib ? ia + "|" + ib : ib + "|" + ia;
+        if (paires.has(cle)) continue;
+        paires.add(cle);
+        const a = enrichies[ia], b = enrichies[ib];
+        const score = _scoreEntreesDoublon_(a, b);
         if (score < SEUIL_SIMILARITE_DOUBLON) continue;
-        candidats.push({ a, b, score });
+        const raison = (a._info.tmdbIdentity && b._info.tmdbIdentity) ? "TMDB" : "titre";
+        candidats.push({ a, b, score, raison });
       }
     }
   });
@@ -4474,47 +5502,96 @@ function _cleDoublonPaire_(a, b) {
   return ka < kb ? `${ka}::${kb}` : `${kb}::${ka}`;
 }
 
+// Identité stable d'une fiche : les numéros de ligne ne sont pas utilisés comme
+// identifiant, car supprimer une fiche compacte le bloc et décale les suivantes.
+function _cleIdentiteEntreeDoublon_(e) {
+  const lien = String(e.lien || "").trim().toLowerCase();
+  const periode = e.indetermine ? String(e.periodeActuelle || "") : "";
+  return [
+    _normaliserTitreDoublon_(e.titre), Number(e.annee) || "",
+    e.indetermine ? "I" : "M", e.mois === null || e.mois === undefined ? "" : e.mois,
+    e.jourNum === null || e.jourNum === undefined ? "" : e.jourNum,
+    _normaliserTitreDoublon_(e.cat), _normaliserTitreDoublon_(e.plateforme),
+    lien, _normaliserTitreDoublon_(e.statut), _normaliserTitreDoublon_(periode)
+  ].join("¦");
+}
+
 function _formaterEntreeDoublon_(e) {
   const dateAff = e.indetermine
     ? `${e.periodeActuelle || e.annee} ${e.annee}`
     : `${e.jourNum !== null ? _pad2(e.jourNum) + "/" : "?/"}${_pad2((e.mois || 0) + 1)}/${e.annee}`;
   return {
+    cleEntree: _cleIdentiteEntreeDoublon_(e),
     titre: e.titre, dateAff, cat: e.cat, plateforme: e.plateforme || "—", statut: e.statut || "",
     lien: e.lien || "", ligneAbs: e.ligneAbs, colDebut: e.colDebut, annee: e.annee, mois: e.mois,
     indetermine: e.indetermine, jourNum: e.jourNum, periodeActuelle: e.periodeActuelle || ""
   };
 }
 
+// Le calcul des paires est effectué UNE SEULE FOIS à l'ouverture du détecteur.
+// La liste est ensuite parcourue dans le navigateur : « garder les deux » ne
+// déclenche aucun nouvel appel Apps Script ni aucune nouvelle comparaison.
+function obtenirCandidatsDoublonsSession() {
+  _exigerContexteTableur();
+  const candidats = _detecterCandidatsDoublons_();
+  return {
+    total: candidats.length,
+    candidats: candidats.map(c => ({
+      cle: _cleDoublonPaire_(c.a, c.b),
+      score: Math.round(c.score * 100),
+      raison: c.raison || "titre",
+      a: _formaterEntreeDoublon_(c.a),
+      b: _formaterEntreeDoublon_(c.b)
+    }))
+  };
+}
+
+// Compatibilité avec les éventuels anciens appels externes.
 function obtenirProchainDoublon(ignoresJson) {
   _exigerContexteTableur();
   let ignores = [];
   try { ignores = JSON.parse(ignoresJson || "[]"); } catch (e) {}
   const ignoresSet = new Set(ignores);
-
   const candidats = _detecterCandidatsDoublons_();
-  const total = candidats.length;
   for (const c of candidats) {
     const cle = _cleDoublonPaire_(c.a, c.b);
     if (ignoresSet.has(cle)) continue;
     return {
-      cle, score: Math.round(c.score * 100), restants: total,
+      cle, score: Math.round(c.score * 100), raison: c.raison || "titre", restants: candidats.length,
       a: _formaterEntreeDoublon_(c.a), b: _formaterEntreeDoublon_(c.b)
     };
   }
   return null;
 }
 
+// Retrouve la fiche dans la grille au moment du clic. Cela évite de supprimer
+// la mauvaise ligne après qu'une suppression précédente a décalé les fiches.
+function _retrouverFicheDoublonCourante_(entreeData) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOM_FEUILLE);
+  if (!sheet) throw new Error(`Onglet « ${NOM_FEUILLE} » introuvable.`);
+  const cle = entreeData.cleEntree || _cleIdentiteEntreeDoublon_(entreeData);
+  const entrees = _parcourirEntrees(sheet, () => true);
+  const correspondantes = entrees.filter(e => _cleIdentiteEntreeDoublon_(e) === cle);
+  if (!correspondantes.length) {
+    throw new Error(`La fiche « ${entreeData.titre} » n'a pas été retrouvée. Relance le détecteur pour actualiser les résultats.`);
+  }
+  // Si plusieurs lignes sont strictement identiques, supprimer la première est
+  // sans conséquence sur l'identité de la fiche conservée.
+  return correspondantes[0];
+}
+
 function supprimerEntreeChoisieDoublon(entreeData) {
   _exigerContexteTableur();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const cible = {
-    titre: entreeData.titre, indetermine: entreeData.indetermine,
-    periodeActuelle: entreeData.periodeActuelle, jourNum: entreeData.jourNum,
-    mois: entreeData.mois, annee: entreeData.annee, cat: entreeData.cat,
-    plateforme: entreeData.plateforme, lien: entreeData.lien, statut: entreeData.statut,
-    ligneAbs: entreeData.ligneAbs, colDebut: entreeData.colDebut
-  };
+  const cible = _retrouverFicheDoublonCourante_(entreeData);
   supprimerEntreeInterne_(ss, cible, true);
+  // Le compteur et le cache sont déjà mis à jour par supprimerEntreeInterne_.
+  // Le calcul de la prochaine sortie (plus coûteux) est différé à la fin du scan.
+  return { ok: true, cleEntree: _cleIdentiteEntreeDoublon_(cible) };
+}
+
+function finaliserDetecteurDoublons() {
+  _exigerContexteTableur();
   mettreEnValeurProchaineSortie();
   return { ok: true };
 }
@@ -4535,20 +5612,25 @@ function detecterDoublonsCalendrier() {
       .card .meta { font-size: 11.5px; color: #94a3b8; line-height: 1.6; }
       .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
       button { padding: 10px; border: none; border-radius: 8px; font-weight: 800; font-size: 12.5px; cursor: pointer; }
-      .btn-del-a, .btn-del-b { background: #dc2626; color: #fff; }
-      .btn-keep { background: #334155; color: #e2e8f0; }
+      .btn-keep-a, .btn-keep-b { background: #2563eb; color: #fff; }
+      .btn-keep-both { background: #334155; color: #e2e8f0; }
       .btn-close { background: #f5b82e; color: #0f172a; }
+      button:disabled { opacity: .55; cursor: wait; }
       #loading, #fin { text-align: center; padding: 30px 10px; color: #94a3b8; }
       #content { display: none; }
+      .progress { height: 5px; background: #334155; border-radius: 999px; overflow: hidden; margin: 8px 0 14px; }
+      .progress > div { height: 100%; background: #f5b82e; width: 0; transition: width .15s ease; }
+      .hint { margin-top: 10px; color: #94a3b8; font-size: 11px; text-align: center; }
     </style>
   </head>
   <body>
     <h2>🧬 Détecteur de doublons</h2>
-    <div class="sub">Titre nettoyé (accents/ponctuation/tags [Hebdo]/[Quotidien] ignorés). Les épisodes/saisons différents ne sont jamais proposés comme doublons.</div>
+    <div class="sub">Priorité à l’ID TMDB (reconnaît les titres français / anglais). Sans ID, comparaison textuelle stricte ; suites, remakes et saisons différents sont protégés.</div>
     <div id="loading">🔎 Analyse du calendrier en cours…</div>
-    <div id="fin" style="display:none;">✅ Aucun doublon supplémentaire détecté.<br><br><button class="btn-close" onclick="google.script.host.close()">Fermer</button></div>
+    <div id="fin" style="display:none;">✅ Analyse terminée.<br><br><span id="resumeFin"></span><br><br><button class="btn-close" id="btnFinish" onclick="terminerEtFermer()" disabled>Terminer</button></div>
     <div id="content">
       <div class="score" id="score"></div>
+      <div class="progress"><div id="progressBar"></div></div>
       <div class="pair">
         <div class="card">
           <h3 id="titreA"></h3>
@@ -4560,56 +5642,134 @@ function detecterDoublonsCalendrier() {
         </div>
       </div>
       <div class="actions">
-        <button class="btn-del-a" id="btnDelA">🗑️ Supprimer la fiche de gauche (A)</button>
-        <button class="btn-del-b" id="btnDelB">🗑️ Supprimer la fiche de droite (B)</button>
-        <button class="btn-keep" id="btnKeep">✅ Garder les deux (pas un doublon)</button>
+        <button class="btn-keep-a" id="btnKeepA">✅ Garder la fiche A · supprimer B</button>
+        <button class="btn-keep-b" id="btnKeepB">✅ Garder la fiche B · supprimer A</button>
+        <button class="btn-keep-both" id="btnKeepBoth">↔️ Garder les deux · pas un doublon</button>
       </div>
+      <div class="hint">La liste est analysée une seule fois. « Garder les deux » passe immédiatement à la paire suivante.</div>
     </div>
     <script>
-      let ignores = [];
+      let candidats = [];
+      let indexCandidat = 0;
       let courant = null;
+      let fichesSupprimees = new Set();
+      let nbSupprimees = 0;
+      let actionEnCours = false;
+
+      const $ = id => document.getElementById(id);
+      const boutons = ['btnKeepA', 'btnKeepB', 'btnKeepBoth'];
+
+      function verrouillerActions(verrou) {
+        actionEnCours = verrou;
+        boutons.forEach(id => { $(id).disabled = verrou; });
+      }
 
       function afficherCandidat(data) {
-        if (!data) {
-          document.getElementById('content').style.display = 'none';
-          document.getElementById('loading').style.display = 'none';
-          document.getElementById('fin').style.display = 'block';
-          return;
-        }
         courant = data;
-        document.getElementById('loading').style.display = 'none';
-        document.getElementById('fin').style.display = 'none';
-        document.getElementById('content').style.display = 'block';
-        document.getElementById('score').textContent = '🔗 Similarité : ' + data.score + '%  •  ' + data.restants + ' candidat(s) au total';
-        document.getElementById('titreA').textContent = data.a.titre;
-        document.getElementById('metaA').innerHTML = '📅 ' + data.a.dateAff + '<br>' + data.a.cat + (data.a.plateforme !== '—' ? ' • ' + data.a.plateforme : '') + '<br>Statut : ' + (data.a.statut || '—');
-        document.getElementById('titreB').textContent = data.b.titre;
-        document.getElementById('metaB').innerHTML = '📅 ' + data.b.dateAff + '<br>' + data.b.cat + (data.b.plateforme !== '—' ? ' • ' + data.b.plateforme : '') + '<br>Statut : ' + (data.b.statut || '—');
+        $('loading').style.display = 'none';
+        $('fin').style.display = 'none';
+        $('content').style.display = 'block';
+        const numero = indexCandidat + 1;
+        $('score').textContent = 'Paire ' + numero + ' / ' + candidats.length + '  •  ' +
+          (data.raison === 'TMDB' ? 'Identité TMDB confirmée' : 'Similarité textuelle') + ' : ' + data.score + '%';
+        $('progressBar').style.width = (candidats.length ? (numero / candidats.length * 100) : 0) + '%';
+        $('titreA').textContent = data.a.titre;
+        $('metaA').innerHTML = '📅 ' + data.a.dateAff + '<br>' + data.a.cat + (data.a.plateforme !== '—' ? ' • ' + data.a.plateforme : '') + '<br>Statut : ' + (data.a.statut || '—');
+        $('titreB').textContent = data.b.titre;
+        $('metaB').innerHTML = '📅 ' + data.b.dateAff + '<br>' + data.b.cat + (data.b.plateforme !== '—' ? ' • ' + data.b.plateforme : '') + '<br>Statut : ' + (data.b.statut || '—');
+        verrouillerActions(false);
       }
 
       function chargerSuivant() {
-        document.getElementById('content').style.display = 'none';
-        document.getElementById('loading').style.display = 'block';
-        google.script.run.withSuccessHandler(afficherCandidat).obtenirProchainDoublon(JSON.stringify(ignores));
+        courant = null;
+        while (indexCandidat < candidats.length) {
+          const data = candidats[indexCandidat++];
+          if (fichesSupprimees.has(data.a.cleEntree) || fichesSupprimees.has(data.b.cleEntree)) continue;
+          afficherCandidat(data);
+          return;
+        }
+        $('content').style.display = 'none';
+        $('loading').style.display = 'none';
+        $('fin').style.display = 'block';
+        $('resumeFin').textContent = nbSupprimees + ' fiche(s) supprimée(s). ' +
+          (candidats.length ? 'Toutes les paires détectées ont été examinées.' : 'Aucun doublon détecté.');
+        if (nbSupprimees > 0) finaliserApresScan();
       }
 
-      document.getElementById('btnDelA').onclick = function() {
-        if (!courant) return;
-        this.disabled = true;
-        google.script.run.withSuccessHandler(() => { this.disabled = false; chargerSuivant(); }).supprimerEntreeChoisieDoublon(courant.a);
-      };
-      document.getElementById('btnDelB').onclick = function() {
-        if (!courant) return;
-        this.disabled = true;
-        google.script.run.withSuccessHandler(() => { this.disabled = false; chargerSuivant(); }).supprimerEntreeChoisieDoublon(courant.b);
-      };
-      document.getElementById('btnKeep').onclick = function() {
-        if (!courant) return;
-        ignores.push(courant.cle);
+      function finaliserApresScan() {
+        const totalSupprimees = nbSupprimees;
+        nbSupprimees = 0; // Une seule finalisation par session.
+        $('resumeFin').textContent = 'Actualisation de la prochaine sortie…';
+        google.script.run
+          .withSuccessHandler(() => {
+            $('resumeFin').textContent = totalSupprimees + ' fiche(s) supprimée(s). Analyse terminée.';
+            $('btnFinish').disabled = false;
+          })
+          .withFailureHandler(err => {
+            $('resumeFin').textContent = totalSupprimees + ' fiche(s) supprimée(s). Actualisation finale impossible : ' + (err.message || err);
+            $('btnFinish').disabled = false;
+          })
+          .finaliserDetecteurDoublons();
+      }
+
+      function traiterSuppression(entreeASupprimer) {
+        if (!courant || actionEnCours) return;
+        verrouillerActions(true);
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) {
+              verrouillerActions(false);
+              alert('La suppression n’a pas été confirmée.');
+              return;
+            }
+            fichesSupprimees.add(res.cleEntree || entreeASupprimer.cleEntree);
+            nbSupprimees++;
+            chargerSuivant();
+          })
+          .withFailureHandler(err => {
+            verrouillerActions(false);
+            alert('Erreur : ' + (err.message || err));
+          })
+          .supprimerEntreeChoisieDoublon(entreeASupprimer);
+      }
+
+      $('btnKeepA').onclick = () => { if (courant) traiterSuppression(courant.b); };
+      $('btnKeepB').onclick = () => { if (courant) traiterSuppression(courant.a); };
+      $('btnKeepBoth').onclick = () => {
+        if (!courant || actionEnCours) return;
+        // Aucun aller-retour serveur : la paire est simplement ignorée localement.
+        verrouillerActions(true);
         chargerSuivant();
       };
 
-      chargerSuivant();
+      function terminerEtFermer() {
+        if (nbSupprimees > 0) {
+          verrouillerActions(true);
+          google.script.run.withSuccessHandler(() => google.script.host.close())
+            .withFailureHandler(err => { alert('Actualisation finale : ' + (err.message || err)); google.script.host.close(); })
+            .finaliserDetecteurDoublons();
+          nbSupprimees = 0;
+        } else {
+          google.script.host.close();
+        }
+      }
+
+      $('loading').textContent = '🔎 Analyse unique du calendrier…';
+      google.script.run
+        .withSuccessHandler(res => {
+          candidats = (res && res.candidats) || [];
+          $('loading').style.display = 'none';
+          if (!candidats.length) {
+            $('fin').style.display = 'block';
+            $('resumeFin').textContent = 'Aucun doublon détecté.';
+            return;
+          }
+          chargerSuivant();
+        })
+        .withFailureHandler(err => {
+          $('loading').textContent = 'Erreur pendant l’analyse : ' + (err.message || err);
+        })
+        .obtenirCandidatsDoublonsSession();
     </script>
   </body>
   </html>`;
@@ -4643,7 +5803,7 @@ function detecterDoublonsCalendrier() {
 //     renvoyé) est strictement inchangé.
 // ============================================================
 
-const API_VERSION = "44.0";
+const API_VERSION = "46.0";
 const API_LIMIT_MAX = 2000;
 const API_REFRESH_COOLDOWN_SECONDS = 120;
 const CACHE_KEY_REFRESH_LOCK = "api_refresh_lock";
@@ -4664,19 +5824,13 @@ function configurerTokenAPI() {
   ui.alert(t ? "✅ Token enregistré. Ajoute &token=TON_TOKEN à tes appels." : "✅ Token supprimé : l'API est publique.");
 }
 
-function testerAPI() {
-  const payload = _construirePayloadAPI();
-  const items = payload.items;
-  const avecDate = items.filter(i => i.isoDate).length;
-  const url = PropertiesService.getScriptProperties().getProperty("WEBAPP_URL") || ScriptApp.getService().getUrl() || "(URL non configurée)";
-  _alerte(`🧪 API v${API_VERSION} : ${items.length} sorties (${avecDate} avec jour précis).\n\nExemple :\n${JSON.stringify(items[0] || {}, null, 2)}\n\nURL : ${url}?format=json`);
-}
-
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.key && !p.format) return doGetBase_(e); // API de la base de données
   if (p.format === "ics" || p.format === "ical") return _apiICS(p);
   if (p.format === "json" || p.action) return _apiJSON(p);
   if (p.vue === "ajouter") return _pageAjoutPublic(p);
+  if (!_consultationAutorisee_(p)) return _pageCodeRequis_(p.code ? "Code incorrect." : "");
   return _pageConsultationPublic();
 }
 
@@ -4890,6 +6044,10 @@ function _construirePayloadAPI(forcerRefresh) {
       plateforme: e.plateforme,
       vu: _statutEstVu_(e.statut),
       lien: _urlSure(e.lien),
+      sourceUrl: _urlSure(e.lien),
+      sourceLabel: e.lien ? _labelLienPropre(e.lien) : "",
+      sourceStatus: e.lien ? "lien_associe_non_verifie" : "source_absente",
+      precisionDate: hasJour ? "jour" : (e.indetermine ? (saison ? "saison" : "annee") : "mois"),
       affiche: aff ? aff.affiche : "",
       note: aff ? aff.note : null,
       resume: aff ? aff.resume : "",
@@ -5937,21 +7095,6 @@ function ouvrirGenerateurEpisodes() {
   SpreadsheetApp.getUi().showSidebar(HtmlService.createHtmlOutput(html).setTitle("Générateur d'épisodes").setWidth(380));
 }
 
-function executerGenerationEpisodes(payload) {
-  _exigerContexteTableur();
-  if (!payload || !Array.isArray(payload.entrees) || payload.entrees.length === 0) return "❌ Aucune entrée à générer.";
-  if (payload.entrees.length > MAX_ENTREES_GENERATEUR) return `❌ Trop d'entrées d'un coup (max ${MAX_ENTREES_GENERATEUR}).`;
-  let ok = 0, doublons = 0;
-  payload.entrees.forEach(e => {
-    const msg = insererEntree_(e.titre, e.date, payload.categorie, payload.plateforme, payload.lien, "❌");
-    if (msg.startsWith("✅")) ok++;
-    else if (msg.startsWith("⚠️")) doublons++;
-  });
-  mettreEnValeurProchaineSortie();
-  _invaliderCacheJSON();
-  return `✅ ${ok} épisode(s) ajouté(s)` + (doublons > 0 ? ` (${doublons} doublon(s) ignoré(s))` : " !");
-}
-
 // ============================================================
 //   VUE AGENDA CHRONOLOGIQUE (FEUILLE DEDIEE)
 // ============================================================
@@ -6240,8 +7383,9 @@ function actionExplorateur(cmd) {
 // ============================================================
 
 function _majQuotidienneComplete() {
-  mettreEnValeurProchaineSortie();
-  genererVueAgenda(true);
+  try { mettreEnValeurProchaineSortie(); } catch (e) { Logger.log("Surbrillance quotidienne : " + e.message); }
+  try { genererVueAgenda(true); } catch (e) { Logger.log("Vue agenda quotidienne : " + e.message); }
+  try { _invaliderCacheJSON(); } catch (e) { Logger.log("Invalidation cache quotidienne : " + e.message); }
   try {
     const cal = CalendarApp.getCalendarsByName(NOM_CALENDRIER_GOOGLE)[0];
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOM_FEUILLE);
