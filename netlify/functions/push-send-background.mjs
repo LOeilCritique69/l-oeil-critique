@@ -12,7 +12,7 @@ export const handler=async(event)=>{
   const message={title:String(payload.title||"L'Œil Critique"),body:String(payload.body||"Une information du calendrier a été mise à jour."),url:String(payload.url||"/pages/calendrier.html"),tag:String(payload.tag||`loeil-${kind}-${Date.now()}`),kind};
   if(message.title.length>90||message.body.length>220||message.url.length>500)return json(400,{error:"Message trop long"});
   webpush.setVapidDetails(VAPID_SUBJECT,VAPID_PUBLIC_KEY,VAPID_PRIVATE_KEY);
-  const store=getStore({name:"loeil-critique-push",region:"eu-central-1"});const {blobs}=await store.list({prefix:"sub-"});let sent=0,skipped=0,removed=0,errors=0;
+  const store=getStore("loeil-critique-push", { region: "eu-central-1" });const {blobs}=await store.list({prefix:"sub-"});let sent=0,skipped=0,removed=0,errors=0;
   for(const blob of (blobs||[])){
     try{
       const record=await store.get(blob.key,{type:"json"});if(!record?.subscription){await store.delete(blob.key);removed++;continue}
