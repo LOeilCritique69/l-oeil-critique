@@ -3326,6 +3326,22 @@
     display: none;
   }
 
+  .oc-ad-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  @media (max-width: 767px) {
+    #oc-ad-top,
+    #oc-ad-bottom {
+      display: none !important;
+    }
+  }
+
   .cmore {
     width: 100%;
     padding: 0;
@@ -3985,7 +4001,19 @@ body.cal.cal-v5{--cal-width:min(1420px,calc(100% - 64px));--cal-text:#f2ede2;--c
 </details>
 
 
-<aside class="oc-ad-slot" aria-label="Publicité" id="oc-ad-top"><span class="oc-ad-label">Publicité</span><div class="oc-ad-space" id="oc-ad-space-top"><span>Emplacement publicitaire</span></div></aside>
+<aside class="oc-ad-slot" id="oc-ad-top" aria-label="Publicité">
+  <span class="oc-ad-label">Publicité</span>
+
+  <ins class="adsbygoogle"
+       style="display:inline-block;width:728px;height:90px"
+       data-ad-client="ca-pub-4853981456641483"
+       data-ad-slot="6792970480"></ins>
+
+  <script>
+    (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</aside>
+
 <main id="main" class="cal-shell">
   <aside class="cal-side" id="side" role="dialog" aria-modal="true" aria-labelledby="filterTitle" inert>
     <div class="sh"><span id="filterTitle">Filtres et outils</span><button type="button" class="dx" id="sx" aria-label="Fermer les filtres">✕</button></div>
@@ -4047,8 +4075,18 @@ body.cal.cal-v5{--cal-width:min(1420px,calc(100% - 64px));--cal-text:#f2ede2;--c
     <p class="note" id="note"></p><noscript><p class="note">Le calendrier des sorties en France regroupe cinéma, séries, animés, jeux vidéo et événements culturels. Active JavaScript pour afficher les dates actualisées et les filtres par plateforme.</p></noscript>
   </section>
 </main>
-<aside class="oc-ad-slot" aria-label="Publicité" id="oc-ad-bottom"><span class="oc-ad-label">Publicité</span><div class="oc-ad-space" id="oc-ad-space-bottom"><span>Emplacement publicitaire</span></div></aside>
+<aside class="oc-ad-slot" id="oc-ad-bottom" aria-label="Publicité">
+  <span class="oc-ad-label">Publicité</span>
 
+  <ins class="adsbygoogle"
+       style="display:inline-block;width:728px;height:90px"
+       data-ad-client="ca-pub-4853981456641483"
+       data-ad-slot="5399997766"></ins>
+
+  <script>
+    (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</aside>
 
 <div id="calendarToast" class="calendar-toast" role="status" hidden></div><div class="bd" id="bd"></div>
 <aside class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="dt" inert><div class="dh"><h2 id="dt"></h2><button class="dx" id="dx" aria-label="Fermer">✕</button></div><div id="db"></div></aside>
@@ -5615,5 +5653,9 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 <script src="../assets/js/main.js"></script>
 <script src="../assets/js/header.js"></script>
 <script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4853981456641483"></script>
+<script async
+  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4853981456641483"
+  crossorigin="anonymous">
+</script>
 </body>
 </html>
