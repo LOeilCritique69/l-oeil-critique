@@ -1,6 +1,6 @@
 import { getStore } from "@netlify/blobs";
 export default async () => {
-  const store=getStore({name:"loeil-critique-push",region:"eu-central-1"});
+  const store=getStore("loeil-critique-push", { region: "eu-central-1" });
   const {blobs}=await store.list({prefix:"sub-"});
   const cutoff=Date.now()-180*86400000;
   let removed=0;
