@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: radial-gradient(130% 120% at 50% 0%, #1e1e34 0%, #0c0c14 85%);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-bg-hover: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --card-border-hover: rgba(245, 184, 46, 0.4);
+      --text: #ffffff;
+      --text-muted: #8b8b9e;
+      --gold: #F5B82E;
+      --gold-dark: #C68E13;
+      --ok: #2ecc71;
+      --err: #e63946;
+      --line: #2a2a3c;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: #0c0c14;
+      background: var(--bg); font-family: 'Inter', -apple-system, sans-serif;
+      color: var(--text); min-height: 100vh; font-size: 13px; -webkit-font-smoothing: antialiased;
+    }
+    body { padding: 14px 12px 30px; }
+
+    .header { margin-bottom: 12px; text-align: center; }
+    .header .kicker { font-size: 10px; letter-spacing: 2.5px; color: var(--gold); font-weight: 800; text-transform: uppercase; }
+    .header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: #FFFFFF; margin: 2px 0 0; letter-spacing: 1px; line-height: 1; }
+
+    .search-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+
+    .input-wrapper { position: relative; width: 100%; }
+    input[type="text"] {
+      width: 100%; padding: 10px 32px 10px 12px; border-radius: 10px;
+      border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.05); color: #fff;
+      font-size: 13px; font-family: inherit; font-weight: 600; outline: none; transition: all 0.2s;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 184, 46, 0.2);
+    }
+    .btn-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--text-muted);
+      font-size: 14px; cursor: pointer; display: none; padding: 4px;
+    }
+    .btn-clear:hover { color: #fff; }
+
+    select {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--card-border); background: #181828; color: #fff;
+      font-size: 12.5px; font-family: inherit; font-weight: 600; outline: none; transition: border-color 0.2s;
+    }
+
+    .meta-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding: 0 2px; font-size: 11px; color: var(--text-muted); font-weight: 600;
+    }
+
+    .results {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: calc(100vh - 185px); overflow-y: auto; padding-right: 2px;
+    }
+    .results::-webkit-scrollbar { width: 5px; }
+    .results::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px;
+      padding: 12px; cursor: pointer; transition: all 0.15s ease; position: relative;
+    }
+    .card:hover {
+      background: var(--card-bg-hover); border-color: var(--card-border-hover);
+      transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .card:active { transform: scale(0.99); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 6px; }
+    .card-title { font-weight: 700; font-size: 13.5px; color: #ffffff; flex: 1; line-height: 1.35; }
+
+    .badge {
+      font-size: 9.5px; padding: 2.5px 6px; border-radius: 5px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap;
+    }
+    .badge-vu { background: rgba(46, 204, 113, 0.15); color: var(--ok); border: 1px solid rgba(46, 204, 113, 0.35); }
+    .badge-pasvu { background: rgba(230, 57, 70, 0.15); color: var(--err); border: 1px solid rgba(230, 57, 70, 0.35); }
+    .badge-avoir { background: rgba(255, 255, 255, 0.07); color: var(--text-muted); border: 1px solid rgba(255, 255, 255, 0.12); }
+
+    .tag-hebdo { background: #4f46e5; color: #fff; font-size: 9px; padding: 2px 5px; border-radius: 4px; font-weight: 800; text-transform: uppercase; margin-right: 4px; }
+    .tag-quotidien { background: #0ea5e9; color: #fff; font-size: 9px; padding: 2px 5px; border-radius: 4px; font-weight: 800; text-transform: uppercase; margin-right: 4px; }
+
+    .card-cat { font-size: 11px; font-weight: 600; color: var(--gold); margin-bottom: 6px; }
+
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.08);
+      font-size: 11px; color: var(--text-muted);
+    }
+    .card-location { font-family: monospace; font-size: 10px; color: var(--gold); }
+
+    .empty-state { text-align: center; padding: 35px 10px; color: var(--text-muted); font-weight: 600; font-size: 12.5px; }
+    .loading { text-align: center; padding: 25px; color: var(--gold); font-weight: 700; animation: pulse 1.2s infinite; font-size: 12.5px; }
+
+    @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="kicker">L'Œil Critique</div>
+    <h2>Explorateur</h2>
+  </div>
+
+  <div class="search-box">
+    <div class="input-wrapper">
+      <input type="text" id="searchInput" placeholder="Rechercher une œuvre..." autofocus>
+      <button id="btnClear" class="btn-clear" onclick="effacerRecherche()">✕</button>
+    </div>
+    <select id="catSelect">
+      <option value="">Toutes les sorties</option>
+      <optgroup label="Filtrer par statut">
+        <option value="_Avoir">⏳ Toutes à voir / faire</option>
+        <option value="_Vus">✔️ Toutes vues / finies</option>
+      </optgroup>
+      <optgroup label="🎬 Films">
+        <option value="Films">🎬 Tous les films</option>
+        <option value="Films_Avoir">🎬 Films à voir</option>
+        <option value="Films_Vus">🎬 Films vus</option>
+      </optgroup>
+      <optgroup label="📺 Séries">
+        <option value="Series">📺 Toutes les séries</option>
+        <option value="Series_Avoir">📺 Séries à voir</option>
+        <option value="Series_Vus">📺 Séries vues</option>
+      </optgroup>
+      <optgroup label="🍿 Animés">
+        <option value="Animes">🍿 Tous les animés</option>
+        <option value="Animes_Avoir">🍿 Animés à voir</option>
+        <option value="Animes_Vus">🍿 Animés vus</option>
+      </optgroup>
+      <optgroup label="🎮 Jeux Vidéo">
+        <option value="Jeux">🎮 Tous les jeux</option>
+        <option value="Jeux_Avoir">🎮 Jeux à faire</option>
+        <option value="Jeux_Vus">🎮 Jeux terminés</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="meta-bar">
+    <span id="resultsCount">Prêt</span>
+    <span>Clic = Téléportation</span>
+  </div>
+
+  <div id="results" class="results">
+    <div class="empty-state">Tape un titre ou choisis un filtre pour lancer l'exploration.</div>
+  </div>
+
+  <script>
+    let debounceTimer;
+    const searchInput = document.getElementById('searchInput');
+    const catSelect = document.getElementById('catSelect');
+    const resultsContainer = document.getElementById('results');
+    const resultsCount = document.getElementById('resultsCount');
+    const btnClear = document.getElementById('btnClear');
+
+    searchInput.addEventListener('input', () => {
+      btnClear.style.display = searchInput.value ? 'block' : 'none';
+      lancerRecherche();
+    });
+
+    catSelect.addEventListener('change', lancerRecherche);
+
+    function effacerRecherche() {
+      searchInput.value = '';
+      btnClear.style.display = 'none';
+      searchInput.focus();
+      lancerRecherche();
+    }
+
+    function lancerRecherche() {
+      clearTimeout(debounceTimer);
+      const query = searchInput.value.trim();
+      const cat = catSelect.value;
+
+      if (!query && !cat) {
+        resultsContainer.innerHTML = '<div class="empty-state">Tape un titre ou choisis un filtre pour lancer l\'exploration.</div>';
+        resultsCount.textContent = 'Prêt';
+        return;
+      }
+
+      resultsContainer.innerHTML = '<div class="loading">Exploration du calendrier…</div>';
+      resultsCount.textContent = 'Recherche…';
+
+      debounceTimer = setTimeout(() => {
+        google.script.run
+          .withSuccessHandler(afficherResultats)
+          .withFailureHandler(afficherErreur)
+          .chercherDonneesExplorateur(query, cat);
+      }, 250);
+    }
+
+    function afficherResultats(data) {
+      if (!data || data.length === 0) {
+        resultsContainer.innerHTML = '<div class="empty-state">Aucun résultat trouvé 😕</div>';
+        resultsCount.textContent = '0 résultat';
+        return;
+      }
+
+      resultsCount.textContent = `${data.length} résultat${data.length > 1 ? 's' : ''}`;
+
+      let html = '';
+      data.forEach(item => {
+        let badgeClass = 'badge-avoir';
+        let badgeLabel = 'À VOIR';
+
+        if (item.statut === '✔️') {
+          badgeClass = 'badge-vu';
+          badgeLabel = 'VU';
+        } else if (item.statut === '❌') {
+          badgeClass = 'badge-pasvu';
+          badgeLabel = 'PAS VU';
+        }
+
+        let titreFormate = escapeHtml(item.titre)
+          .replace(/\[Hebdo(.*?)\]/gi, '<span class="tag-hebdo">Hebdo$1</span>')
+          .replace(/\[Quotidien\]/gi, '<span class="tag-quotidien">Quotidien</span>');
+
+        html += `
+          <div class="card" onclick="allerLigne(${Number(item.ligne)}, ${Number(item.colonne)}, this)">
+            <div class="card-top">
+              <div class="card-title">${titreFormate}</div>
+              <span class="badge ${badgeClass}">${badgeLabel}</span>
+            </div>
+            <div class="card-cat">${escapeHtml(item.categorie)}</div>
+
+            <div class="card-footer">
+              <span class="card-location">📍 ${escapeHtml(item.annee)} • Ligne ${Number(item.ligne)}</span>
+              <span><b>${escapeHtml(item.dateAff)}</b> • ${escapeHtml(item.plateforme) || 'N/C'}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      resultsContainer.innerHTML = html;
+    }
+
+    function allerLigne(ligne, col, el) {
+      if (el) {
+        el.style.borderColor = 'var(--gold)';
+        setTimeout(() => { el.style.borderColor = ''; }, 600);
+      }
+      google.script.run.selectionnerLigne(ligne, col);
+    }
+
+    function afficherErreur(err) {
+      resultsContainer.innerHTML = `<div class="empty-state" style="color:var(--err);">Erreur : ${escapeHtml(err.message)}</div>`;
+      resultsCount.textContent = 'Erreur';
+    }
+
+    function escapeHtml(str) {
+      return (str || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>

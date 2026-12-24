@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Roboto, Arial, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #1a1a2e; font-size: 13px; }
+  h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #5c5f79; }
+  .card { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .row:last-child { margin-bottom: 0; }
+  .f { flex: 1; min-width: 0; }
+  label { display: block; font-size: 11px; font-weight: 700; color: #5c5f79; margin-bottom: 4px; }
+  input[type=text], input[type=number], input[type=date], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid #cfd4db; border-radius: 8px; font: inherit; background: #fff;
+  }
+  textarea { resize: vertical; height: 44px; }
+  .jours { display: flex; gap: 6px; flex-wrap: wrap; }
+  .jours label { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #1a1a2e; background: #f1f3f5; padding: 6px 10px; border-radius: 16px; cursor: pointer; margin: 0; }
+  .jours input:checked + span { color: #0b57d0; font-weight: 800; }
+  .opts label { display: flex; gap: 6px; align-items: center; font-weight: 500; color: #1a1a2e; margin-bottom: 4px; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid #cfd4db; background: #fff; padding: 7px 14px; }
+  button.p { background: #F5B82E; border-color: #F5B82E; font-weight: 800; color: #1a1a2e; }
+  button.g { background: #2D6A4F; border-color: #2D6A4F; color: #fff; font-weight: 800; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  td { padding: 5px 6px; border-bottom: 1px solid #eef0f3; }
+  td.d { white-space: nowrap; color: #5c5f79; width: 150px; }
+  .msg { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 12px; }
+  .ok { background: #dff1e7; color: #1b5e3a; } .err { background: #fdecec; color: #b3261e; } .warn { background: #fff3cd; color: #765600; }
+  .hint { font-size: 11px; color: #68727d; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h3>Modèles rapides</h3>
+  <div class="presets">
+    <button type="button" onclick="preset('lancement2')">🎬 Lancement x2 puis hebdo</button>
+    <button type="button" onclick="preset('hebdo')">📺 Hebdo (1 ép./semaine)</button>
+    <button type="button" onclick="preset('anime')">🍿 Anime hebdo</button>
+    <button type="button" onclick="preset('double')">2 ép./semaine</button>
+    <button type="button" onclick="preset('binge')">💥 Saison d'un coup</button>
+    <button type="button" onclick="preset('quotidien')">📆 Quotidien (lun-ven)</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Œuvre</h3>
+  <div class="row">
+    <div class="f" style="flex:2"><label>Titre</label><input type="text" id="titre" placeholder="Percy Jackson et les Olympiens - Saison 3"></div>
+    <div class="f"><label>1er épisode n°</label><input type="number" id="premierEp" value="1" min="1"></div>
+    <div class="f"><label>Nb d'épisodes</label><input type="number" id="nbTotal" value="8" min="1"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Catégorie</label>
+      <select id="cat"><? for (var i = 0; i < CATEGORIES.length; i++) { ?><option><?= CATEGORIES[i] ?></option><? } ?></select></div>
+    <div class="f"><label>Où voir</label>
+      <select id="plateforme"><option value=""></option><? for (var j = 0; j < PLATEFORMES.length; j++) { ?><option><?= PLATEFORMES[j] ?></option><? } ?></select></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Rythme de diffusion</h3>
+  <div class="row">
+    <div class="f"><label>Date du lancement</label><input type="date" id="dateDebut"></div>
+    <div class="f"><label>Épisodes le jour du lancement</label><input type="number" id="drop" value="1" min="1"></div>
+  </div>
+  <div class="row">
+    <div class="f" style="flex:3">
+      <label>Puis, chaque semaine, les jours suivants</label>
+      <div class="jours">
+        <label><input type="checkbox" class="jour" value="1"><span>Lun</span></label>
+        <label><input type="checkbox" class="jour" value="2"><span>Mar</span></label>
+        <label><input type="checkbox" class="jour" value="3"><span>Mer</span></label>
+        <label><input type="checkbox" class="jour" value="4"><span>Jeu</span></label>
+        <label><input type="checkbox" class="jour" value="5" checked><span>Ven</span></label>
+        <label><input type="checkbox" class="jour" value="6"><span>Sam</span></label>
+        <label><input type="checkbox" class="jour" value="0"><span>Dim</span></label>
+      </div>
+    </div>
+    <div class="f"><label>Ép. par jour de diffusion</label><input type="number" id="parJour" value="1" min="1"></div>
+    <div class="f"><label>Toutes les … semaines</label><input type="number" id="intervalle" value="1" min="1"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Pauses / semaines sans épisode (jj/mm/aaaa, séparées par des virgules)</label>
+      <textarea id="pauses" placeholder="25/12/2026, 01/01/2027"></textarea>
+      <div class="hint">Un épisode prévu un de ces jours est simplement reporté à la prochaine date valide.</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Mode libre (rythme irrégulier) — optionnel</h3>
+  <textarea id="planningLibre" style="height:110px" placeholder="20/11/2026 : 3&#10;27/11/2026 : 1&#10;04/12/2026 : 1&#10;..."></textarea>
+  <div class="hint">Une ligne = une date + le nombre d'épisodes ce jour-là (sans nombre = 1). Les épisodes sont numérotés dans l'ordre des dates à partir du « 1er épisode n° ». <b>Si ce champ est rempli, il remplace complètement le « Rythme de diffusion » ci-dessus.</b></div>
+</div>
+
+<div class="card opts">
+  <h3>Options</h3>
+  <label><input type="checkbox" id="regrouper" checked> Regrouper les épisodes d'un même jour sur une ligne (« Ep. 1-2 »)</label>
+  <label><input type="checkbox" id="marquerFinal" checked> Ajouter « (Finale) » au dernier épisode</label>
+  <label><input type="checkbox" id="tagHebdo" checked> Ajouter le badge [Hebdo] (affiché sur la page web)</label>
+</div>
+
+<div style="display:flex; gap:8px; margin-bottom:12px;">
+  <button type="button" class="p" id="btnApercu" onclick="apercu()">👁️ Aperçu</button>
+  <button type="button" class="g" id="btnGen" onclick="generer()" disabled>✅ Ajouter au calendrier</button>
+  <button type="button" onclick="google.script.host.close()">Fermer</button>
+</div>
+
+<div id="sortie"></div>
+
+<script>
+  var PRESETS = {
+    lancement2: { drop: 2, parJour: 1, intervalle: 1, jours: [5], nb: 8, cat: '📺 Séries', plat: '✨ Disney+' },
+    hebdo:      { drop: 1, parJour: 1, intervalle: 1, jours: [5], nb: 10, cat: '📺 Séries', plat: '' },
+    anime:      { drop: 1, parJour: 1, intervalle: 1, jours: [6], nb: 12, cat: '🍿 Animés', plat: '🍥 Crunchyroll' },
+    double:     { drop: 1, parJour: 1, intervalle: 1, jours: [3, 6], nb: 12, cat: '🍿 Animés', plat: '' },
+    binge:      { drop: 0, parJour: 1, intervalle: 1, jours: [], nb: 8, cat: '📺 Séries', plat: '📺 Netflix' },
+    quotidien:  { drop: 1, parJour: 1, intervalle: 1, jours: [1, 2, 3, 4, 5], nb: 10, cat: '📺 Séries', plat: '' }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  (function init() {
+    var d = new Date();
+    $('dateDebut').value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    $('cat').value = '🍿 Animés';
+  })();
+
+  function preset(k) {
+    var p = PRESETS[k];
+    var nb = parseInt($('nbTotal').value, 10) || p.nb;
+    $('nbTotal').value = (k === 'binge') ? nb : (parseInt($('nbTotal').value, 10) ? nb : p.nb);
+    $('drop').value = p.drop === 0 ? nb : p.drop;
+    $('parJour').value = p.parJour;
+    $('intervalle').value = p.intervalle;
+    $('cat').value = p.cat;
+    if (p.plat) $('plateforme').value = p.plat;
+    document.querySelectorAll('.jour').forEach(function (c) { c.checked = p.jours.indexOf(parseInt(c.value, 10)) !== -1; });
+    $('tagHebdo').checked = (k !== 'binge');
+    $('btnGen').disabled = true;
+    $('sortie').innerHTML = '';
+  }
+
+  function collecte() {
+    var jours = [];
+    document.querySelectorAll('.jour:checked').forEach(function (c) { jours.push(c.value); });
+    return {
+      titre: $('titre').value.trim(), premierEp: $('premierEp').value, nbTotal: $('nbTotal').value,
+      dateDebut: $('dateDebut').value, drop: $('drop').value, parJour: $('parJour').value, intervalle: $('intervalle').value,
+      jours: jours, pauses: $('pauses').value, planningLibre: $('planningLibre').value, cat: $('cat').value, plateforme: $('plateforme').value,
+      regrouper: $('regrouper').checked, marquerFinal: $('marquerFinal').checked, tagHebdo: $('tagHebdo').checked
+    };
+  }
+
+  function apercu() {
+    $('btnApercu').disabled = true; $('btnGen').disabled = true;
+    $('sortie').innerHTML = '<div class="msg warn">Calcul…</div>';
+    google.script.run
+      .withSuccessHandler(function (r) {
+        $('btnApercu').disabled = false;
+        var h = '<div class="card"><h3>' + r.lignes.length + ' ligne(s) seront créées</h3><table>';
+        r.lignes.forEach(function (l) {
+          h += '<tr><td class="d">' + esc(l.jour) + ' ' + esc(l.date) + '</td><td>' + esc(l.titre) + '</td></tr>';
+        });
+        h += '</table></div>';
+        if (r.manquants > 0) h += '<div class="msg warn">⚠️ ' + r.manquants + ' épisode(s) non planifié(s) : coche au moins un jour de diffusion.</div>';
+        $('sortie').innerHTML = h;
+        $('btnGen').disabled = r.lignes.length === 0;
+      })
+      .withFailureHandler(function (e) {
+        $('btnApercu').disabled = false;
+        $('sortie').innerHTML = '<div class="msg err">❌ ' + esc(e.message) + '</div>';
+      })
+      .apercuEpisodesAvance(collecte());
+  }
+
+  function generer() {
+    $('btnGen').disabled = true; $('btnApercu').disabled = true;
+    $('sortie').insertAdjacentHTML('afterbegin', '<div class="msg warn">Ajout en cours (peut prendre un moment)…</div>');
+    google.script.run
+      .withSuccessHandler(function (r) {
+        $('btnApercu').disabled = false;
+        var h = '<div class="msg ok">🎉 ' + r.ok + ' ligne(s) ajoutée(s) au calendrier.</div>';
+        if (r.erreurs.length) h += '<div class="msg err">' + r.erreurs.map(esc).join('<br>') + '</div>';
+        $('sortie').innerHTML = h;
+      })
+      .withFailureHandler(function (e) {
+        $('btnApercu').disabled = false;
+        $('sortie').innerHTML = '<div class="msg err">❌ ' + esc(e.message) + '</div>';
+      })
+      .genererEpisodesAvance(collecte());
+  }
+</script>
+</body>
+</html>
