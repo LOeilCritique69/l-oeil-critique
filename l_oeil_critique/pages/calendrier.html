@@ -3582,31 +3582,9 @@ body.oc-film-player-open{overflow:hidden}
 }
 
 
-/* Centre d'alertes et notifications push — calendrier gratuit */
-.cal-alert-center{width:min(1340px,calc(100% - 3rem));margin:1rem auto 1.8rem;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1rem}
-.cal-alert-card,.cal-activity-card{border:1px solid var(--cal-line);background:linear-gradient(145deg,rgba(212,169,73,.07),rgba(17,19,25,.94) 55%);padding:1.15rem 1.25rem;min-width:0}
-.cal-alert-card h2,.cal-activity-card h2{margin:.25rem 0 .45rem;font:600 1.15rem/1.2 var(--cal-display);color:var(--cal-text)}
-.cal-alert-card p,.cal-activity-card p{margin:.3rem 0;color:var(--cal-text-soft);font:400 .76rem/1.65 var(--cal-body)}
-.cal-alert-eyebrow{font:500 .58rem/1.4 var(--cal-mono);letter-spacing:.14em;color:var(--cal-brass-light);text-transform:uppercase}
-.cal-push-options{display:flex;flex-wrap:wrap;gap:.55rem 1rem;margin:.9rem 0 .75rem}
-.cal-push-options label,.cal-push-categories label{display:inline-flex;align-items:center;gap:.42rem;color:var(--cal-text-soft);font:500 .68rem/1.4 var(--cal-body);cursor:pointer}
-.cal-push-options input,.cal-push-categories input{accent-color:var(--cal-brass);width:15px;height:15px}
-.cal-push-categories{display:flex;flex-wrap:wrap;gap:.45rem .85rem;padding:.7rem 0;border-top:1px solid var(--cal-line)}
-.cal-push-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:.7rem}
-.cal-push-button{border:1px solid var(--cal-brass)!important;background:var(--cal-brass-dim)!important;color:var(--cal-brass-light)!important;padding:.65rem .9rem;font:600 .68rem/1.2 var(--cal-mono)!important;letter-spacing:.03em}
-.cal-push-button:hover{background:rgba(212,169,73,.2)!important}
-.cal-push-button:disabled{opacity:.55;cursor:wait}
-.cal-push-status{font:400 .66rem/1.5 var(--cal-body);color:var(--cal-muted)}
-.cal-activity-list{display:grid;gap:.55rem;margin-top:.7rem}
-.cal-activity-item{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.7rem;padding:.55rem 0;border-top:1px solid var(--cal-line)}
-.cal-activity-item time{font:500 .59rem/1.5 var(--cal-mono);color:var(--cal-muted)}
-.cal-activity-item a{display:block;color:var(--cal-text);font:600 .72rem/1.45 var(--cal-body)}
-.cal-activity-item small{display:block;margin-top:.15rem;color:var(--cal-muted);font:400 .61rem/1.4 var(--cal-body)}
-.cal-activity-empty{color:var(--cal-muted)!important;font-style:italic}
 .cal-credits{width:min(1340px,calc(100% - 3rem));margin:1rem auto 2.5rem;padding:1rem 1.2rem;border-top:1px solid var(--cal-line);color:var(--cal-muted);font:400 .65rem/1.7 var(--cal-body)}
 .cal-credits a{color:var(--cal-brass-light);text-decoration:underline;text-underline-offset:2px}
-@media(max-width:850px){.cal-alert-center{grid-template-columns:1fr}}
-@media(max-width:520px){.cal-alert-center{width:calc(100% - 1.5rem);gap:.7rem}.cal-alert-card,.cal-activity-card{padding:.95rem}.cal-activity-item{grid-template-columns:4.4rem minmax(0,1fr)}.cal-credits{width:calc(100% - 1.5rem)}}
+@media(max-width:520px){.cal-credits{width:calc(100% - 1.5rem)}}
 
 </style>
 </head>
@@ -3646,39 +3624,6 @@ body.oc-film-player-open{overflow:hidden}
     <span class="cal-data-note__eyebrow">REPÈRES ÉDITORIAUX</span>
     <p><strong>Un calendrier pensé pour les sorties françaises.</strong> Les dates précises sont distinguées des périodes encore annoncées au mois, à la saison ou à l’année. Pour les films, une vérification des dates France via TMDB peut compléter les informations du calendrier. Une date indicative n’est jamais présentée comme une date de sortie confirmée.</p>
     <a href="#main">Explorer le programme ↓</a>
-  </div>
-</section>
-<section class="cal-alert-center" aria-label="Notifications et veille des sorties">
-  <div class="cal-alert-card" aria-labelledby="cal-alert-title">
-    <span class="cal-alert-eyebrow">RESTER INFORMÉ</span>
-    <h2 id="cal-alert-title">Ne manquez aucun changement.</h2>
-    <p>Activez gratuitement les notifications pour recevoir les nouvelles annonces, les changements de dates et les rappels de vos favoris. Vous gardez le contrôle et pouvez vous désabonner à tout moment.</p>
-    <div class="cal-push-options" role="group" aria-label="Types de notifications">
-      <label><input type="checkbox" id="pushNews" checked> Nouvelles annonces</label>
-      <label><input type="checkbox" id="pushDates" checked> Reports et changements</label>
-      <label><input type="checkbox" id="pushFavorites" checked> Mes favoris</label>
-    </div>
-    <div class="cal-push-categories" role="group" aria-label="Catégories suivies">
-      <label><input type="checkbox" data-push-category="🎬 Films" checked> Films</label>
-      <label><input type="checkbox" data-push-category="📺 Séries" checked> Séries</label>
-      <label><input type="checkbox" data-push-category="🍿 Animés" checked> Animés</label>
-      <label><input type="checkbox" data-push-category="🎮 Jeux" checked> Jeux</label>
-      <label><input type="checkbox" data-push-category="🎵 Music" checked> Musique</label>
-      <label><input type="checkbox" data-push-category="🎪 Événements" checked> Événements</label>
-    </div>
-    <div class="cal-push-actions">
-      <button type="button" class="cal-push-button" id="pushEnable">Activer les notifications</button>
-      <button type="button" class="cal-push-button" id="pushDisable" hidden>Désactiver</button>
-      <span class="cal-push-status" id="pushStatus" role="status" aria-live="polite">Notifications désactivées sur cet appareil.</span>
-    </div>
-    <p>Les notifications nécessitent un navigateur compatible et votre autorisation. Les favoris restent enregistrés sur cet appareil. Pour les rappels, leurs titres sont transformés en empreintes techniques avant stockage ; le service conserve aussi l’abonnement et les préférences. Désactiver les notifications supprime cet abonnement.</p>
-  </div>
-  <div class="cal-activity-card" aria-labelledby="cal-activity-title">
-    <span class="cal-alert-eyebrow">VEILLE ÉDITORIALE</span>
-    <h2 id="cal-activity-title">Annonces et dates à contrôler</h2>
-    <p>Les dernières annonces repérées et les changements détectés par les contrôles automatiques. Une annonce repérée n'est pas encore une date confirmée.</p>
-    <p class="cal-activity-empty" id="cal-activity-lastcheck">Dernier contrôle : en attente du premier passage automatique.</p>
-    <div class="cal-activity-list" id="cal-activity" aria-live="polite"><p class="cal-activity-empty">Chargement de la veille…</p></div>
   </div>
 </section>
 <section class="cal-insights" id="cal-insights" aria-label="Mon programme personnel" hidden>
@@ -3915,7 +3860,7 @@ function saveFavs(){
   setCookie(FAVK,serialized);
   try{localStorage.setItem(FAVK,serialized)}catch(e){}
 }
-function toggleFav(it){const k=favKey(it);favs.has(k)?favs.delete(k):favs.add(k);saveFavs();buildFilters();render();syncPushPreferences()}
+function toggleFav(it){const k=favKey(it);favs.has(k)?favs.delete(k):favs.add(k);saveFavs();buildFilters();render()}
 let ITEMS=[],STATS=null,FACETS=null,NEXT_API=null,UPDATED=null,cats=new Set(sp.categories),platform=sp.platform,period=sp.period,view=sp.view,useFR=sp.frenchDates,rythme=sp.rythme,vuF=sp.vu,term="",limit=PAGE,vy=today.getFullYear(),vm=today.getMonth(),lastFocus=null,lastOK=0,loading=null;
 (function readSharedFilters(){const p=new URLSearchParams(location.search);if(p.has("q"))term=p.get("q")||"";if(p.has("cat"))cats=new Set(p.getAll("cat"));if(["avenir","passees","TOUS"].includes(p.get("period")))period=p.get("period");if(["agenda","affiches","mois"].includes(p.get("view")))view=p.get("view");if(p.has("platform"))platform=p.get("platform")||"TOUS";if(["TOUS","unique","hebdo","quotidien"].includes(p.get("rythme")))rythme=p.get("rythme");if(["TOUS","oui","non"].includes(p.get("vu")))vuF=p.get("vu");if(p.has("fr"))useFR=p.get("fr")!=="0";if(p.has("fav"))onlyFav=p.get("fav")==="1"})();
 const savePrefs=()=>{setCookie(PREF,JSON.stringify({categories:[...cats],platform,period,view,frenchDates:useFR,rythme,vu:vuF}),15552000)};
@@ -4936,91 +4881,6 @@ function load(){if(loading)return loading;const cache=readCache();if(!ITEMS.leng
 
 
 
-/* ═══ Veille publique & notifications push Netlify ═══ */
-let PUSH_REGISTRATION=null,PUSH_SUBSCRIPTION=null,PUSH_READY=false;
-const PUSH_ROOT="/.netlify/functions";
-function pushStatus(message){const el=$("pushStatus");if(el)el.textContent=message}
-function urlBase64ToUint8Array(base64){const padding="=".repeat((4-base64.length%4)%4);const raw=atob((base64+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
-function pushPreferences(){return{
-  news:$("pushNews")?.checked!==false,
-  dates:$("pushDates")?.checked!==false,
-  favorites:$("pushFavorites")?.checked!==false,
-  categories:[...document.querySelectorAll("[data-push-category]:checked")].map(x=>x.dataset.pushCategory),
-  favoriteKeys:[...favs]
-}}
-async function savePushSubscription(action="subscribe"){
-  if(!PUSH_SUBSCRIPTION)return;
-  const response=await fetch(PUSH_ROOT+"/push-subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,subscription:PUSH_SUBSCRIPTION.toJSON(),prefs:pushPreferences()})});
-  if(!response.ok)throw new Error("Enregistrement des préférences impossible ("+response.status+")");
-  return response.json().catch(()=>({ok:true}));
-}
-function updatePushControls(){
-  const active=!!PUSH_SUBSCRIPTION;
-  if($("pushEnable"))$("pushEnable").hidden=active;
-  if($("pushDisable"))$("pushDisable").hidden=!active;
-  if(active)pushStatus("Notifications actives sur cet appareil.");
-}
-async function initPushNotifications(){
-  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){pushStatus("Ce navigateur ne prend pas en charge les notifications push.");if($("pushEnable"))$("pushEnable").disabled=true;return}
-  try{
-    PUSH_REGISTRATION=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
-    PUSH_SUBSCRIPTION=await PUSH_REGISTRATION.pushManager.getSubscription();
-    PUSH_READY=true;
-    updatePushControls();
-    if(!PUSH_SUBSCRIPTION)pushStatus(Notification.permission==="denied"?"Notifications bloquées dans les réglages du navigateur.":"Notifications désactivées sur cet appareil.");
-    else await savePushSubscription("subscribe");
-  }catch(e){console.warn("Initialisation push impossible",e);pushStatus("Service de notifications temporairement indisponible.")}
-}
-async function enablePushNotifications(){
-  const button=$("pushEnable");if(button)button.disabled=true;
-  try{
-    if(!PUSH_REGISTRATION)PUSH_REGISTRATION=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
-    const permission=await Notification.requestPermission();
-    if(permission!=="granted"){pushStatus(permission==="denied"?"Autorisation refusée. Modifiez les réglages du navigateur pour réessayer.":"Autorisation non accordée.");return}
-    const keyResponse=await fetch(PUSH_ROOT+"/push-key");if(!keyResponse.ok)throw new Error("Clé de notification indisponible");
-    const keyData=await keyResponse.json();if(!keyData.publicKey)throw new Error("Clé publique manquante");
-    PUSH_SUBSCRIPTION=await PUSH_REGISTRATION.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyData.publicKey)});
-    await savePushSubscription("subscribe");updatePushControls();pushStatus("Notifications activées. Vous pouvez modifier les catégories à tout moment.");
-  }catch(e){console.error(e);pushStatus(e.message||"Impossible d'activer les notifications.")}
-  finally{if(button)button.disabled=false}
-}
-async function disablePushNotifications(){
-  const button=$("pushDisable");if(button)button.disabled=true;
-  try{
-    if(PUSH_SUBSCRIPTION){await fetch(PUSH_ROOT+"/push-subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"unsubscribe",subscription:PUSH_SUBSCRIPTION.toJSON()})});await PUSH_SUBSCRIPTION.unsubscribe()}
-    PUSH_SUBSCRIPTION=null;updatePushControls();pushStatus("Notifications désactivées sur cet appareil.");
-  }catch(e){pushStatus("La désactivation n'a pas abouti. Réessayez.")}
-  finally{if(button)button.disabled=false}
-}
-const syncPushPreferences=debounce(()=>{if(PUSH_SUBSCRIPTION)savePushSubscription("subscribe").catch(e=>console.warn("Préférences push non synchronisées",e))},500);
-async function loadCalendarActivity(){
-  const host=$("cal-activity");if(!host)return;
-  try{
-    const r=await fetch(apiURL({action:"activity"}));if(!r.ok)throw new Error("HTTP "+r.status);
-    const data=await r.json();if(!data||!data.ok)throw new Error("Réponse de veille indisponible");
-    const entries=[...(data.annonces||[]).map(x=>({...x,kind:"news"})),...(data.dates||[]).map(x=>({...x,kind:"date"}))]
-      .sort((a,b)=>Date.parse(b.date||0)-Date.parse(a.date||0)).slice(0,8);
-    const checkEl=$("cal-activity-lastcheck");
-    if(checkEl){
-      const fmt=v=>v?new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Paris"}).format(new Date(v)):"non disponible";
-      checkEl.textContent=`Collecte des annonces : ${fmt(data.lastRssCheck)} · Contrôle des dates TMDB : ${data.tmdbLicensed?fmt(data.lastDateCheck):"suspendu — licence commerciale requise"} · Watchlist : ${fmt(data.lastWatchlistCheck)}`;
-    }
-    if(!entries.length){host.innerHTML='<p class="cal-activity-empty">Aucune nouvelle annonce ou modification récente enregistrée. La veille automatique doit être activée dans le tableur.</p>';return}
-    host.innerHTML=entries.map(x=>{
-      const date=x.date?new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeZone:"Europe/Paris"}).format(new Date(x.date)):"—";
-      const title=esc(x.title||"Annonce sans titre");
-      const meta=x.kind==="date"?`Date repérée : ${esc(x.to||"")} · Ancienne : ${esc(x.from||"")}`:`${esc(x.category||"Annonce")} · ${esc(x.source||"Source à contrôler")} · ${esc(x.status||"À vérifier")}`;
-      const url=safeUrl(x.url||"");
-      return `<article class="cal-activity-item"><time>${esc(date)}</time><div>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`:`<strong>${title}</strong>`}<small>${meta}</small></div></article>`;
-    }).join("");
-  }catch(e){host.innerHTML='<p class="cal-activity-empty">Le journal de veille sera disponible après la mise à jour du script Google Apps Script.</p>'}
-}
-
-["pushNews","pushDates","pushFavorites"].forEach(id=>$(id)?.addEventListener("change",syncPushPreferences));
-document.querySelectorAll("[data-push-category]").forEach(el=>el.addEventListener("change",syncPushPreferences));
-$("pushEnable")?.addEventListener("click",enablePushNotifications);
-$("pushDisable")?.addEventListener("click",disablePushNotifications);
-
 /* ═══ Header du site (offset sticky) ═══ */
 function syncHeader(){let v=0;const cand=[];
   [...document.body.children].forEach(c=>{if(c.matches(".hero,main,.dr,.bd,#load,script,style,link"))return;cand.push(c);[...c.children].forEach(k=>cand.push(k))});
@@ -5030,7 +4890,7 @@ function syncHeader(){let v=0;const cand=[];
   document.documentElement.style.setProperty("--hh",v+"px")}
 const hdrObs=new MutationObserver(syncHeader);hdrObs.observe(document.body,{childList:true});setTimeout(()=>hdrObs.disconnect(),5000);
 syncHeader();addEventListener("load",syncHeader);addEventListener("resize",syncHeader);setTimeout(syncHeader,400);setTimeout(syncHeader,1500);
-init();loadSiteReviews();load();initPushNotifications();loadCalendarActivity();
+init();loadSiteReviews();load();
 setInterval(tickFavCountdowns,1000);
 setInterval(checkWatchReminders,60_000);
 setInterval(()=>{if(document.visibilityState==="visible")load()},POLL);
