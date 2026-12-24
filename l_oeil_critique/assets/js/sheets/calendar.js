@@ -94,9 +94,88 @@ const FUSEAU_FR = "Europe/Paris";
 const JOURS_FR_LONG  = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const JOURS_FR_COURT = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 
-const CACHE_KEY_JSON = "calendrier_json_v9";
+const CACHE_KEY_JSON = "calendrier_json_v10";
 const CACHE_KEY_PAGE = "calendrier_page_v3";
 const CACHE_TTL_SECONDS = 1800;
+
+
+function _anilistAutoriseCalendrier_() {
+  // Désactivé volontairement : ce calendrier inclut un suivi anime et peut être concurrent.
+  // Ne réactiver qu'après autorisation écrite explicite d'AniList.
+  return false;
+}
+
+function diagnostiquerAPIs() {
+  const props = PropertiesService.getScriptProperties();
+  const lignes = [];
+
+  // 1. Drapeaux & clés
+  const tmdb = props.getProperty(PROP_KEY_TMDB) || "";
+  const tmdbLic = props.getProperty("TMDB_COMMERCIAL_LICENSED");
+  const igdbId = props.getProperty(PROP_KEY_IGDB_CLIENT_ID) || "";
+  const igdbSec = props.getProperty(PROP_KEY_IGDB_CLIENT_SECRET) || "";
+  const mediaKey = props.getProperty(PROP_KEY_MEDIASTACK) || "";
+  const ytKey = props.getProperty(PROP_KEY_YOUTUBE) || "";
+
+  lignes.push(`AniList autorisé : ${_anilistAutoriseCalendrier_()}`);
+  lignes.push(`TMDB_COMMERCIAL_LICENSED : ${tmdbLic}`);
+  lignes.push(`TMDB clé : ${tmdb ? (tmdb.startsWith("eyJ") ? "⚠️ Token v4 détecté (il faut la clé v3 !)" : `OK (${tmdb.length} car.)`) : "MANQUANTE"}`);
+
+  // 2. Test TMDB
+  if (tmdb) {
+    try {
+      const r = UrlFetchApp.fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(tmdb)}&language=fr-FR&query=Dune`, { muteHttpExceptions: true });
+      lignes.push(`Test TMDB HTTP : ${r.getResponseCode()}${r.getResponseCode() !== 200 ? " -> " + r.getContentText().slice(0, 120) : ""}`);
+    } catch (e) { lignes.push(`Test TMDB erreur : ${e.message}`); }
+  }
+
+  // 3. Test IGDB
+  if (igdbId && igdbSec) {
+    try {
+      const tokResp = UrlFetchApp.fetch(`https://id.twitch.tv/oauth2/token?client_id=${encodeURIComponent(igdbId)}&client_secret=${encodeURIComponent(igdbSec)}&grant_type=client_credentials`, { method: "post", muteHttpExceptions: true });
+      lignes.push(`Test IGDB OAuth HTTP : ${tokResp.getResponseCode()}`);
+      if (tokResp.getResponseCode() === 200) {
+        const tok = JSON.parse(tokResp.getContentText()).access_token;
+        const gResp = UrlFetchApp.fetch("https://api.igdb.com/v4/games", {
+          method: "post",
+          contentType: "text/plain",
+          headers: { "Client-ID": igdbId, "Authorization": `Bearer ${tok}` },
+          payload: 'search "Zelda"; fields name,cover.image_id; limit 1;',
+          muteHttpExceptions: true
+        });
+        lignes.push(`Test IGDB Games HTTP : ${gResp.getResponseCode()}${gResp.getResponseCode() !== 200 ? " -> " + gResp.getContentText().slice(0, 120) : ""}`);
+      } else {
+        lignes.push(`  Détail Twitch : ${tokResp.getContentText().slice(0, 120)}`);
+      }
+    } catch (e) { lignes.push(`Test IGDB erreur : ${e.message}`); }
+  } else {
+    lignes.push("IGDB clés : MANQUANTES");
+  }
+
+  // 4. Test YouTube
+  if (ytKey) {
+    try {
+      const r = UrlFetchApp.fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=Dune+trailer&type=video&maxResults=1&key=${encodeURIComponent(ytKey)}`, { muteHttpExceptions: true });
+      lignes.push(`Test YouTube HTTP : ${r.getResponseCode()}${r.getResponseCode() !== 200 ? " -> " + r.getContentText().slice(0, 120) : ""}`);
+    } catch (e) { lignes.push(`Test YouTube erreur : ${e.message}`); }
+  } else {
+    lignes.push("YouTube clé : MANQUANTE");
+  }
+
+  // 5. Test Mediastack (endpoint v1)
+  if (mediaKey) {
+    try {
+      const r = UrlFetchApp.fetch(`https://api.apilayer.net/mediastack/v1/news?access_key=${encodeURIComponent(mediaKey)}&languages=fr&limit=1`, { headers: { "apikey": mediaKey }, muteHttpExceptions: true });
+      lignes.push(`Test Mediastack (apilayer v1) HTTP : ${r.getResponseCode()}${r.getResponseCode() !== 200 ? " -> " + r.getContentText().slice(0, 120) : ""}`);
+    } catch (e) { lignes.push(`Test Mediastack erreur : ${e.message}`); }
+  } else {
+    lignes.push("Mediastack clé : MANQUANTE");
+  }
+
+  const msg = lignes.join("\n");
+  Logger.log(msg);
+  _alerte("🩺 Diagnostic API :\n\n" + msg);
+}
 
 // ============================================================
 //   CACHE & UTILITAIRES
@@ -1057,6 +1136,7 @@ function creerMenuCalendrier(ui) {
   // 1. FILE D'ATTENTE
   const menuValidation = ui.createMenu("⏳ À valider")
     .addItem("👀 Ouvrir les propositions en attente", "voirFeuilleEnAttente")
+    .addItem("📰 Valider l'annonce détectée sélectionnée", "validerAnnonceVeilleSelectionnee")
     .addItem("🔍 Actualiser les doublons", "analyserDoublonsEnAttente")
     .addSeparator()
     .addItem("☑️ Valider les lignes sélectionnées", "validerSelectionEnAttente")
@@ -1078,9 +1158,8 @@ function creerMenuCalendrier(ui) {
 
   // 3. ENRICHISSEMENT ET WATCHLIST
   const menuEnrichissement = ui.createMenu("🤖 Enrichissement & Watchlist")
-    .addItem("🚀 Enrichir au choix (Animés, Films, Jeux ou Tout)", "enrichirAuChoix")
+    .addItem("🚀 Enrichir au choix (Films, séries et jeux autorisés)", "enrichirAuChoix")
     .addSeparator()
-    .addItem("🍿 Enrichir les animés (AniList)", "recupererInfosAnimesAniList")
     .addItem("🖼️ Enrichir les films et séries (TMDB)", "recupererInfosTMDB")
     .addItem("🎮 Enrichir les jeux (IGDB)", "recupererInfosJeuxIGDB")
     .addSeparator()
@@ -1105,7 +1184,7 @@ function creerMenuCalendrier(ui) {
     .addItem("✉️ Activer les rappels email", "activerRappelEmail")
     .addItem("🛑 Désactiver les rappels email", "desactiverRappelEmail")
     .addSeparator()
-    .addItem("🤖 Activer la recherche automatique hebdomadaire", "activerSyncAutoHebdo")
+    .addItem("🤖 Activer la veille automatique (quotidienne + hebdo)", "activerSyncAutoHebdo")
     .addItem("🛑 Désactiver la recherche automatique hebdomadaire", "desactiverSyncAutoHebdo");
 
   
@@ -1116,6 +1195,9 @@ function creerMenuCalendrier(ui) {
     .addItem("🧬 Détecter les doublons cachés", "detecterDoublonsCalendrier")
     .addItem("🇫🇷 Corriger les dates françaises (TMDB)", "corrigerDatesFilmsVersFrance")
     .addItem("🧪 Auditer la fiabilité des données", "auditerFiabiliteCalendrier")
+    .addItem("📰 Ouvrir les annonces détectées", "ouvrirAnnoncesVeille")
+    .addItem("📡 Ouvrir les sources de veille", "ouvrirSourcesVeille")
+    .addItem("▶️ Lancer la veille RSS maintenant", "lancerVeilleRSSMaintenant")
     .addItem("🇫🇷 Détecter les changements de dates France", "detecterChangementsDatesFrance")
     .addItem("🔁 Appliquer les dates France sélectionnées", "appliquerDatesFranceSelectionnees")
     .addSeparator()
@@ -1138,6 +1220,7 @@ function creerMenuCalendrier(ui) {
     .addItem("🔑 Configurer la clé TMDB", "configurerCleTMDB")
     .addItem("🔑 Configurer la clé IGDB", "configurerCleIGDB")
     .addItem("📰 Configurer la clé Mediastack", "configurerCleMediastack")
+    .addItem("⚖️ Configurer les autorisations API commerciales", "configurerAutorisationsCommerciales")
     .addItem("🎥 Configurer la clé YouTube", "configurerCleYoutube");
 
   // Accès et partage
@@ -2461,6 +2544,7 @@ function _affichesJeux_(items, clientId, token) {
 }
 
 function _affichesSeries_(items, apiKey) {
+  if (PropertiesService.getScriptProperties().getProperty("TMDB_COMMERCIAL_LICENSED") !== "true") { Logger.log("Affiches TMDB suspendues : licence commerciale non confirmée."); return; }
   for (let passe = 0; passe < 2; passe++) {
     const cibles = [];
     items.filter(x => !x.res).forEach(x => {
@@ -2513,6 +2597,7 @@ function _affichesSeries_(items, apiKey) {
 }
 
 function _affichesFilms_(items, apiKey) {
+  if (PropertiesService.getScriptProperties().getProperty("TMDB_COMMERCIAL_LICENSED") !== "true") { Logger.log("Affiches TMDB suspendues : licence commerciale non confirmée."); return; }
   for (let passe = 0; passe < 2; passe++) {
     const cibles = [];
     items.filter(x => !x.res).forEach(x => {
@@ -2566,6 +2651,7 @@ function _affichesFilms_(items, apiKey) {
 }
 
 function _affichesAnimes_(items) {
+  if (!_anilistAutoriseCalendrier_()) { Logger.log("AniList désactivé : autorisation écrite compatible requise pour un calendrier commercial."); return; }
   const TAILLE = 5;
   for (let i = 0; i < items.length; i += TAILLE) {
     const lot = items.slice(i, i + TAILLE);
@@ -2647,10 +2733,25 @@ function _enrichirAffichesCore(forcer) {
   const animes = aTraiter.filter(x => _estAnime(x.cat));
 
   let ignore = "";
-  if (jeux.length) { if (igdbToken) _affichesJeux_(jeux, igdbId, igdbToken); else ignore += "Jeux ignorés (clés IGDB manquantes). "; }
-  if (series.length) { if (tmdbKey) _affichesSeries_(series, tmdbKey); else ignore += "Séries ignorées (clé TMDB manquante). "; }
-  if (films.length) { if (tmdbKey) _affichesFilms_(films, tmdbKey); else ignore += "Films ignorés (clé TMDB manquante). "; }
-  if (animes.length) { _affichesAnimes_(animes); }
+  const tmdbAutorise = props.getProperty("TMDB_COMMERCIAL_LICENSED") === "true";
+  if (jeux.length) {
+    if (igdbId && igdbSecret && igdbToken) _affichesJeux_(jeux, igdbId, igdbToken);
+    else ignore += (igdbId && igdbSecret) ? "Jeux ignorés (échec token IGDB). " : "Jeux ignorés (clés IGDB manquantes). ";
+  }
+  if (series.length) {
+    if (!tmdbKey) ignore += "Séries ignorées (clé TMDB manquante). ";
+    else if (!tmdbAutorise) ignore += "Séries ignorées (TMDB_COMMERCIAL_LICENSED ≠ true). ";
+    else _affichesSeries_(series, tmdbKey);
+  }
+  if (films.length) {
+    if (!tmdbKey) ignore += "Films ignorés (clé TMDB manquante). ";
+    else if (!tmdbAutorise) ignore += "Films ignorés (TMDB_COMMERCIAL_LICENSED ≠ true). ";
+    else _affichesFilms_(films, tmdbKey);
+  }
+  if (animes.length) {
+    if (_anilistAutoriseCalendrier_()) _affichesAnimes_(animes);
+    else ignore += "Animés ignorés (AniList désactivé dans le code). ";
+  }
 
   const maintenant = Utilities.formatDate(new Date(), FUSEAU_FR, "dd/MM/yyyy HH:mm");
   const ajouts = [];
@@ -2740,6 +2841,7 @@ function enrichirAuChoix(choixPre) {
 }
 
 function _rechercherUnAnimeAniList_(q) {
+  if (!_anilistAutoriseCalendrier_()) return null;
   try {
     const resp = _fetchRetry_({
       url: "https://graphql.anilist.co", method: "post", contentType: "application/json", muteHttpExceptions: true,
@@ -2755,6 +2857,7 @@ function _rechercherUnAnimeAniList_(q) {
 }
 
 function _chercherAnimesAniList_(entries) {
+  if (!_anilistAutoriseCalendrier_()) return new Array(entries.length).fill(null);
   const TAILLE = 6;
   const out = new Array(entries.length).fill(null);
   for (let i = 0; i < entries.length; i += TAILLE) {
@@ -2821,6 +2924,7 @@ function _enrichirAnimesCore(forcer) {
 }
 
 function _rechercherProchainEpisodeAniList(titre) {
+  if (!_anilistAutoriseCalendrier_()) return null;
   const requetes = _essaisRechercheAnime(titre);
 
   for (const q of requetes) {
@@ -2867,6 +2971,10 @@ function _rechercherProchainEpisodeAniList(titre) {
 }
 
 function _enrichirTMDBCore(apiKey, forcer) {
+  if (PropertiesService.getScriptProperties().getProperty("TMDB_COMMERCIAL_LICENSED") !== "true") {
+    Logger.log("Enrichissement TMDB suspendu : licence commerciale non confirmée.");
+    return { majPlat: 0, majLien: 0, echecs: 0, suspendu: true };
+  }
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOM_FEUILLE);
   const fullData = sheet.getDataRange().getValues();
   const entries = _parcourirEntrees(sheet, e => _estFilmOuSerie(e.cat) && (forcer || !e.plateforme || !e.lien));
@@ -3503,7 +3611,7 @@ function voirWatchlist() {
 // ============================================================
 
 const NOM_FEUILLE_JOURNAL_VEILLE = "🛰️ JOURNAL DE VEILLE";
-const MAX_WATCHLIST_PAR_EXECUTION = 18;
+const MAX_WATCHLIST_PAR_EXECUTION = 40;
 
 function _getOrCreateJournalVeille_(ss) {
   let f = ss.getSheetByName(NOM_FEUILLE_JOURNAL_VEILLE);
@@ -3540,6 +3648,7 @@ function _dateCandidateDansCalendrier_(dateCandidate) {
 }
 
 function _chercherFilmVeille_(titre, apiKey) {
+  if (PropertiesService.getScriptProperties().getProperty("TMDB_COMMERCIAL_LICENSED") !== "true") return { status: "Recherche TMDB suspendue jusqu'à confirmation de la licence commerciale.", level: "Licence TMDB requise" };
   const requete = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&language=fr-FR&include_adult=false&query=${encodeURIComponent(titre)}`;
   const resp = UrlFetchApp.fetch(requete, { muteHttpExceptions: true });
   if (resp.getResponseCode() !== 200) throw new Error(`TMDB ${resp.getResponseCode()} (recherche film)`);
@@ -3553,7 +3662,7 @@ function _chercherFilmVeille_(titre, apiKey) {
   const dateFR = _extraireDateFranceOfficielle_(JSON.parse(rel.getContentText()));
   if (dateFR) {
     const p = _parseDateEntree(dateFR);
-    if (_dateCandidateDansCalendrier_(dateFR)) return { date: dateFR, url, status: "Date France trouvée dans TMDB", level: "France — date référencée" };
+    if (_dateCandidateDansCalendrier_(dateFR)) return { date: dateFR, url, status: "Date France trouvée dans TMDB", level: "France — date référencée par TMDB (à recouper)" };
     return { url, status: `Date France hors fenêtre du calendrier (${p.annee})`, level: "À étendre" };
   }
 
@@ -3566,6 +3675,7 @@ function _chercherFilmVeille_(titre, apiKey) {
 }
 
 function _chercherSerieVeille_(titre, apiKey) {
+  if (PropertiesService.getScriptProperties().getProperty("TMDB_COMMERCIAL_LICENSED") !== "true") return { status: "Recherche TMDB suspendue jusqu'à confirmation de la licence commerciale.", level: "Licence TMDB requise" };
   const url = `https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(apiKey)}&language=fr-FR&query=${encodeURIComponent(titre)}`;
   const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   if (resp.getResponseCode() !== 200) throw new Error(`TMDB ${resp.getResponseCode()} (recherche série)`);
@@ -3581,6 +3691,8 @@ function _chercherSerieVeille_(titre, apiKey) {
 }
 
 function _chercherAnimeVeille_(titre) {
+  return { status: "Veille AniList désactivée : autorisation écrite compatible requise. Utiliser une source officielle RSS.", level: "Source API suspendue" };
+  /*
   const query = `query ($search: String) { Media(search: $search, type: ANIME) { id siteUrl startDate { year } title { romaji english native } } }`;
   const resp = UrlFetchApp.fetch("https://graphql.anilist.co", {
     method: "post", contentType: "application/json",
@@ -3597,9 +3709,11 @@ function _chercherAnimeVeille_(titre) {
     return { date: annee, url: media.siteUrl || `https://anilist.co/anime/${media.id}`, status: "Année de début de diffusion — disponibilité France non confirmée", level: "Indicatif — pas une date France" };
   }
   return { url: media.siteUrl || `https://anilist.co/anime/${media.id}`, status: "Pas d'année de diffusion exploitable", level: "À vérifier manuellement" };
+  */
 }
 
 function _chercherJeuVeille_(titre) {
+  if (PropertiesService.getScriptProperties().getProperty("IGDB_COMMERCIAL_PARTNER_APPROVED") !== "true") return { status: "Recherche IGDB suspendue jusqu'à acceptation au programme partenaire commercial.", level: "Partenariat IGDB requis" };
   const props = PropertiesService.getScriptProperties();
   const clientId = props.getProperty(PROP_KEY_IGDB_CLIENT_ID);
   const secret = props.getProperty(PROP_KEY_IGDB_CLIENT_SECRET);
@@ -3657,6 +3771,14 @@ function synchroniserSortiesAutomatiquement(silencieux) {
     _toast("Une autre synchronisation est déjà en cours.", "Veille automatique", 5);
     return { ok: false, raison: "verrou" };
   }
+  const propsAutorisation = PropertiesService.getScriptProperties();
+  const providerReady = propsAutorisation.getProperty("TMDB_COMMERCIAL_LICENSED") === "true" || propsAutorisation.getProperty("IGDB_COMMERCIAL_PARTNER_APPROVED") === "true";
+  if (!providerReady) {
+    lock.releaseLock();
+    if (!silencieux) _alerte("Veille API suspendue : aucune autorisation commerciale TMDB/IGDB n'est configurée. La veille RSS reste disponible.");
+    return { suspendu: true, raison: "Autorisation commerciale TMDB/IGDB non confirmée" };
+  }
+  propsAutorisation.setProperty("LAST_WATCHLIST_CHECK", new Date().toISOString());
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const watch = _getOrCreateWatchlist(ss);
   const pending = _getOrCreateFeuilleEnAttente(ss);
@@ -3761,6 +3883,8 @@ function _dateLisibleEntreeVeille_(e) {
 }
 
 function detecterChangementsDatesFrance(silencieux) {
+  if (PropertiesService.getScriptProperties().getProperty("TMDB_COMMERCIAL_LICENSED") !== "true") { Logger.log("Contrôle TMDB suspendu : licence commerciale non confirmée."); return { controles: 0, detectes: 0, raison: "Licence commerciale TMDB non confirmée" }; }
+  PropertiesService.getScriptProperties().setProperty("LAST_TMDB_DATE_CHECK", new Date().toISOString());
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(NOM_FEUILLE);
   if (!sheet) throw new Error(`Onglet ${NOM_FEUILLE} introuvable`);
@@ -3859,13 +3983,18 @@ function appliquerDatesFranceSelectionnees() {
 
 function activerSyncAutoHebdo() {
   _supprimerTriggersParFonction_("synchroniserSortiesAutomatiquement");
-  ScriptApp.newTrigger("synchroniserSortiesAutomatiquement").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).create();
-  _alerte("Recherche automatique activée : chaque lundi à 7 h. Les résultats seront enregistrés dans le journal et soumis à validation avant publication.");
+  _supprimerTriggersParFonction_("veilleQuotidienne");
+  _supprimerTriggersParFonction_("veilleCompleteHebdomadaire");
+  ScriptApp.newTrigger("veilleQuotidienne").timeBased().everyDays(1).atHour(7).create();
+  ScriptApp.newTrigger("veilleCompleteHebdomadaire").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).create();
+  _alerte("Veille automatique activée : contrôle quotidien des flux et rappels à 7 h, revue complète de la watchlist chaque lundi à 8 h. Les annonces restent à valider.");
 }
 
 function desactiverSyncAutoHebdo() {
-  const count = _supprimerTriggersParFonction_("synchroniserSortiesAutomatiquement");
-  _alerte(count > 0 ? "Recherche automatique désactivée." : "Aucune recherche automatique active.");
+  const a = _supprimerTriggersParFonction_("synchroniserSortiesAutomatiquement");
+  const b = _supprimerTriggersParFonction_("veilleQuotidienne");
+  const c = _supprimerTriggersParFonction_("veilleCompleteHebdomadaire");
+  _alerte(a + b + c > 0 ? "Veille automatique désactivée." : "Aucune veille automatique active.");
 }
 
 // ============================================================
@@ -4716,6 +4845,259 @@ function voirFeuilleEnAttente() {
   f.showSheet();
   ss.setActiveSheet(f);
   analyserDoublonsEnAttente(true);
+}
+
+// ============================================================
+//   VEILLE RSS FRANCE
+// ============================================================
+const NOM_FEUILLE_SOURCES_VEILLE = "📡 SOURCES DE VEILLE";
+const NOM_FEUILLE_ANNONCES_VEILLE = "📰 ANNONCES DÉTECTÉES";
+
+function _googleNewsRss_(query) {
+  return "https://news.google.com/rss/search?q=" + encodeURIComponent(query) + "&hl=fr&gl=FR&ceid=FR:fr";
+}
+
+function _getOrCreateSourcesVeille_(ss) {
+  let f = ss.getSheetByName(NOM_FEUILLE_SOURCES_VEILLE);
+  if (!f) {
+    f = ss.insertSheet(NOM_FEUILLE_SOURCES_VEILLE);
+    f.setTabColor("#2563EB");
+    f.setFrozenRows(1);
+    const headers = ["ACTIVE ?", "CATÉGORIE", "NOM DE LA SOURCE", "URL RSS", "NIVEAU", "DERNIER CONTRÔLE", "STATUT"];
+    f.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#172554").setFontColor("#FFFFFF");
+    const defaults = [
+      [true, "🎬 Films", "Découverte — sorties cinéma France", _googleNewsRss_('("date de sortie" OR "sortie cinéma") film France distributeur'), "Découverte — non officiel", "", "À contrôler"],
+      [true, "🎬 Films", "Découverte — reports cinéma France", _googleNewsRss_('film France (reporté OR repoussé OR "nouvelle date") sortie'), "Découverte — non officiel", "", "À contrôler"],
+      [true, "📺 Séries", "Découverte — annonces séries France", _googleNewsRss_('(série OR saison) (annoncée OR renouvelée OR "date de sortie") France plateforme'), "Découverte — non officiel", "", "À contrôler"],
+      [true, "🍿 Animés", "Découverte — annonces anime France", _googleNewsRss_('(anime OR animé) (annonce OR diffusion OR sortie) France date'), "Découverte — non officiel", "", "À contrôler"],
+      [true, "🎮 Jeux", "Découverte — sorties jeux vidéo France", _googleNewsRss_('jeu vidéo ("date de sortie" OR "sortira") France annonce'), "Découverte — non officiel", "", "À contrôler"],
+      [true, "🎵 Music", "Découverte — sorties musicales France", _googleNewsRss_('(album OR single OR musique) ("date de sortie" OR sortira) France annonce'), "Découverte — non officiel", "", "À contrôler"],
+      [true, "🎪 Événements", "Découverte — festivals et événements", _googleNewsRss_('(festival cinéma OR événement cinéma) France dates annonce'), "Découverte — non officiel", "", "À contrôler"]
+    ];
+    f.getRange(2, 1, Math.max(100, defaults.length), 1).insertCheckboxes();
+    f.getRange(2, 1, defaults.length, 7).setValues(defaults);
+    [75, 120, 260, 440, 190, 160, 260].forEach((w, i) => f.setColumnWidth(i + 1, w));
+  }
+  return f;
+}
+
+function _getOrCreateAnnoncesVeille_(ss) {
+  let f = ss.getSheetByName(NOM_FEUILLE_ANNONCES_VEILLE);
+  const headers = ["DÉTECTÉ LE", "CATÉGORIE", "TITRE DE L'ANNONCE", "SOURCE / ÉDITEUR", "URL", "PUBLIÉ LE", "STATUT", "ID TECHNIQUE"];
+  if (!f) {
+    f = ss.insertSheet(NOM_FEUILLE_ANNONCES_VEILLE);
+    f.setTabColor("#0F766E");
+    f.setFrozenRows(1);
+  }
+  if (f.getMaxColumns() < headers.length) f.insertColumnsAfter(f.getMaxColumns(), headers.length - f.getMaxColumns());
+  f.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#134E4A").setFontColor("#FFFFFF");
+  [155, 130, 360, 220, 360, 155, 220, 260].forEach((w, i) => f.setColumnWidth(i + 1, w));
+  return f;
+}
+
+function _rssChildText_(node, name) {
+  const child = node.getChild(name);
+  return child ? String(child.getText() || "").trim() : "";
+}
+
+function _fingerprintAnnonce_(title, url) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(title || "") + "|" + String(url || ""));
+  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/g, "");
+}
+
+function surveillerFluxAnnonces(silencieux) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sources = _getOrCreateSourcesVeille_(ss);
+  const annonces = _getOrCreateAnnoncesVeille_(ss);
+  const last = sources.getLastRow();
+  if (last < 2) return { flux: 0, nouvelles: 0, erreurs: 0 };
+  const sourceRows = sources.getRange(2, 1, last - 1, 7).getValues();
+  const known = new Set();
+  if (annonces.getLastRow() > 1) {
+    annonces.getRange(2, 8, annonces.getLastRow() - 1, 1).getDisplayValues().forEach(r => { if (r[0]) known.add(String(r[0])); });
+  }
+  const now = new Date();
+  const cutoff = now.getTime() - 14 * 86400000;
+  const newRows = [], categories = {};
+  let flux = 0, erreurs = 0;
+  sourceRows.forEach((row, idx) => {
+    if (row[0] !== true || !row[3]) return;
+    flux++;
+    const sourceRow = idx + 2;
+    try {
+      const response = UrlFetchApp.fetch(String(row[3]), { muteHttpExceptions: true, followRedirects: true, headers: { "User-Agent": "LoeilCritiqueCalendar/1.0" } });
+      if (response.getResponseCode() !== 200) throw new Error("HTTP " + response.getResponseCode());
+      const document = XmlService.parse(response.getContentText());
+      const root = document.getRootElement();
+      const channel = root.getChild("channel");
+      const items = channel ? channel.getChildren("item") : root.getChildren("entry");
+      let addedForFeed = 0;
+      items.slice(0, 20).forEach(item => {
+        if (addedForFeed >= 10) return;
+        const title = _rssChildText_(item, "title");
+        let link = _rssChildText_(item, "link");
+        if (!link) {
+          const linkNode = item.getChild("link");
+          if (linkNode && linkNode.getAttribute("href")) link = linkNode.getAttribute("href").getValue();
+        }
+        if (!title || !link || !_urlSure(link)) return;
+        const pubText = _rssChildText_(item, "pubDate") || _rssChildText_(item, "published") || _rssChildText_(item, "updated");
+        const parsedPublished = pubText ? new Date(pubText) : now;
+        const published = parsedPublished instanceof Date && !isNaN(parsedPublished.getTime()) ? parsedPublished : now;
+        if (published.getTime() < cutoff) return;
+        const source = _rssChildText_(item, "source") || String(row[2] || "Flux RSS");
+        const fp = _fingerprintAnnonce_(title, link);
+        if (known.has(fp)) return;
+        known.add(fp);
+        const niveau = String(row[4] || "").toLowerCase();
+        const statutAnnonce = niveau.indexOf("source officielle") >= 0
+          ? "À vérifier — flux officiel déclaré, date non confirmée"
+          : "À vérifier — découverte non officielle, date non confirmée";
+        newRows.push([now, String(row[1] || "📦 Autre"), _neutraliserFormule(title), _neutraliserFormule(source), link, published, statutAnnonce, fp]);
+        categories[String(row[1] || "📦 Autre")] = (categories[String(row[1] || "📦 Autre")] || 0) + 1;
+        addedForFeed++;
+      });
+      sources.getRange(sourceRow, 6, 1, 2).setValues([[now, `${addedForFeed} nouvelle(s) annonce(s) repérée(s)`]]);
+    } catch (err) {
+      erreurs++;
+      sources.getRange(sourceRow, 6, 1, 2).setValues([[now, "Erreur : " + String(err.message || err).slice(0, 180)]]);
+      Logger.log("Flux RSS " + row[2] + " : " + err.message);
+    }
+  });
+  if (newRows.length) {
+    const start = annonces.getLastRow() + 1;
+    annonces.getRange(start, 1, newRows.length, 8).setValues(newRows);
+    annonces.getRange(start, 1, newRows.length, 1).setNumberFormat("dd/MM/yyyy HH:mm");
+    annonces.getRange(start, 6, newRows.length, 1).setNumberFormat("dd/MM/yyyy HH:mm");
+  }
+  if (!silencieux) _alerte(`Veille RSS terminée.\n\n• Flux contrôlés : ${flux}\n• Nouvelles annonces : ${newRows.length}\n• Erreurs : ${erreurs}\n\nLes annonces sont classées « À vérifier » et ne sont jamais publiées automatiquement.`);
+  return { flux, nouvelles: newRows.length, erreurs };
+}
+
+function validerAnnonceVeilleSelectionnee() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(NOM_FEUILLE_ANNONCES_VEILLE);
+  const ui = SpreadsheetApp.getUi();
+  if (!sheet) return ui.alert("Aucune annonce détectée. Lance d'abord la veille RSS.");
+  const active = sheet.getActiveRange();
+  if (!active || active.getSheet().getName() !== NOM_FEUILLE_ANNONCES_VEILLE || active.getRow() < 2) return ui.alert("Sélectionne d'abord une ligne dans « Annonces détectées ».");
+  const row = active.getRow();
+  const values = sheet.getRange(row, 1, 1, 8).getValues()[0];
+  if (String(values[6] || "").startsWith("Validée")) return ui.alert("Cette annonce a déjà été validée.");
+  const titreRep = ui.prompt("Titre exact de l'œuvre", String(values[2] || "Corrige le titre de l'œuvre si nécessaire."), ui.ButtonSet.OK_CANCEL);
+  if (titreRep.getSelectedButton() !== ui.Button.OK) return;
+  const titre = String(titreRep.getResponseText() || "").trim();
+  if (!titre) return ui.alert("Le titre ne peut pas être vide.");
+  const dateRep = ui.prompt("Date française à publier", "Saisis JJ/MM/AAAA, MM/AAAA, Saison AAAA ou AAAA. Vérifie la date sur la source avant de continuer.", ui.ButtonSet.OK_CANCEL);
+  if (dateRep.getSelectedButton() !== ui.Button.OK) return;
+  const date = String(dateRep.getResponseText() || "").trim();
+  const parsed = _parseDateEntree(date);
+  if (parsed.type === "invalide") return ui.alert("Date invalide : " + parsed.raison);
+  const categorie = CATEGORIES.includes(String(values[1] || "")) ? String(values[1]) : "📦 Autre";
+  const lien = _urlSure(values[4]) || "";
+  const result = insererEntree_(titre, date, categorie, "", lien, "❌");
+  if (!String(result).startsWith("✅")) return ui.alert(result);
+  sheet.getRange(row, 7).setValue("Validée — ajoutée au calendrier");
+  _invaliderCacheJSON();
+  ui.alert("Annonce ajoutée au calendrier. La source et la date restent consultables dans la fiche.");
+}
+
+function lancerVeilleRSSMaintenant() {
+  const result = surveillerFluxAnnonces(false);
+  Logger.log(JSON.stringify(result));
+}
+
+function ouvrirAnnoncesVeille() {
+  const f = _getOrCreateAnnoncesVeille_(SpreadsheetApp.getActiveSpreadsheet());
+  f.showSheet(); SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(f);
+}
+function ouvrirSourcesVeille() {
+  const f = _getOrCreateSourcesVeille_(SpreadsheetApp.getActiveSpreadsheet());
+  f.showSheet(); SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(f);
+}
+
+function configurerAutorisationsCommerciales() {
+  const ui = SpreadsheetApp.getUi();
+  const props = PropertiesService.getScriptProperties();
+  const ask = (title, question, key) => {
+    const r = ui.alert(title, question, ui.ButtonSet.YES_NO);
+    props.setProperty(key, r === ui.Button.YES ? "true" : "false");
+    return r === ui.Button.YES;
+  };
+  const tmdb = ask("Licence TMDB", "As-tu obtenu une autorisation/licence commerciale écrite de TMDB pour l'utilisation avec publicité ?", "TMDB_COMMERCIAL_LICENSED");
+  const igdb = ask("Partenariat IGDB", "Ton projet a-t-il été accepté au programme partenaire commercial IGDB ?", "IGDB_COMMERCIAL_PARTNER_APPROVED");
+  ui.alert(`Autorisations enregistrées.\nTMDB : ${tmdb ? "activé" : "suspendu"}\nIGDB : ${igdb ? "activé" : "suspendu"}\nAniList : désactivé dans cette version.`);
+}
+
+function nettoyerAncienneConfigurationNotifications() {
+  const props = PropertiesService.getScriptProperties();
+  props.deleteProperty("NETLIFY_PUSH_SEND_URL");
+  props.deleteProperty("NETLIFY_PUSH_ADMIN_TOKEN");
+  SpreadsheetApp.getUi().alert("Ancienne configuration des notifications supprimée.");
+}
+
+function veilleQuotidienne() {
+  const rss = surveillerFluxAnnonces(true);
+  let watch = { suspendu: true, raison: "Autorisation commerciale TMDB/IGDB non confirmée" };
+  const tmdb = PropertiesService.getScriptProperties().getProperty("TMDB_COMMERCIAL_LICENSED") === "true";
+  const igdb = PropertiesService.getScriptProperties().getProperty("IGDB_COMMERCIAL_PARTNER_APPROVED") === "true";
+  if (tmdb || igdb) {
+    try { watch = synchroniserSortiesAutomatiquement(true); }
+    catch (e) { Logger.log("Contrôle quotidien watchlist : " + e.message); }
+  }
+  Logger.log(`Veille quotidienne : RSS=${rss.nouvelles}, watchlist=${JSON.stringify(watch)}`);
+  return { rss, watch };
+}
+
+function veilleCompleteHebdomadaire() {
+  const rss = surveillerFluxAnnonces(true);
+  const props = PropertiesService.getScriptProperties();
+  const providerReady = props.getProperty("TMDB_COMMERCIAL_LICENSED") === "true" || props.getProperty("IGDB_COMMERCIAL_PARTNER_APPROVED") === "true";
+  const watch = providerReady ? synchroniserSortiesAutomatiquement(true) : { suspendu: true, raison: "Autorisation commerciale TMDB/IGDB non confirmée" };
+  Logger.log(`Veille hebdomadaire : ${JSON.stringify({ rss, watch })}`);
+  return { rss, watch };
+}
+
+function _apiActiviteVeille_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const annoncesSheet = ss.getSheetByName(NOM_FEUILLE_ANNONCES_VEILLE);
+  const datesSheet = ss.getSheetByName(NOM_FEUILLE_DATES_A_CONFIRMER);
+  const toIso = v => v instanceof Date && !isNaN(v.getTime()) ? v.toISOString() : (v ? String(v) : "");
+  const annonces = [];
+  if (annoncesSheet && annoncesSheet.getLastRow() > 1) {
+    const rows = annoncesSheet.getRange(2, 1, annoncesSheet.getLastRow() - 1, 8).getValues();
+    rows.slice(-40).reverse().forEach(r => {
+      if (!r[2] || String(r[6] || "").startsWith("Validée") || String(r[6] || "").startsWith("Refusée")) return;
+      annonces.push({ date: toIso(r[0]), category: String(r[1] || ""), title: String(r[2]), source: String(r[3] || ""), url: _urlSure(r[4]), status: String(r[6] || "") });
+    });
+  }
+  const dates = [];
+  if (datesSheet && datesSheet.getLastRow() > 1) {
+    const range = datesSheet.getRange(2, 1, datesSheet.getLastRow() - 1, 8);
+    const rows = range.getValues();
+    const rich = range.getRichTextValues();
+    rows.slice(-40).reverse().forEach((r, revIndex) => {
+      if (!r[1] || !r[3] || String(r[7]) === "Appliquée") return;
+      const originalIndex = rows.length - 1 - revIndex;
+      const richLink = rich[originalIndex] && rich[originalIndex][4] ? rich[originalIndex][4].getLinkUrl() : "";
+      dates.push({ date: toIso(new Date()), title: String(r[1]), from: String(r[2] || ""), to: String(r[3] || ""), url: _urlSure(richLink || r[4]), status: String(r[7] || "À examiner") });
+    });
+  }
+  const props = PropertiesService.getScriptProperties();
+  const sourcesSheet = ss.getSheetByName(NOM_FEUILLE_SOURCES_VEILLE);
+  let lastRssCheck = "";
+  if (sourcesSheet && sourcesSheet.getLastRow() > 1) {
+    const checks = sourcesSheet.getRange(2, 6, sourcesSheet.getLastRow() - 1, 1).getValues().flat().filter(v => v instanceof Date && !isNaN(v.getTime()));
+    if (checks.length) lastRssCheck = new Date(Math.max.apply(null, checks.map(v => v.getTime()))).toISOString();
+  }
+  return {
+    ok: true, version: API_VERSION,
+    lastRssCheck,
+    lastDateCheck: props.getProperty("LAST_TMDB_DATE_CHECK") || "",
+    lastWatchlistCheck: props.getProperty("LAST_WATCHLIST_CHECK") || "",
+    tmdbLicensed: props.getProperty("TMDB_COMMERCIAL_LICENSED") === "true",
+    annonces: annonces.slice(0, 10), dates: dates.slice(0, 10)
+  };
 }
 
 // ============================================================
@@ -5803,7 +6185,7 @@ function detecterDoublonsCalendrier() {
 //     renvoyé) est strictement inchangé.
 // ============================================================
 
-const API_VERSION = "46.0";
+const API_VERSION = "47.0";
 const API_LIMIT_MAX = 2000;
 const API_REFRESH_COOLDOWN_SECONDS = 120;
 const CACHE_KEY_REFRESH_LOCK = "api_refresh_lock";
@@ -6236,6 +6618,11 @@ function _apiJSON(p) {
       annees: YEARS,
       saisons: SAISONS
     }, p.callback);
+  }
+
+  if (actionRapide === "activity") {
+    try { return _sortieJSON(_apiActiviteVeille_(), p.callback); }
+    catch (err) { return _sortieJSON({ ok: false, error: { code: "ACTIVITY_ERROR", message: err.message } }, p.callback); }
   }
 
   let payload;

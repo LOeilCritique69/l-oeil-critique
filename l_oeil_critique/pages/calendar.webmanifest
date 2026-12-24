@@ -1,0 +1,41 @@
+{
+  "id": "/l_oeil_critique/pages/calendrier.html",
+  "name": "L’Œil Critique – Calendrier des sorties",
+  "short_name": "L’Œil Critique",
+  "description": "Le calendrier des sorties en France : films, séries, animés, jeux vidéo et événements.",
+  "lang": "fr-FR",
+  "start_url": "/l_oeil_critique/pages/calendrier.html",
+  "scope": "/l_oeil_critique/pages/calendrier.html",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0d0e12",
+  "theme_color": "#0d0e12",
+  "categories": [
+    "entertainment",
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./calendar-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./calendar-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./calendar-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(130% 120% at 50% 0%, #1e1e34 0%, #0c0c14 70%);
+      --ticket-bg: #FAF7F2;
+      --gold: #F5B82E;
+      --gold-dark: #C68E13;
+      --red: #E63946;
+      --ink: #141523;
+      --ink-soft: #5C5F79;
+      --line: #E2DDD0;
+      --ok: #2D6A4F;
+      --ok-bg: #DFF1E7;
+      --radius: 16px;
+      --stat-vu: #2D6A4F;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg-gradient); font-family: 'Inter', sans-serif; color: #FFFFFF; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    body { padding: 16px 14px 40px; }
+    .shell { max-width: 500px; margin: 0 auto; }
+
+    .marquee { text-align: center; padding: 2px 0 16px; }
+    .marquee .kicker { font-size: 11px; letter-spacing: 3px; color: var(--gold); font-weight: 800; text-transform: uppercase; }
+    .marquee h1 { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: #FFFFFF; margin: 4px 0 0; line-height: 0.95; letter-spacing: 1px; }
+
+    .switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 4px; margin-bottom: 18px; }
+    .switch button { border: none; background: transparent; color: rgba(255,255,255,0.65); font-weight: 700; font-size: 11px; padding: 10px 4px; border-radius: 999px; cursor: pointer; transition: all 0.2s; }
+    .switch button:hover { color: #fff; }
+    .switch button.active { background: var(--gold); color: var(--ink); box-shadow: 0 4px 14px rgba(245, 184, 46, 0.4); }
+
+    .ticket { position: relative; background: var(--ticket-bg); border-radius: var(--radius); margin-bottom: 16px; display: flex; overflow: hidden; border: 1px solid rgba(245, 184, 46, 0.25); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
+    .ticket .stub { flex: 0 0 38px; background: var(--ink); color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; border-right: 1px dashed rgba(245, 184, 46, 0.3); }
+    .ticket .stub span { transform: rotate(-90deg); white-space: nowrap; }
+    .ticket .divider { position: relative; border-left: 2px dashed rgba(20, 21, 35, 0.18); }
+    .ticket::before, .ticket::after { content: ""; position: absolute; width: 16px; height: 16px; background: #11101b; border-radius: 50%; left: 30px; z-index: 5; }
+    .ticket::before { top: -8px; } .ticket::after { bottom: -8px; }
+    .ticket .content { flex: 1; padding: 20px 16px; }
+
+    .field { margin-bottom: 14px; }
+    .field-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .field label { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--ink-soft); letter-spacing: 0.5px; }
+    .field input, .field textarea, .field select { width: 100%; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 10px; font-size: 13.5px; font-family: inherit; background: #FFFFFF; color: var(--ink); font-weight: 600; transition: all 0.2s; }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(245, 184, 46, 0.25); }
+
+    .quick-date-btns { display: flex; gap: 4px; }
+    .btn-quick-tag { background: rgba(20, 21, 35, 0.08); border: none; border-radius: 6px; padding: 3px 6px; font-size: 9.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; transition: background 0.15s; }
+    .btn-quick-tag:hover { background: var(--ink); color: #fff; }
+
+    .checkbox-wrap { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer; }
+    .checkbox-wrap input { width: 16px; height: 16px; accent-color: var(--ink); cursor: pointer; }
+
+    .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chip { border: 1.5px solid var(--line); background: #FFFFFF; color: var(--ink-soft); border-radius: 8px; padding: 8px 2px; font-size: 10.5px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.15s; }
+    .chip:hover { border-color: var(--ink-soft); color: var(--ink); }
+    .chip.selected { background: var(--ink); color: var(--gold); border-color: var(--ink); }
+
+    .chip.selected.stat-vu { background: var(--stat-vu); color: white; border-color: var(--stat-vu); }
+    .chip.selected.stat-pasvu { background: var(--red); color: white; border-color: var(--red); }
+
+    button.submit { width: 100%; padding: 14px; background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%); color: var(--ink); border: none; border-radius: 999px; font-size: 14.5px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(245, 184, 46, 0.35); transition: transform 0.1s; }
+    button.submit:active:not(:disabled) { transform: scale(0.98); }
+    button.submit:disabled { opacity: 0.65; cursor: not-allowed; filter: grayscale(0.3); }
+
+    .message { margin-top: 14px; padding: 12px; border-radius: 12px; display: none; font-size: 13px; font-weight: 600; text-align: center; }
+    .message.success { background: var(--ok-bg); color: var(--ok); border: 1px solid #bce2cb; display: block; }
+    .message.error { background: #FDECEC; color: #A82323; border: 1px solid #F6C4C4; display: block; }
+
+    .recent-undo-bar { margin-top: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; animation: fadeIn 0.2s ease; }
+    .undo-btn { background: rgba(230, 57, 70, 0.2); border: 1px solid rgba(230, 57, 70, 0.45); color: #FF8B94; border-radius: 6px; padding: 5px 12px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .undo-btn:hover { background: var(--red); color: #fff; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+
+<body>
+<div class="shell">
+
+  <datalist id="liste-plateformes">
+    <option value="🎥 Cinéma"></option>
+    <option value="📺 Netflix"></option>
+    <option value="🟦 Prime Video"></option>
+    <option value="✨ Disney+"></option>
+    <option value="📡 Canal+"></option>
+    <option value="🍎 Apple TV+"></option>
+    <option value="🟣 Max"></option>
+    <option value="🍥 Crunchyroll"></option>
+    <option value="🎌 ADN"></option>
+    <option value="🇯🇵 Wakanim"></option>
+    <option value="📻 Molotov"></option>
+    <option value="🌐 Pluto TV"></option>
+    <option value="🎞️ OCS"></option>
+    <option value="⭐ Paramount+"></option>
+    <option value="📺 Twitch"></option>
+    <option value="▶️ YouTube"></option>
+    <option value="🎮 PlayStation"></option>
+    <option value="🎮 PS5"></option>
+    <option value="🎮 PS4"></option>
+    <option value="🎮 Xbox"></option>
+    <option value="🎮 Xbox Series"></option>
+    <option value="🎮 Xbox One"></option>
+    <option value="🎮 Switch"></option>
+    <option value="🎮 PC"></option>
+    <option value="🎮 PC / Steam"></option>
+    <option value="🌀 Autre streaming"></option>
+    <option value="📦 Non précisé"></option>
+  </datalist>
+
+  <div class="marquee">
+    <div class="kicker">L'œil critique</div>
+    <h1>Ajout Express</h1>
+  </div>
+
+  <div class="switch">
+    <button id="btnModeSimple" class="active" type="button" onclick="setMode('simple')">🎫 Unique</button>
+    <button id="btnModeSerie" type="button" onclick="setMode('serie')">📺 Générateur</button>
+    <button id="btnModeMultiple" type="button" onclick="setMode('multiple')">🎟️ Liste bulk</button>
+  </div>
+
+  <div id="zoneSimple">
+    <div class="ticket">
+      <div class="stub"><span>UNIQUE</span></div>
+      <div class="divider"></div>
+      <div class="content">
+        <div class="field">
+          <label>Nom de l'œuvre</label>
+          <input type="text" id="s-nom" placeholder="Ex: Spider-Man, Jujutsu Kaisen...">
+        </div>
+        <div class="field">
+          <div class="field-header">
+            <label>Date</label>
+            <div class="quick-date-btns">
+              <button class="btn-quick-tag" type="button" onclick="setQuickDate('s-date', 0)">Auj.</button>
+              <button class="btn-quick-tag" type="button" onclick="setQuickDate('s-date', 1)">Demain</button>
+            </div>
+          </div>
+          <input type="text" id="s-date" placeholder="Ex: 15/10/2026, Automne 2026...">
+        </div>
+        <div class="field">
+          <label>Où voir</label>
+          <input type="text" id="s-plateforme" list="liste-plateformes" placeholder="Ex: 📺 Netflix">
+        </div>
+        <div class="field">
+          <label>Lien</label>
+          <input type="url" id="s-lien" placeholder="https://...">
+        </div>
+        <div class="field">
+          <label>Catégorie</label>
+          <div class="chips" id="s-cat"></div>
+        </div>
+        <div class="field">
+          <label>Statut</label>
+          <div class="chips" id="s-vu"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="zoneSerie" class="hidden">
+    <div class="ticket">
+      <div class="stub"><span>MULTI</span></div>
+      <div class="divider"></div>
+      <div class="content">
+        <div class="field">
+          <label>Nom principal</label>
+          <input type="text" id="e-nom" placeholder="Ex: Re:Zero Saison 4, Solo Leveling...">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="field">
+            <label>1er épisode N°</label>
+            <input type="number" id="e-start" value="1" min="1" max="999">
+          </div>
+          <div class="field">
+            <label>Nb d'ajouts</label>
+            <input type="number" id="e-nb" placeholder="Ex: 12" min="1" max="100">
+          </div>
+        </div>
+        <div class="field">
+          <label>Fréquence</label>
+          <select id="e-freq">
+            <option value="1">Quotidien (1/jour)</option>
+            <option value="7" selected>Hebdo (1/semaine)</option>
+            <option value="14">Toutes les 2 semaines</option>
+            <option value="30">Mensuel (1/mois)</option>
+          </select>
+        </div>
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="e-num" checked>
+          Ajouter "Ep. X" (ou "Jour X") automatiquement
+        </label>
+        <div class="field" style="margin-top: 14px;">
+          <div class="field-header">
+            <label>Date de départ (1er épisode)</label>
+            <div class="quick-date-btns">
+              <button class="btn-quick-tag" type="button" onclick="setQuickDate('e-date', 0)">Auj.</button>
+            </div>
+          </div>
+          <input type="text" id="e-date" placeholder="JJ/MM/AAAA obligatoire">
+        </div>
+        <div class="field">
+          <label>Plateforme (optionnel)</label>
+          <input type="text" id="e-plateforme" list="liste-plateformes" placeholder="Ex: 🍥 Crunchyroll">
+        </div>
+        <div class="field">
+          <label>Catégorie</label>
+          <select id="e-cat"></select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="zoneMultiple" class="hidden">
+    <div class="ticket">
+      <div class="stub"><span>LISTE</span></div>
+      <div class="divider"></div>
+      <div class="content">
+        <div class="field">
+          <label>Format par ligne : Nom | Date | Catégorie | Plateforme</label>
+          <textarea id="m-texte" rows="8" placeholder="Film 1 | 15/10/2026 | 🎬 Films | 🎥 Cinéma&#10;Film 2 | 20/10/2026 | 🎬 Films | 📺 Netflix"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-wrap">
+    <button id="btnSubmit" class="submit" type="button" onclick="submitForm()">
+      <span class="btn-label">Ajouter la sortie</span>
+    </button>
+  </div>
+  <div id="message" class="message"></div>
+  <div id="recentUndoContainer" class="hidden"></div>
+
+</div>
+
+<script>
+  const CATEGORIES = ["🎬 Films", "📺 Séries", "🎮 Jeux", "🍿 Animés", "🎪 Événements", "📦 Autre", "🎵 Music"];
+  let mode = "simple";
+  let simpleCat = CATEGORIES[0];
+  let simpleVu = "";
+
+  function setQuickDate(targetId, addDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + addDays);
+    document.getElementById(targetId).value = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  }
+
+  function buildCategoryChips() {
+    const container = document.getElementById("s-cat");
+    container.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (cat === simpleCat ? " selected" : "");
+      btn.textContent = cat;
+      btn.onclick = () => {
+        simpleCat = cat;
+        buildCategoryChips();
+        document.getElementById("e-cat").value = cat;
+      };
+      container.appendChild(btn);
+    });
+
+    const selectGen = document.getElementById("e-cat");
+    selectGen.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      if (cat === simpleCat) opt.selected = true;
+      selectGen.appendChild(opt);
+    });
+  }
+
+  function buildVuChips() {
+    const container = document.getElementById("s-vu");
+    container.innerHTML = "";
+    const options = [
+      { value: "", label: "— Neutre" },
+      { value: "✔️", label: "✔️ Vu", css: "stat-vu" },
+      { value: "❌", label: "❌ Pas vu", css: "stat-pasvu" }
+    ];
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (opt.value === simpleVu ? " selected " + (opt.css || "") : "");
+      btn.textContent = opt.label;
+      btn.onclick = () => {
+        simpleVu = opt.value;
+        buildVuChips();
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function setMode(newMode) {
+    mode = newMode;
+    ["simple", "serie", "multiple"].forEach(m => {
+      document.getElementById("btnMode" + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle("active", mode === m);
+      document.getElementById("zone" + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle("hidden", mode !== m);
+    });
+    document.querySelector("#btnSubmit .btn-label").textContent = mode === "simple" ? "Ajouter la sortie" : (mode === "serie" ? "Générer les épisodes" : "Ajouter la liste");
+    afficherMessage("", "");
+  }
+
+  function setLoading(isLoading) {
+    document.getElementById("btnSubmit").disabled = isLoading;
+    if (isLoading) document.querySelector(".btn-label").textContent = "En cours d'enregistrement…";
+    else setMode(mode);
+  }
+
+  function afficherMessage(msg, type) {
+    const box = document.getElementById("message");
+    if (!msg) { box.style.display = "none"; return; }
+    box.className = "message " + type;
+    box.innerHTML = msg;
+    box.style.display = "block";
+  }
+
+  function escapeHtml(str) {
+    return (str || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function submitForm() {
+    if (mode === "simple") {
+      const nom = document.getElementById("s-nom").value.trim();
+      const dateStr = document.getElementById("s-date").value.trim();
+      if (!nom || !dateStr) return afficherMessage("❌ Le nom et la date sont obligatoires.", "error");
+
+      setLoading(true);
+      google.script.run
+        .withSuccessHandler(msg => {
+          setLoading(false);
+          const isSuccess = msg.startsWith("✅");
+          afficherMessage(msg, isSuccess ? "success" : "error");
+          if (isSuccess) {
+            document.getElementById("s-nom").value = "";
+            document.getElementById("s-date").value = "";
+            document.getElementById("s-lien").value = "";
+            rafraichirBandeauUndo();
+          }
+        })
+        .withFailureHandler(err => {
+          setLoading(false);
+          afficherMessage("❌ " + err.message, "error");
+        })
+        .ajouterSortieDepuisHTML({
+          nom: nom,
+          date: dateStr,
+          categorie: simpleCat,
+          plateforme: document.getElementById("s-plateforme").value,
+          lien: document.getElementById("s-lien").value,
+          vu: simpleVu
+        });
+
+    } else if (mode === "serie") {
+      const nom = document.getElementById("e-nom").value.trim();
+      const startEp = parseInt(document.getElementById("e-start").value) || 1;
+      const nb = parseInt(document.getElementById("e-nb").value);
+      const freq = parseInt(document.getElementById("e-freq").value);
+      const dateStr = document.getElementById("e-date").value.trim();
+      const plat = document.getElementById("e-plateforme").value.trim();
+      const cat = document.getElementById("e-cat").value;
+      const addNum = document.getElementById("e-num").checked;
+
+      if (!nom || !dateStr || isNaN(nb) || nb < 1) return afficherMessage("❌ Remplis le nom, la date et le nombre d'ajouts.", "error");
+      const parts = dateStr.split(/[\/\-.]/);
+      if (parts.length !== 3) return afficherMessage("❌ La date doit être au format JJ/MM/AAAA", "error");
+      const startDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+      if (isNaN(startDate.getTime())) return afficherMessage("❌ Date de départ invalide.", "error");
+
+      let lignesMultiples = "";
+      const labelTexte = (cat === "🎪 Événements") ? "Jour" : "Ep.";
+      for (let i = 0; i < nb; i++) {
+        const d = new Date(startDate);
+        d.setDate(d.getDate() + (i * freq));
+        const numCourant = startEp + i;
+        const titreFinal = addNum ? `${nom} - ${labelTexte} ${numCourant}` : nom;
+        lignesMultiples += `${titreFinal} | ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} | ${cat} | ${plat} | \n`;
+      }
+
+      setLoading(true);
+      afficherMessage("Génération en cours...", "success");
+      google.script.run
+        .withSuccessHandler(res => {
+          setLoading(false);
+          if (res.erreur) return afficherMessage("❌ " + res.erreur, "error");
+          afficherMessage(`✅ ${res.ajoutees} entrées générées avec succès !`, "success");
+          document.getElementById("e-nom").value = "";
+          rafraichirBandeauUndo();
+        })
+        .withFailureHandler(err => {
+          setLoading(false);
+          afficherMessage("❌ " + err.message, "error");
+        })
+        .ajouterSortiesDepuisHTMLSimple(lignesMultiples);
+
+    } else {
+      const txt = document.getElementById("m-texte").value.trim();
+      if (!txt) return afficherMessage("❌ Le champ texte est vide.", "error");
+
+      setLoading(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          setLoading(false);
+          if (res.erreur) return afficherMessage("❌ " + res.erreur, "error");
+          afficherMessage(`✅ ${res.ajoutees} ajouts effectués.`, "success");
+          document.getElementById("m-texte").value = "";
+          rafraichirBandeauUndo();
+        })
+        .withFailureHandler(err => {
+          setLoading(false);
+          afficherMessage("❌ " + err.message, "error");
+        })
+        .ajouterSortiesDepuisHTMLSimple(txt);
+    }
+  }
+
+  function rafraichirBandeauUndo() {
+    if (typeof google === "undefined" || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function(recents) {
+        const container = document.getElementById("recentUndoContainer");
+        if (!recents || recents.length === 0) { container.classList.add("hidden"); return; }
+        const dernier = recents[0];
+        container.classList.remove("hidden");
+        container.className = "recent-undo-bar";
+        container.innerHTML = `<span>Dernier ajout : <b>${escapeHtml(dernier.titre)}</b></span><button class="undo-btn" type="button" onclick="annulerAjout('${dernier.id}')">Annuler</button>`;
+      }).obtenirDernieresSorties();
+  }
+
+  function annulerAjout(id) {
+    if (typeof google === "undefined" || !google.script || !google.script.run) return;
+    afficherMessage("Annulation en cours…", "success");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.ok) {
+          afficherMessage(`↩️ Ajout de "${res.titre}" annulé !`, "success");
+          rafraichirBandeauUndo();
+        } else {
+          afficherMessage("❌ " + (res.erreur || "Impossible d'annuler."), "error");
+        }
+      }).annulerAjoutDepuisSidebar(id);
+  }
+
+  function formaterDatePourFormulaire(rawDate) {
+    if (!rawDate) return "";
+    const iso = String(rawDate).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+    return String(rawDate).trim();
+  }
+
+  function appliquerParametres(p) {
+    if (!p || typeof p !== "object") return;
+
+    const titre = p.titre || p.nom || "";
+    if (titre) {
+      document.getElementById("s-nom").value = titre;
+      document.getElementById("e-nom").value = titre;
+    }
+
+    if (p.date) {
+      const d = formaterDatePourFormulaire(p.date);
+      document.getElementById("s-date").value = d;
+      document.getElementById("e-date").value = d;
+    }
+
+    const lienVal = p.url || p.lien || "";
+    if (lienVal) {
+      document.getElementById("s-lien").value = lienVal;
+    }
+
+    const platVal = p.plateforme || p.plat || "";
+    if (platVal) {
+      document.getElementById("s-plateforme").value = platVal;
+      document.getElementById("e-plateforme").value = platVal;
+    }
+
+    const rawCat = p.categorie || p.cat || "";
+    if (rawCat) {
+      const catNorm = String(rawCat).toLowerCase();
+      const matchExact = CATEGORIES.find(c => c.toLowerCase() === catNorm);
+      if (matchExact) {
+        simpleCat = matchExact;
+      } else if (catNorm.includes("série") || catNorm.includes("serie")) {
+        simpleCat = "📺 Séries";
+      } else if (catNorm.includes("anim")) {
+        simpleCat = "🍿 Animés";
+      } else if (catNorm.includes("jeu")) {
+        simpleCat = "🎮 Jeux";
+      } else if (catNorm.includes("évènement") || catNorm.includes("evenement")) {
+        simpleCat = "🎪 Événements";
+      } else if (catNorm.includes("music")) {
+        simpleCat = "🎵 Music";
+      } else if (catNorm.includes("autre")) {
+        simpleCat = "📦 Autre";
+      } else {
+        simpleCat = "🎬 Films";
+      }
+      buildCategoryChips();
+      document.getElementById("e-cat").value = simpleCat;
+    }
+  }
+
+  function preremplirDepuisURL() {
+    try {
+      const sp = new URLSearchParams(window.location.search || "");
+      const q = {};
+      sp.forEach((v, k) => { q[k] = v; });
+      if (Object.keys(q).length > 0) appliquerParametres(q);
+    } catch (_) {}
+
+    if (typeof google !== "undefined" && google.script && google.script.url && typeof google.script.url.getLocation === "function") {
+      google.script.url.getLocation(function(loc) {
+        if (loc && loc.parameter && Object.keys(loc.parameter).length > 0) {
+          appliquerParametres(loc.parameter);
+        }
+      });
+    }
+  }
+
+  buildCategoryChips();
+  buildVuChips();
+  rafraichirBandeauUndo();
+  preremplirDepuisURL();
+</script>
+</body>
+</html>
