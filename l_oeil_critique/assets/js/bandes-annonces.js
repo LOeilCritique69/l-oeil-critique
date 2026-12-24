@@ -75,8 +75,6 @@
     return 0;
   }
 
-
-  let adInitialized = false;
   let lastFocusedEl = null;
   let copyTimer = null;
 
@@ -374,18 +372,6 @@
     return category === '🎬 Films' ? '🎥 Cinéma' : '';
   }
 
-  function initModalAd() {
-    if (adInitialized) return;
-    adInitialized = true;
-    requestAnimationFrame(() => {
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch (err) {
-        console.warn('AdSense lecteur ignoré :', err);
-      }
-    });
-  }
-
   function updateModalNav() {
     const total = state.view.length;
     const idx = state.currentIndex;
@@ -473,7 +459,6 @@
     if (wasClosed && closeBtn) {
       closeBtn.focus();
     }
-    initModalAd();
   }
 
   function closePlayer() {
