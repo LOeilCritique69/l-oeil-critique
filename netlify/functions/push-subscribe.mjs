@@ -10,7 +10,7 @@ export const handler=async(event)=>{
   try{
     const body=JSON.parse(event.body||"{}");const action=body.action||"subscribe";const subscription=body.subscription;
     if(!subscription||typeof subscription.endpoint!=="string"||!subscription.endpoint.startsWith("https://")||subscription.endpoint.length>2500)return json(400,headers,{error:"Abonnement invalide"});
-    const key="sub-"+createHash("sha256").update(subscription.endpoint).digest("hex");const store=getStore({name:"loeil-critique-push",region:"eu-central-1"});
+    const key="sub-"+createHash("sha256").update(subscription.endpoint).digest("hex");const store=getStore("loeil-critique-push", { region: "eu-central-1" });
     if(action==="unsubscribe"){await store.delete(key);return json(200,headers,{ok:true,removed:true});}
     const prefs=body.prefs||{};
     const clean={
