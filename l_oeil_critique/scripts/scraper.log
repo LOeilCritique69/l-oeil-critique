@@ -2764,3 +2764,10 @@ Call log:
 2026-12-24 23:15:01,555 [INFO] 4/4 propositions envoyées vers Google Sheet
 2026-12-24 23:15:01,557 [INFO] Sauvegarde du log (1058 identifiants)
 2026-12-24 23:15:01,568 [INFO] ==== Fin du script bandes-annonces ====
+2026-12-25 00:15:35,823 [INFO] ==== Début du script bandes-annonces v3.0 ====
+2026-12-25 00:15:35,829 [INFO] 1058 identifiants chargés depuis le log
+2026-12-25 00:15:36,251 [INFO] Scraping CineHorizons…
+2026-12-25 00:15:37,883 [WARNING] Interruption utilisateur
+2026-12-25 00:15:37,890 [ERROR] Future exception was never retrieved
+future: <Future finished exception=TargetClosedError('Target page, context or browser has been closed')>
+playwright._impl._errors.TargetClosedError: Target page, context or browser has been closed

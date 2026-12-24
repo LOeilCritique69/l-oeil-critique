@@ -1,0 +1,50 @@
+/* Publicités — L'Œil Critique */
+
+.oc-global-ad {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 970px;
+    min-height: 120px;
+    margin: 30px auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    background: rgba(128,128,128,.025);
+}
+
+.oc-global-ad-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: .45;
+    margin-bottom: 10px;
+}
+
+.oc-global-ad[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 767px) {
+    .oc-global-ad {
+        display: none !important;
+    }
+}
+
+@media print {
+    .oc-global-ad {
+        display: none !important;
+    }
+}
+
+.oc-global-ad ins.adsbygoogle {
+    background: transparent !important;
+}
+
+.oc-global-ad ins[data-ad-status="unfilled"] {
+    visibility: hidden !important;
+}
