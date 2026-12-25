@@ -10,7 +10,7 @@ from seo_injector import process_repo
 BASE_DIR = os.path.join("l_oeil_critique", "articles")
 OUTPUT_FILE = os.path.join("l_oeil_critique", "assets", "data", "articles_index.json")
 
-DEFAULT_LOGO = "/l_oeil_critique/logo_chef_doeuvre_processed_copy.jpg"
+DEFAULT_LOGO = "/l_oeil_critique/assets/img/optimized/logo-128.webp"
 
 TYPES = [
     "films",
@@ -77,17 +77,11 @@ articles_index = []
 # EXTRACTION DES MÉTADONNÉES
 # =========================================================
 def extract_image(soup):
-    container = soup.find("div", class_="article-image")
-    if container:
-        img = container.find("img")
+    for selector in (".article-image img[src]", ".article-content img[src]"):
+        img = soup.select_one(selector)
         if img and img.get("src"):
-            return img["src"]
-
-    content = soup.find("div", class_="article-content")
-    if content:
-        img = content.find("img")
-        if img and img.get("src"):
-            return img["src"]
+            small = re.search(r"(?:^|,)\s*(\S+)\s+640w\b", img.get("srcset", ""))
+            return small[1] if small else img["src"]
 
     og_image = soup.find("meta", attrs={"property": "og:image"})
     if og_image and og_image.get("content"):

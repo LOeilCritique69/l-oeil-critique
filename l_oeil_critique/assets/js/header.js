@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="header-content">
           <a href="${HOME_URL}" class="logo-link" aria-label="Retour à l'accueil de L'Œil Critique">
             <span class="logo-aperture" aria-hidden="true"></span>
-            <img src="/l_oeil_critique/logo_chef_doeuvre_processed_copy.jpg" alt="Logo L'Œil Critique" class="logo">
+            <img src="/l_oeil_critique/assets/img/optimized/logo-128.webp" width="128" height="128" alt="Logo L'Œil Critique" class="logo">
             <span class="site-title">L'Œil Critique</span>
           </a>
 
@@ -114,20 +114,20 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     </header>
 
-    <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Recherche">
+    <dialog class="search-overlay" id="searchOverlay" aria-label="Recherche">
       <div class="search-overlay__backdrop" id="searchBackdrop"></div>
       <div class="search-overlay__panel">
         <div class="search-overlay__field">
           <span class="search-overlay__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </span>
-          <input type="text" id="search-input" placeholder="Rechercher un film, une série, un article..." autocomplete="off" aria-autocomplete="list" aria-controls="search-results-container">
+          <input type="text" id="search-input" placeholder="Rechercher un film, une série, un article..." role="combobox" aria-label="Rechercher sur le site" aria-expanded="false" autocomplete="off" aria-autocomplete="list" aria-controls="search-results-container">
           
           <button type="button" class="search-overlay__close" id="searchCloseBtn" aria-label="Fermer la recherche">✕</button>
         </div>
-        <div id="search-results-container" class="search-overlay__results" role="listbox"></div>
+        <div id="search-results-container" class="search-overlay__results" role="listbox" aria-label="Résultats de recherche"></div>
       </div>
-    </div>
+    </dialog>
   `;
 
   document.body.insertAdjacentHTML("afterbegin", headerHTML);
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="footer-brand">
             <a href="${HOME_URL}" class="footer-logo-link" aria-label="Retour à l'accueil de L'Œil Critique">
               <span class="logo-aperture static" aria-hidden="true"></span>
-              <img src="/l_oeil_critique/logo_chef_doeuvre_processed_copy.jpg" alt="" class="footer-logo">
+              <img src="/l_oeil_critique/assets/img/optimized/logo-128.webp" width="128" height="128" alt="" class="footer-logo">
               <span class="footer-site-title">L'Œil Critique</span>
             </a>
             <p class="footer-tagline">Chaque image mérite un jugement. Critiques, actualités et théories, sans complaisance.</p>
@@ -447,6 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
     indexStatus = "loading";
     try {
       const response = await fetch(`${BASE}assets/data/articles_index.json`, {
+        cache: "no-cache",
         signal: AbortSignal.timeout?.(10000),
       });
       if (!response.ok) throw new Error("Index indisponible");
@@ -509,6 +510,7 @@ document.addEventListener("DOMContentLoaded", () => {
       item.classList.toggle("is-selected", isSelected);
       item.setAttribute("aria-selected", String(isSelected));
       if (isSelected) {
+        searchInput.setAttribute("aria-activedescendant", item.id);
         item.scrollIntoView({ block: "nearest" });
       }
     });
@@ -517,6 +519,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderSearchResults(query) {
     if (!resultsContainer) return;
     activeSearchIndex = -1;
+    searchInput.removeAttribute("aria-activedescendant");
+    searchInput.setAttribute("aria-expanded", "false");
 
     if (indexStatus !== "ready") {
       const status = document.createElement("div");
@@ -559,12 +563,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    searchInput.setAttribute("aria-expanded", "true");
     resultsContainer.innerHTML = filtered
       .map((a, idx) => {
         const url = typeof a.url === "string" ? a.url : "#";
         const imgSrc = getImageSrc(a.image);
         return `
-          <a href="${escapeHTML(url)}" class="search-link" role="option" aria-selected="false" data-idx="${idx}">
+          <a href="${escapeHTML(url)}" class="search-link" role="option" id="search-option-${idx}" tabindex="-1" aria-selected="false" data-idx="${idx}">
             <div class="search-item">
               <div class="search-thumb">${imgSrc ? `<img src="${escapeHTML(imgSrc)}" alt=""${a.type === "Tier list" && a.posterTitle ? ` data-tier-poster="${idx}"` : ""}>` : ""}</div>
               <div class="search-text">
@@ -595,6 +600,7 @@ document.addEventListener("DOMContentLoaded", () => {
     searchOverlayOpen = true;
     if (indexStatus === "error") loadSearchIndex();
     searchOverlay.classList.add("open");
+    searchOverlay.showModal();
     searchOpenBtn?.setAttribute("aria-expanded", "true");
     document.body.classList.add("nav-locked");
     renderSearchResults(searchInput ? searchInput.value.trim() : "");
@@ -605,6 +611,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!searchOverlay) return;
     searchOverlayOpen = false;
     searchOverlay.classList.remove("open");
+    searchOverlay.close();
+    searchInput?.setAttribute("aria-expanded", "false");
     searchOpenBtn?.setAttribute("aria-expanded", "false");
     document.body.classList.remove("nav-locked");
     searchOpenBtn?.focus();
@@ -617,6 +625,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     searchCloseBtn?.addEventListener("click", closeSearch);
     searchBackdrop?.addEventListener("click", closeSearch);
+    searchOverlay.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeSearch();
+    });
 
     searchInput.addEventListener("input", () => {
       renderSearchResults(searchInput.value.trim());
@@ -632,7 +644,9 @@ document.addEventListener("DOMContentLoaded", () => {
         updateActiveSearchResult();
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        activeSearchIndex = (activeSearchIndex - 1 + items.length) % items.length;
+        activeSearchIndex = activeSearchIndex < 0
+          ? items.length - 1
+          : (activeSearchIndex - 1 + items.length) % items.length;
         updateActiveSearchResult();
       } else if (e.key === "Enter" && activeSearchIndex >= 0 && items[activeSearchIndex]) {
         e.preventDefault();
@@ -641,15 +655,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.addEventListener("keydown", (e) => {
+      if (document.querySelector("dialog[open]")) return;
       const tag = document.activeElement?.tagName;
       const isTyping = tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable;
 
       if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && !isTyping && !searchOverlayOpen) {
         e.preventDefault();
         openSearch();
-      }
-      if (e.key === "Escape" && searchOverlayOpen) {
-        closeSearch();
       }
     });
   }
