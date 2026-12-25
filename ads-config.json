@@ -1,0 +1,13 @@
+{
+  "disabled": false,
+  "requireConsent": true,
+  "minSpacing": 700,
+  "mobileMax": 1,
+  "desktopMax": 3,
+  "thresholds": [
+    300,
+    800,
+    1500
+  ],
+  "exclusions": []
+}

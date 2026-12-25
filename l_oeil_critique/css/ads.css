@@ -1,52 +1,7 @@
-/* Deux encadrés dans le flux de la page, entre l'en-tête et le pied de page. */
-.oc-global-ad {
-    box-sizing: border-box;
-    width: min(754px, 100% - 24px);
-    margin: 20px auto;
-    padding: 10px 12px 12px;
-    border: 1px solid var(--line-on-ink, rgba(242, 237, 226, .15));
-    border-radius: 12px;
-    background: var(--ink-2, #16181f);
-    text-align: center;
-    overflow: hidden;
-    flex: none;
-    clear: both;
-    /* Réserver la place de la bannière avant son chargement. */
-    min-height: 134px;
-}
-
-.oc-global-ad-label {
-    display: block;
-    margin-bottom: 8px;
-    color: var(--ink-soft, #a0a5b0);
-    font: 500 10px/12px var(--font-mono, monospace);
-    letter-spacing: .14em;
-    text-transform: uppercase;
-}
-
-.oc-global-ad > ins.adsbygoogle {
-    display: block;
-    width: 100%;
-    max-width: 728px;
-    height: 90px;
-    margin: 0 auto;
-    background: transparent;
-}
-
-/* Laisser libres les deux bandes de pellicule de « Devine le film ». */
-@media (min-width: 701px) {
-    body:has(> .sprocket-bar) > .oc-global-ad {
-        max-width: calc(100% - 80px);
-    }
-}
-
-.oc-global-ad[hidden],
-.oc-global-ad:has(> ins[data-ad-status="unfilled"]) {
-    display: none !important;
-}
-
-@media print {
-    .oc-global-ad {
-        display: none !important;
-    }
-}
+/* L'Œil Critique — publicités non intrusives */
+.oc-global-ad{box-sizing:border-box;display:block;width:100%;max-width:760px;margin:32px auto;padding:10px 0;clear:both;text-align:center;min-height:120px;position:static;overflow:hidden}
+.oc-global-ad .oc-ad-label{display:block;font:11px/1.5 system-ui,sans-serif;opacity:.65;letter-spacing:.08em;margin-bottom:8px}
+.oc-global-ad ins.adsbygoogle{display:block;width:100%;min-height:90px;max-width:100%}
+.oc-global-ad[hidden],.oc-global-ad:has(ins[data-ad-status="unfilled"]){display:none!important}
+@media(max-width:600px){.oc-global-ad{margin:24px auto;max-width:100%;min-height:120px}}
+@media print{.oc-global-ad{display:none!important}}
