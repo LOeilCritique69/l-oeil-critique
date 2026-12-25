@@ -442,14 +442,24 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchOverlayOpen = false;
   let activeSearchIndex = -1;
 
-  fetch(`${BASE}assets/data/articles_index.json`)
-    .then((r) => (r.ok ? r.json() : []))
-    .then((data) => {
-      articlesIndex = Array.isArray(data) ? data : [];
-    })
-    .catch(() => {
-      articlesIndex = [];
-    });
+  let indexStatus = "idle";
+  async function loadSearchIndex() {
+    indexStatus = "loading";
+    try {
+      const response = await fetch(`${BASE}assets/data/articles_index.json`, {
+        signal: AbortSignal.timeout?.(10000),
+      });
+      if (!response.ok) throw new Error("Index indisponible");
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error("Index invalide");
+      articlesIndex = data;
+      indexStatus = "ready";
+    } catch {
+      indexStatus = "error";
+    }
+    if (searchOverlayOpen) renderSearchResults(searchInput.value.trim());
+  }
+  loadSearchIndex();
 
   function getImageSrc(img) {
     if (!img) return null;
@@ -507,6 +517,17 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderSearchResults(query) {
     if (!resultsContainer) return;
     activeSearchIndex = -1;
+
+    if (indexStatus !== "ready") {
+      const status = document.createElement("div");
+      status.className = "search-empty";
+      status.setAttribute("role", "status");
+      status.textContent = indexStatus === "error"
+        ? "Recherche indisponible. Ferme puis rouvre la recherche pour réessayer."
+        : "Chargement de la recherche…";
+      resultsContainer.replaceChildren(status);
+      return;
+    }
 
     if (!query) {
       resultsContainer.innerHTML = '<div class="search-empty">Tapez pour rechercher un film, une série, un jeu ou un outil.</div>';
@@ -572,6 +593,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!searchOverlay) return;
     if (notifPanelOpen) closePanel();
     searchOverlayOpen = true;
+    if (indexStatus === "error") loadSearchIndex();
     searchOverlay.classList.add("open");
     searchOpenBtn?.setAttribute("aria-expanded", "true");
     document.body.classList.add("nav-locked");

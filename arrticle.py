@@ -1,10 +1,11 @@
 import os
 import json
 import re
-import subprocess
-import sys
 from datetime import datetime
+
 from bs4 import BeautifulSoup
+
+from seo_injector import process_repo
 
 BASE_DIR = os.path.join("l_oeil_critique", "articles")
 OUTPUT_FILE = os.path.join("l_oeil_critique", "assets", "data", "articles_index.json")
@@ -30,6 +31,10 @@ EXTRA_PAGES = [
     {
         "paths": [os.path.join("l_oeil_critique", "pages", "calendrier.html")],
         "url": "/l_oeil_critique/pages/calendrier.html",
+        "search_copy": {
+            "title": "Calendrier des sorties",
+            "description": "Le programme des sorties films, séries, animés, jeux vidéo, musiques et événements suivis par L’Œil Critique.",
+        },
         "type": "Outil",
         "image": DEFAULT_LOGO
     },
@@ -53,11 +58,11 @@ EXTRA_PAGES = [
     },
     {
         "paths": [
-            os.path.join("l_oeil_critique", "spideytrack", "marveldle.html"),
-            os.path.join("l_oeil_critique", "spideytrack", "marveldle", "index.html"),
+            os.path.join("l_oeil_critique", "Spideytrack", "marveldle.html"),
+            os.path.join("l_oeil_critique", "Spideytrack", "marveldle", "index.html"),
             os.path.join("l_oeil_critique", "pages", "marveldle.html"),
             os.path.join("l_oeil_critique", "marveldle.html"),
-            os.path.join("spideytrack", "marveldle.html")
+            os.path.join("Spideytrack", "marveldle.html")
         ],
         "url": None,
         "type": "Jeu",
@@ -180,13 +185,9 @@ def extract_rating(soup):
     if not note_block:
         return None
 
-    text = note_block.get_text()
-    match = re.search(r"Note\s*:\s*([\d/]+)", text)
-
-    if match:
-        return match.group(1)
-
-    return None
+    text = note_block.get_text(" ", strip=True)
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:/|sur)\s*(\d+)", text)
+    return f"{match[1]}/{match[2]}" if match else None
 
 
 def clean_title(raw_title):
@@ -198,7 +199,8 @@ def clean_title(raw_title):
 # =========================================================
 # AJOUT D'UN ARTICLE OU D'UNE PAGE
 # =========================================================
-def parse_html_file(file_path, url_base, item_type, include_rating=False, fallback_image=None, search_aliases=None, poster_title=None, poster_year=None):
+def parse_html_file(file_path, url_base, item_type, include_rating=False, fallback_image=None,
+                    search_aliases=None, poster_title=None, poster_year=None, search_copy=None):
     with open(file_path, "r", encoding="utf-8") as f:
         soup = BeautifulSoup(f, "html.parser")
 
@@ -233,6 +235,8 @@ def parse_html_file(file_path, url_base, item_type, include_rating=False, fallba
         entry["posterTitle"] = poster_title
     if poster_year:
         entry["posterYear"] = poster_year
+    if search_copy:
+        entry.update(search_copy)
     articles_index.append(entry)
 
 
@@ -257,6 +261,9 @@ def assign_ids(articles):
 # =========================================================
 # BOUCLE PRINCIPALE : ARTICLES UNIQUEMENT
 # =========================================================
+# Lire les métadonnées à jour dès la première génération de l’index.
+process_repo()
+
 for type_folder in TYPES:
     folder_path = os.path.join(BASE_DIR, type_folder)
     if not os.path.exists(folder_path):
@@ -298,7 +305,8 @@ for page in EXTRA_PAGES:
         url_base,
         page["type"],
         include_rating=False,
-        fallback_image=page.get("image", DEFAULT_LOGO)
+        fallback_image=page.get("image", DEFAULT_LOGO),
+        search_copy=page.get("search_copy")
     )
 
 
@@ -355,11 +363,7 @@ articles_index = assign_ids(articles_index)
 
 os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
 
-with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+with open(OUTPUT_FILE, "w", encoding="utf-8", newline="\n") as f:
     json.dump(articles_index, f, ensure_ascii=False, indent=2)
 
 print(f"✅ JSON généré : {len(articles_index)} entrées indexées.")
-
-seo_script = os.path.join(os.path.dirname(__file__), "..", "seo_injector.py")
-if os.path.exists(seo_script):
-    subprocess.run([sys.executable, seo_script], check=False)

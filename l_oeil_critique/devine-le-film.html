@@ -4,12 +4,12 @@
 <head>
         <meta property="og:title" content="Devine Le Film - L'Œil Critique">
         <meta property="og:description" content="Identifie le film depuis son affiche floue.Plus tu réponds vite, plus tu gagnes de points !">
-        <meta property="og:image" content="/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg">
+        <meta content="https://www.l-oeil-critique.com/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg" property="og:image"/>
         <meta property="og:type" content="website">
         <meta property="og:locale" content="fr_FR">
         <meta name="twitter:card" content="summary_large_image">
-        <meta property="og:url" content="https://www.l-oeil-critique.com/devine-le-film.html">
-        <link rel="canonical" href="https://www.l-oeil-critique.com/devine-le-film.html">
+        <meta content="https://www.l-oeil-critique.com/l_oeil_critique/devine-le-film.html" property="og:url"/>
+        <link href="https://www.l-oeil-critique.com/l_oeil_critique/devine-le-film.html" rel="canonical"/>
         
 
 
@@ -30,9 +30,10 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
 <link href="css/chef_d_oeuvre.css" rel="stylesheet">
 <link href="css/devine.css" rel="stylesheet">
-</link></link></link></link><meta content="Devine Le Film - L'Œil Critique" property="og:title"/><meta content="Identifie le film depuis son affiche floue.Plus tu réponds vite, plus tu gagnes de points !" property="og:description"/><meta content="/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg" property="og:image"/><meta content="website" property="og:type"/><meta content="fr_FR" property="og:locale"/><meta content="summary_large_image" name="twitter:card"/><meta content="https://www.l-oeil-critique.com/devine-le-film.html" property="og:url"/><link href="https://www.l-oeil-critique.com/devine-le-film.html" rel="canonical"/>
 
 
+
+<meta name="description" content="Identifie le film depuis son affiche floue.Plus tu réponds vite, plus tu gagnes de points !">
 </head>
 <body>
 <div class="sprocket-bar">
@@ -82,7 +83,7 @@
 </div>
 <button class="modal-btn" id="startBtn" onclick="startGame()"><i class="fas fa-play"></i> Lancer la partie</button>
 <div id="loadingBox" style="display:none;margin-top:16px">
-<div class="load-text" id="loadText">Chargement de la cinémathèque…</div>
+<div class="load-text" id="loadText" role="status">Chargement de la cinémathèque…</div>
 <div class="load-bar-wrap" style="margin:10px auto 0"><div class="load-bar" id="loadBar"></div></div>
 </div>
 </div>

@@ -6,16 +6,19 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+from html import escape
 from pathlib import Path
 from typing import List, Optional
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
 REPO_ROOT = Path(__file__).resolve().parent
 SITE_URL = "https://www.l-oeil-critique.com"
 DEFAULT_IMAGE = "/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg"
+META_OR_LINK = re.compile(r"""<(?:meta|link)\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I)
 EXCLUDED_DIRS = {
     "assets",
     "css",
@@ -34,18 +37,10 @@ def clean_text(text: Optional[str]) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def slugify(text: str) -> str:
-    cleaned = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return cleaned or "page"
-
-
 def to_site_url(path: Path) -> str:
     relative = path.relative_to(REPO_ROOT).as_posix()
     if relative == "index.html":
         return SITE_URL + "/"
-    if relative.startswith("l_oeil_critique/"):
-        rel_path = relative[len("l_oeil_critique/"):]
-        return f"{SITE_URL}/{quote(rel_path)}"
     return f"{SITE_URL}/{quote(relative)}"
 
 
@@ -61,28 +56,37 @@ def get_page_title(soup: BeautifulSoup, path: Path) -> str:
     return path.stem.replace("-", " ").replace("_", " ").strip().title()
 
 
-def get_page_description(soup: BeautifulSoup) -> str:
-    meta = soup.find("meta", attrs={"name": re.compile(r"description", re.I)})
-    if meta and meta.get("content"):
-        return clean_text(meta["content"])
+def get_page_description(soup: BeautifulSoup, title: str) -> str:
+    # Conserver les descriptions rédigées, écarter les dates et fils d’Ariane générés.
+    for selector in ('meta[name="description"]', 'meta[property="og:description"]'):
+        tag = soup.head.select_one(selector)
+        value = tag.get("content", "").strip() if tag else ""
+        if value and not value.startswith(("Publié le ", "Critiques/", "Accueil/")):
+            return value
+    intro = soup.select_one(".article-content > p, .page-description, .tierlist-page__intro")
+    text = clean_text(intro.get_text(" ", strip=True)) if intro else ""
+    return text if 45 <= len(text) <= 200 else title
 
-    first_paragraph = soup.find("p")
-    if first_paragraph and first_paragraph.get_text(strip=True):
-        return clean_text(first_paragraph.get_text(strip=True))[:160]
 
-    return "Découvrez les dernières critiques cinéma et séries sur L’Œil Critique."
-
-
-def get_page_image(soup: BeautifulSoup) -> str:
-    container = soup.select_one(".article-image img")
-    if container and container.get("src"):
-        return container["src"]
-
-    first_img = soup.find("img")
-    if first_img and first_img.get("src"):
-        return first_img["src"]
-
-    return DEFAULT_IMAGE
+def get_page_image(soup: BeautifulSoup, canonical: str) -> str:
+    for tag in (soup.head.select_one('meta[property="og:image"]'),
+                soup.select_one(".article-image img[src]"), soup.select_one("img[src]")):
+        if not tag:
+            continue
+        src = tag.get("content") or tag.get("src")
+        if not src:
+            continue
+        url = urlsplit(urljoin(canonical, src))
+        if url.scheme not in ("http", "https"):
+            continue
+        if url.hostname not in ("www.l-oeil-critique.com", "l-oeil-critique.netlify.app"):
+            return url.geturl()
+        relative = unquote(url.path).lstrip("/")
+        if relative.startswith("assets/"):
+            relative = "l_oeil_critique/" + relative
+        if not Path(relative).anchor and ".." not in Path(relative).parts and (REPO_ROOT / relative).is_file():
+            return SITE_URL + "/" + quote(relative)
+    return SITE_URL + DEFAULT_IMAGE
 
 
 def get_page_type(path: Path) -> str:
@@ -121,8 +125,6 @@ def extract_article_meta(soup: BeautifulSoup) -> dict:
 def extract_review_rating(soup: BeautifulSoup) -> Optional[dict]:
     note_block = soup.find("div", class_="note")
     text = note_block.get_text(" ", strip=True) if note_block else ""
-    if not text:
-        text = soup.get_text(" ", strip=True)
 
     matches = re.findall(r"([0-9]+(?:[.,][0-9]+)?)\s*(?:/|sur)\s*([0-9]+)", text)
     if not matches:
@@ -153,91 +155,137 @@ def build_review_jsonld(soup: BeautifulSoup, title: str, description: str, image
         payload["reviewRating"] = rating
     if pub_date:
         payload["datePublished"] = pub_date
-    return "<script type=\"application/ld+json\">" + json.dumps(payload, ensure_ascii=False) + "</script>"
-
-
-def remove_existing_tags(soup: BeautifulSoup) -> None:
-    for tag in soup.find_all("meta", attrs={"property": re.compile(r"^(og:|twitter:|article:)")}):
-        tag.decompose()
-    for tag in soup.find_all("meta", attrs={"name": re.compile(r"^(twitter:card|description)$", re.I)}):
-        tag.decompose()
-    for tag in soup.find_all("link", attrs={"rel": "canonical"}):
-        tag.decompose()
-    for tag in soup.find_all("script", attrs={"type": "application/ld+json"}):
-        if tag.get_text(strip=True).startswith("{"):
-            tag.decompose()
+    return "<script type=\"application/ld+json\">" + json.dumps(payload, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
 def inject_head_metadata(path: Path) -> bool:
-    html = path.read_text(encoding="utf-8")
-    soup = BeautifulSoup(html, "html.parser")
-
+    original = path.read_bytes().decode("utf-8")
+    soup = BeautifulSoup(original, "html.parser")
     if not soup.head:
         return False
 
-    remove_existing_tags(soup)
-
     title = get_page_title(soup, path)
-    description = get_page_description(soup)
-    image = get_page_image(soup)
-    page_type = get_page_type(path)
-    canonical_url = to_site_url(path)
+    description = get_page_description(soup, title)
+    canonical = to_site_url(path)
+    image = get_page_image(soup, canonical)
+    values = {
+        "description": description,
+        "og:title": title,
+        "og:description": description,
+        "og:image": image,
+        "og:type": get_page_type(path),
+        "og:locale": "fr_FR",
+        "og:url": canonical,
+        "twitter:card": "summary_large_image",
+        "canonical": canonical,
+    }
+    if soup.head.select_one('meta[name="twitter:image"]'):
+        values["twitter:image"] = image
+    titles = soup.head.select('meta[property="og:title"]')
+    if len(titles) > 1:
+        values["og:title"] = titles[-1].get("content") or title
 
-    meta_tags = [
-        ("meta", {"property": "og:title", "content": title}),
-        ("meta", {"property": "og:description", "content": description}),
-        ("meta", {"property": "og:image", "content": image}),
-        ("meta", {"property": "og:type", "content": page_type}),
-        ("meta", {"property": "og:locale", "content": "fr_FR"}),
-        ("meta", {"name": "twitter:card", "content": "summary_large_image"}),
-        ("meta", {"property": "og:url", "content": canonical_url}),
-    ]
+    # Les positions du parseur permettent de ne jamais sérialiser le corps des pages.
+    offsets = [0] + [m.end() for m in re.finditer(r"\n", original)]
+    edits = []
+    seen = set()
+    for tag in soup.head.find_all(["meta", "link"]):
+        if tag.name == "link":
+            if "canonical" not in tag.get("rel", []):
+                continue
+            key, attr = "canonical", "href"
+        else:
+            key = tag.get("property") or tag.get("name")
+            attr = "content"
+        if key not in values:
+            continue
+        start = offsets[tag.sourceline - 1] + tag.sourcepos
+        match = META_OR_LINK.match(original, start)
+        if not match:
+            raise ValueError(f"Balise illisible dans {path.name}, ligne {tag.sourceline}")
+        if key in seen:
+            edits.append((start, match.end(), ""))
+            continue
+        seen.add(key)
+        current = tag.get(attr, "")
+        if current and key in ("og:type", "og:locale", "twitter:card"):
+            continue
+        if current and key == "og:title" and len(titles) == 1:
+            continue
+        if current and key == "og:description" and not current.startswith(("Publié le ", "Critiques/", "Accueil/")):
+            continue
+        if current != values[key]:
+            # Un ancien <link> non fermé peut contenir le reste du head dans BeautifulSoup.
+            if key == "og:title":
+                new = soup.new_tag("meta", attrs={"property": key, attr: values[key]})
+            else:
+                new = soup.new_tag(tag.name, attrs={**tag.attrs, attr: values[key]})
+            edits.append((start, match.end(), str(new)))
 
-    for tag_name, attrs in meta_tags:
-        tag = soup.new_tag(tag_name)
-        for key, value in attrs.items():
-            tag[key] = value
-        soup.head.append(tag)
+    additions = []
+    for key, value in values.items():
+        if key in seen:
+            continue
+        content = escape(value, quote=True)
+        if key == "canonical":
+            additions.append(f'<link rel="canonical" href="{content}">')
+        else:
+            attr = "property" if key.startswith("og:") else "name"
+            additions.append(f'<meta {attr}="{key}" content="{content}">')
 
-    canonical_link = soup.new_tag("link", rel="canonical", href=canonical_url)
-    soup.head.append(canonical_link)
+    # Ne pas supprimer les schémas spécifiques des pages calendrier et critiques.
+    is_review = "reviews" in path.relative_to(REPO_ROOT).parts
+    has_review = False
+    for script in soup.head.find_all("script", type="application/ld+json"):
+        raw = script.string
+        if not raw:
+            continue
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            continue
+        if is_review and data.get("@type") == "Review":
+            has_review = True
+            data["image"] = image
+            if (data.get("description") or "").startswith("Publié le "):
+                data["description"] = description
+            replacement = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        elif data.get("@type") == "CollectionPage" and "url" in data:
+            data["url"] = canonical
+            replacement = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        elif path.name == "calendrier.html" and "@graph" in data:
+            replacement = raw.replace("https://l-oeil-critique.netlify.app/", SITE_URL + "/")
+        else:
+            continue
+        if replacement != raw:
+            start = original.index(raw, offsets[script.sourceline - 1] + script.sourcepos)
+            edits.append((start, start + len(raw), replacement))
+    if is_review and not has_review:
+        additions.append(build_review_jsonld(soup, title, description, image, path))
 
-    is_review = "/reviews/" in path.as_posix().lower() or "/reviews" in path.as_posix().lower()
-    if is_review:
-        json_ld = build_review_jsonld(soup, title, description, image, path)
-        script_tag = BeautifulSoup(json_ld, "html.parser")
-        soup.head.append(script_tag.find("script"))
+    head, closing, body = original.partition("</head>")
+    if not closing:
+        raise ValueError(f"Fin de head absente dans {path.name}")
+    for start, end, new in sorted(edits, reverse=True):
+        if not 0 <= start < end <= len(head):
+            raise ValueError(f"Balise hors du head dans {path.name}")
+        head = head[:start] + new + head[end:]
+    head = head.replace("</link>", "")
+    if additions:
+        newline = "\r\n" if "\r\n" in head else "\n"
+        head += newline.join(additions) + newline
+    result = head + closing + body
+    if result == original:
+        return False
+    path.write_bytes(result.encode("utf-8"))
+    return True
 
-    new_html = str(soup)
-    if "<meta property=\"og:title\"" not in new_html:
-        head_html = str(soup.head)
-        meta_block = """
-        <meta property=\"og:title\" content=\"{title}\">
-        <meta property=\"og:description\" content=\"{description}\">
-        <meta property=\"og:image\" content=\"{image}\">
-        <meta property=\"og:type\" content=\"{page_type}\">
-        <meta property=\"og:locale\" content=\"fr_FR\">
-        <meta name=\"twitter:card\" content=\"summary_large_image\">
-        <meta property=\"og:url\" content=\"{canonical_url}\">
-        <link rel=\"canonical\" href=\"{canonical_url}\">
-        """.format(title=title, description=description, image=image, page_type=page_type, canonical_url=canonical_url)
-        if "<head>" in new_html:
-            new_html = new_html.replace("<head>", "<head>" + meta_block, 1)
-    
-    if new_html != html:
-        path.write_text(new_html, encoding="utf-8")
-        return True
-    return False
 
 
 def find_html_files() -> List[Path]:
     files = []
-    for path in REPO_ROOT.rglob("*.html"):
-        if any(part in EXCLUDED_DIRS for part in path.parts):
-            continue
-        if path.name.lower() in {"robots.txt", "sitemap.xml"}:
-            continue
-        files.append(path)
+    for root, dirs, names in os.walk(REPO_ROOT):
+        dirs[:] = [d for d in dirs if d not in EXCLUDED_DIRS and not d.startswith(".")]
+        files.extend(Path(root) / name for name in names if name.endswith(".html"))
     return sorted(files)
 
 
