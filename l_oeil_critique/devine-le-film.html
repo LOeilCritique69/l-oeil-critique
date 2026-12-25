@@ -26,7 +26,6 @@
 <title>Devine Le Film - L'Œil Critique</title>
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;family=Bebas+Neue&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
 <link href="css/chef_d_oeuvre.css" rel="stylesheet">
 <link href="css/devine.css" rel="stylesheet">
@@ -61,7 +60,7 @@
 </div>
 <div class="modal-overlay" id="introModal">
 <div class="modal-box">
-<h2>CinéGuess</h2>
+<h1>CinéGuess</h1>
 <p>Identifie le film depuis son affiche floue.<br/>Plus tu réponds vite, plus tu gagnes de points !</p>
 <div class="diff-options-modal" id="diffGrid">
 <div class="diff-card selected" data-diff="facile" onclick="selectDiff(this)">
@@ -133,7 +132,7 @@
 <div id="inputSection">
 <div class="input-container" style="position:relative;">
 <i class="fas fa-search input-icon"></i>
-<input autocomplete="off" class="movie-input" id="movieInput" oninput="onInputChange()" onkeydown="onInputKey(event)" placeholder="Titre du film…" type="text"/>
+<input autocomplete="off" class="movie-input" id="movieInput" aria-label="Titre du film" oninput="onInputChange()" onkeydown="onInputKey(event)" placeholder="Titre du film…" type="text"/>
 <div class="autocomplete" id="acList"></div>
 </div>
 <button class="submit-btn" id="submitBtn" onclick="submitGuess()">Valider <i class="fas fa-arrow-right"></i></button>
