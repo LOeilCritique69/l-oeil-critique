@@ -20911,6 +20911,35 @@
           "screenshot": "marveldle/images_tobey/day_721.png"
         }
       }
+    },
+    "722": {
+      "date": "2026-12-25",
+      "chars": {
+        "tom": {
+          "result": false,
+          "exact": 5,
+          "partial": 1,
+          "score": 5,
+          "weighted": 5.5,
+          "screenshot": "marveldle/images/day_722.png"
+        },
+        "andrew": {
+          "result": false,
+          "exact": 5,
+          "partial": 1,
+          "score": 5,
+          "weighted": 5.5,
+          "screenshot": "marveldle/images_andrew/day_722.png"
+        },
+        "tobey": {
+          "result": false,
+          "exact": 5,
+          "partial": 1,
+          "score": 5,
+          "weighted": 5.5,
+          "screenshot": "marveldle/images_tobey/day_722.png"
+        }
+      }
     }
   }
 }
