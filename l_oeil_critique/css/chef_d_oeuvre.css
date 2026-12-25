@@ -802,6 +802,10 @@ body:has(.search-overlay[open]) { overflow: hidden; }
   position: relative;
   z-index: 1;
   width: min(640px, 92vw);
+  display: flex;
+  flex-direction: column;
+  max-height: 82vh;
+  max-height: 82dvh;
   margin: 0 auto;
   background: var(--ink-2);
   border: 1px solid var(--line-on-ink-strong);
@@ -861,9 +865,47 @@ body:has(.search-overlay[open]) { overflow: hidden; }
 
 .search-overlay__close:hover { color: var(--paper); background: rgba(255, 255, 255, 0.06); }
 
+.search-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: .875rem;
+  padding: .875rem 1.4rem;
+  border-bottom: 1px solid var(--line-on-ink);
+}
+.search-filters label {
+  min-width: 0;
+  color: var(--brass-light);
+  font: 600 .75rem var(--font-body);
+}
+.search-filters select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: .35rem;
+  padding-inline: .65rem;
+  border: 1px solid var(--line-on-ink-strong);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 .9rem var(--font-body);
+  cursor: pointer;
+}
+.search-filters select:disabled { color: var(--ink-soft); cursor: default; }
+.search-filters select:enabled:hover { border-color: var(--brass); }
+.search-summary:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 1.4rem;
+  color: var(--paper-soft);
+  font: .78rem var(--font-mono);
+}
+.search-summary button { min-height: 40px; color: var(--brass-light); font: inherit; }
+.search-summary button:hover { text-decoration: underline; }
+.search-overlay__field, .search-filters, .search-summary { flex-shrink: 0; }
 .search-overlay__results {
-  max-height: 50vh;
-  max-height: min(60dvh, calc(85dvh - 90px));
+  min-height: 0;
+  max-height: 55vh;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1127,6 +1169,10 @@ a.search-link.is-selected .search-title { color: var(--brass-light); }
   .search-overlay__field { gap: .55rem; padding: .65rem .75rem; }
   .search-overlay__field input { font-size: 1rem; }
   .search-overlay__close { padding: 0; }
+  .search-overlay__panel { max-height: 90dvh; }
+  .search-filters { padding: .75rem; gap: .5rem; }
+  .search-filters select { font-size: .86rem; padding-inline: .35rem; }
+  .search-summary:not([hidden]) { padding-inline: .875rem; }
   .search-overlay__close:focus-visible { outline-offset: -3px; }
 }
 
