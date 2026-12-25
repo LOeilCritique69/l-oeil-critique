@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="header-content">
           <a href="${HOME_URL}" class="logo-link" aria-label="Retour à l'accueil de L'Œil Critique">
             <span class="logo-aperture" aria-hidden="true"></span>
-            <img src="/l_oeil_critique/logo_chef_doeuvre_processed_copy.jpg" alt="Logo L'Œil Critique" class="logo">
+            <img src="/l_oeil_critique/assets/img/optimized/logo-128.webp" width="128" height="128" alt="Logo L'Œil Critique" class="logo">
             <span class="site-title">L'Œil Critique</span>
           </a>
 
@@ -114,20 +114,50 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     </header>
 
-    <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Recherche">
+    <dialog class="search-overlay" id="searchOverlay" aria-label="Recherche">
       <div class="search-overlay__backdrop" id="searchBackdrop"></div>
       <div class="search-overlay__panel">
         <div class="search-overlay__field">
           <span class="search-overlay__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </span>
-          <input type="text" id="search-input" placeholder="Rechercher un film, une série, un article..." autocomplete="off" aria-autocomplete="list" aria-controls="search-results-container">
-          
+          <input type="text" id="search-input" placeholder="Rechercher un titre…" role="combobox" aria-label="Rechercher sur le site" aria-expanded="false" autocomplete="off" aria-autocomplete="list" aria-controls="search-results-container">
           <button type="button" class="search-overlay__close" id="searchCloseBtn" aria-label="Fermer la recherche">✕</button>
         </div>
-        <div id="search-results-container" class="search-overlay__results" role="listbox"></div>
+        <div class="search-filters">
+          <label>Catégorie
+            <select id="searchCategory">
+              <option value="">Tout le site</option>
+              <optgroup label="Critiques">
+                <option value="Review">Toutes les critiques</option>
+                <option value="filmReview">Critiques films</option>
+                <option value="seriesReview">Critiques séries</option>
+              </optgroup>
+              <optgroup label="Articles">
+                <option value="Films">Actus films</option>
+                <option value="Series">Actus séries</option>
+                <option value="BigActualités">BigActualités</option>
+                <option value="Théories">Théories</option>
+              </optgroup>
+              <option value="Tier list">Tier lists</option>
+              <option value="Critiques">Jeux vidéo</option>
+              <option value="Jeu">Jeux du site</option>
+              <option value="Outil">Outils</option>
+            </select>
+          </label>
+          <label>Note minimale
+            <select id="searchRating" disabled>
+              <option value="">Toutes</option>
+            </select>
+          </label>
+        </div>
+        <div class="search-summary" hidden>
+          <span id="searchCount" role="status" aria-atomic="true"></span>
+          <button type="button" id="searchClear">Tout effacer</button>
+        </div>
+        <div id="search-results-container" class="search-overlay__results" role="listbox" aria-label="Résultats de recherche"></div>
       </div>
-    </div>
+    </dialog>
   `;
 
   document.body.insertAdjacentHTML("afterbegin", headerHTML);
@@ -144,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="footer-brand">
             <a href="${HOME_URL}" class="footer-logo-link" aria-label="Retour à l'accueil de L'Œil Critique">
               <span class="logo-aperture static" aria-hidden="true"></span>
-              <img src="/l_oeil_critique/logo_chef_doeuvre_processed_copy.jpg" alt="" class="footer-logo">
+              <img src="/l_oeil_critique/assets/img/optimized/logo-128.webp" width="128" height="128" alt="" class="footer-logo">
               <span class="footer-site-title">L'Œil Critique</span>
             </a>
             <p class="footer-tagline">Chaque image mérite un jugement. Critiques, actualités et théories, sans complaisance.</p>
@@ -438,18 +468,60 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchCloseBtn = document.getElementById("searchCloseBtn");
   const searchInput = document.querySelector("#search-input");
   const resultsContainer = document.querySelector("#search-results-container");
+  const categoryFilter = document.getElementById("searchCategory");
+  const ratingFilter = document.getElementById("searchRating");
+  const searchCount = document.getElementById("searchCount");
+  const clearSearch = document.getElementById("searchClear");
+  const categoryNames = new Map(Array.from(categoryFilter.options, option => [option.value, option.text]));
   let articlesIndex = [];
   let searchOverlayOpen = false;
   let activeSearchIndex = -1;
 
-  fetch(`${BASE}assets/data/articles_index.json`)
-    .then((r) => (r.ok ? r.json() : []))
-    .then((data) => {
-      articlesIndex = Array.isArray(data) ? data : [];
-    })
-    .catch(() => {
-      articlesIndex = [];
-    });
+  function syncRatingFilter() {
+    const rated = ["", "Review", "filmReview", "seriesReview"].includes(categoryFilter.value);
+    ratingFilter.disabled = !rated || ratingFilter.options.length < 2;
+    if (ratingFilter.disabled) ratingFilter.value = "";
+  }
+
+  function searchEntry(article) {
+    const isReview = article.type === "Review";
+    const category = isReview
+      ? (article.url.includes("/reviews/SERIES/") ? "seriesReview" : "filmReview")
+      : article.type;
+    const categoryName = categoryNames.get(category) || article.type;
+    const rating = isReview && /^(?:[0-4](?:[.,]\d+)?|5(?:[.,]0+)?)\/5$/.test(article.rating)
+      ? Number(article.rating.split("/")[0].replace(",", "."))
+      : null;
+    const terms = [article.title, article.type, categoryName, article.description]
+      .filter(Boolean).map(value => normalizeText(value).replace(/\s+/g, ""));
+    return { ...article, category, categoryName, ratingValue: rating, terms };
+  }
+
+  let indexStatus = "idle";
+  async function loadSearchIndex() {
+    indexStatus = "loading";
+    try {
+      const response = await fetch(`${BASE}assets/data/articles_index.json`, {
+        cache: "no-cache",
+        signal: AbortSignal.timeout?.(10000),
+      });
+      if (!response.ok) throw new Error("Index indisponible");
+      const data = await response.json();
+      if (!Array.isArray(data) || !data.length) throw new Error("Index invalide");
+      articlesIndex = data.map(searchEntry);
+      const scores = new Set(articlesIndex.map(a => a.ratingValue).filter(n => n !== null));
+      ratingFilter.length = 1;
+      for (const n of [...scores].sort((a, b) => a - b)) {
+        ratingFilter.add(new Option(`${n.toLocaleString("fr-FR")}/5 et +`, String(n)));
+      }
+      syncRatingFilter();
+      indexStatus = "ready";
+    } catch {
+      indexStatus = "error";
+    }
+    if (searchOverlayOpen) renderSearchResults(searchInput.value.trim());
+  }
+  loadSearchIndex();
 
   function getImageSrc(img) {
     if (!img) return null;
@@ -499,6 +571,7 @@ document.addEventListener("DOMContentLoaded", () => {
       item.classList.toggle("is-selected", isSelected);
       item.setAttribute("aria-selected", String(isSelected));
       if (isSelected) {
+        searchInput.setAttribute("aria-activedescendant", item.id);
         item.scrollIntoView({ block: "nearest" });
       }
     });
@@ -507,48 +580,58 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderSearchResults(query) {
     if (!resultsContainer) return;
     activeSearchIndex = -1;
+    searchInput.removeAttribute("aria-activedescendant");
+    searchInput.setAttribute("aria-expanded", "false");
+    resultsContainer.scrollTop = 0;
+    searchCount.parentElement.hidden = true;
 
-    if (!query) {
-      resultsContainer.innerHTML = '<div class="search-empty">Tapez pour rechercher un film, une série, un jeu ou un outil.</div>';
+    if (indexStatus !== "ready") {
+      const status = document.createElement("div");
+      status.className = "search-empty";
+      status.setAttribute("role", "status");
+      status.textContent = indexStatus === "error"
+        ? "Recherche indisponible. Ferme puis rouvre la recherche pour réessayer."
+        : "Chargement de la recherche…";
+      resultsContainer.replaceChildren(status);
       return;
     }
 
-    const normalizedQuery = normalizeText(query);
-    const compactQuery = normalizedQuery.replace(/\s+/g, "");
-    const isTierListQuery = compactQuery === "tierlist";
-    const matchesQuery = (value) => {
-      const normalizedValue = normalizeText(value);
-      return normalizedValue.includes(normalizedQuery) ||
-        normalizedValue.replace(/\s+/g, "").includes(compactQuery);
-    };
-
-    const filtered = articlesIndex
-      .filter((a) => {
-        if (!a || typeof a.title !== "string") return false;
-        const titleMatch = matchesQuery(a.title);
-        const typeMatch = a.type && matchesQuery(a.type);
-        const descMatch = a.description && matchesQuery(a.description);
-        return titleMatch || typeMatch || descMatch;
-      })
-      .sort((a, b) => isTierListQuery ? Number(b.type === "Tier list") - Number(a.type === "Tier list") : 0)
-      .slice(0, isTierListQuery ? 15 : 10);
-
-    if (filtered.length === 0) {
-      resultsContainer.innerHTML = '<div class="search-empty">Aucun résultat pour cette recherche.</div>';
+    const category = categoryFilter.value;
+    const minScore = ratingFilter.value === "" ? null : Number(ratingFilter.value);
+    if (!query && !category && minScore === null) {
+      resultsContainer.innerHTML = '<div class="search-empty">Saisis un titre ou choisis un filtre.</div>';
       return;
     }
 
+    const term = normalizeText(query).replace(/\s+/g, "");
+    const filtered = articlesIndex.filter(article => {
+      if (category && article.category !== category && article.type !== category) return false;
+      if (minScore !== null && (article.ratingValue === null || article.ratingValue < minScore)) return false;
+      return !term || article.terms.some(text => text.includes(term));
+    });
+    if (term === "tierlist") {
+      filtered.sort((a, b) => Number(b.type === "Tier list") - Number(a.type === "Tier list"));
+    }
+
+    searchCount.parentElement.hidden = false;
+    searchCount.textContent = `${filtered.length} résultat${filtered.length > 1 ? "s" : ""}`;
+    if (!filtered.length) {
+      resultsContainer.innerHTML = '<div class="search-empty">Aucun résultat. Essaie un autre titre ou modifie les filtres.</div>';
+      return;
+    }
+
+    searchInput.setAttribute("aria-expanded", "true");
     resultsContainer.innerHTML = filtered
       .map((a, idx) => {
         const url = typeof a.url === "string" ? a.url : "#";
         const imgSrc = getImageSrc(a.image);
         return `
-          <a href="${escapeHTML(url)}" class="search-link" role="option" aria-selected="false" data-idx="${idx}">
+          <a href="${escapeHTML(url)}" class="search-link" role="option" id="search-option-${idx}" tabindex="-1" aria-selected="false" data-idx="${idx}">
             <div class="search-item">
-              <div class="search-thumb">${imgSrc ? `<img src="${escapeHTML(imgSrc)}" alt=""${a.type === "Tier list" && a.posterTitle ? ` data-tier-poster="${idx}"` : ""}>` : ""}</div>
+              <div class="search-thumb">${imgSrc ? `<img loading="lazy" decoding="async" src="${escapeHTML(imgSrc)}" alt=""${a.type === "Tier list" && a.posterTitle ? ` data-tier-poster="${idx}"` : ""}>` : ""}</div>
               <div class="search-text">
                 <div class="search-title">${escapeHTML(a.title || "Sans titre")}</div>
-                <div class="search-meta">${escapeHTML(a.type || "")}${a.rating ? ` · ${escapeHTML(a.rating)}` : ""}</div>
+                <div class="search-meta">${escapeHTML(a.categoryName || "")}${a.rating ? ` · ${escapeHTML(a.rating)}` : ""}</div>
               </div>
             </div>
           </a>
@@ -572,7 +655,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!searchOverlay) return;
     if (notifPanelOpen) closePanel();
     searchOverlayOpen = true;
+    if (indexStatus === "error") loadSearchIndex();
     searchOverlay.classList.add("open");
+    searchOverlay.showModal();
     searchOpenBtn?.setAttribute("aria-expanded", "true");
     document.body.classList.add("nav-locked");
     renderSearchResults(searchInput ? searchInput.value.trim() : "");
@@ -583,6 +668,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!searchOverlay) return;
     searchOverlayOpen = false;
     searchOverlay.classList.remove("open");
+    searchOverlay.close();
+    searchInput?.setAttribute("aria-expanded", "false");
     searchOpenBtn?.setAttribute("aria-expanded", "false");
     document.body.classList.remove("nav-locked");
     searchOpenBtn?.focus();
@@ -595,9 +682,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     searchCloseBtn?.addEventListener("click", closeSearch);
     searchBackdrop?.addEventListener("click", closeSearch);
+    searchOverlay.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeSearch();
+    });
 
-    searchInput.addEventListener("input", () => {
+    function refreshSearch() {
       renderSearchResults(searchInput.value.trim());
+    }
+    searchInput.addEventListener("input", refreshSearch);
+    categoryFilter.addEventListener("change", () => {
+      syncRatingFilter();
+      refreshSearch();
+    });
+    ratingFilter.addEventListener("change", refreshSearch);
+    clearSearch.addEventListener("click", () => {
+      searchInput.value = categoryFilter.value = ratingFilter.value = "";
+      syncRatingFilter();
+      refreshSearch();
+      searchInput.focus();
     });
 
     searchInput.addEventListener("keydown", (e) => {
@@ -610,7 +713,9 @@ document.addEventListener("DOMContentLoaded", () => {
         updateActiveSearchResult();
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        activeSearchIndex = (activeSearchIndex - 1 + items.length) % items.length;
+        activeSearchIndex = activeSearchIndex < 0
+          ? items.length - 1
+          : (activeSearchIndex - 1 + items.length) % items.length;
         updateActiveSearchResult();
       } else if (e.key === "Enter" && activeSearchIndex >= 0 && items[activeSearchIndex]) {
         e.preventDefault();
@@ -619,15 +724,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.addEventListener("keydown", (e) => {
+      if (document.querySelector("dialog[open]")) return;
       const tag = document.activeElement?.tagName;
       const isTyping = tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable;
 
       if ((e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && !isTyping && !searchOverlayOpen) {
         e.preventDefault();
         openSearch();
-      }
-      if (e.key === "Escape" && searchOverlayOpen) {
-        closeSearch();
       }
     });
   }
