@@ -90,7 +90,7 @@
       const classes = ['cal-day'];
       if (r) classes.push('has-entry');
       if (r && !visible) classes.push('is-filtered');
-      const today = iso === new Date().toISOString().slice(0,10);
+      const today = iso === isoDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
       if (today) classes.push('is-today');
 
       const dots = r ? KEYS.map(k => {
@@ -161,8 +161,8 @@
       <div class="calendar-detail" id="calendar-detail" aria-live="polite"></div>
     `;
 
-    root.querySelector('#cal-prev').addEventListener('click', () => { cursor.setMonth(cursor.getMonth() - 1); render(); });
-    root.querySelector('#cal-next').addEventListener('click', () => { cursor.setMonth(cursor.getMonth() + 1); render(); });
+    root.querySelector('#cal-prev').addEventListener('click', () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); render(); });
+    root.querySelector('#cal-next').addEventListener('click', () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); render(); });
     root.querySelector('#cal-today').addEventListener('click', () => { cursor = new Date(); render(); });
     root.querySelectorAll('.cal-filter').forEach(btn => btn.addEventListener('click', () => {
       filter = btn.dataset.filter;
@@ -327,6 +327,7 @@
   }
 
   window.SpideyCalendar = {
+    jumpTo,
     init(data) {
       rows = Array.isArray(data) ? data : [];
       identIndex = buildIdentIndex();

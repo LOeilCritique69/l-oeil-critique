@@ -18,9 +18,10 @@ const loaderStatus = document.getElementById('loader-status');
 function setProgress(pct, label) { loaderBar.style.width = pct + '%'; if (label) loaderStatus.textContent = label; }
 function hideLoader() {
   const screen = document.getElementById('loading-screen');
+  if (!screen) return;
   screen.classList.add('hidden');
   document.getElementById('app-wrapper').classList.add('visible');
-  setTimeout(() => screen.remove(), 700);
+  // Garder le DOM disponible pour les nouvelles tentatives.
 }
 
 // ============================================================
@@ -72,12 +73,12 @@ function renderTodayHero(rows) {
   cardsRow.innerHTML = '';
   const label = document.getElementById('today-day-label');
   const today = todayISO();
-  const entry = rows.find(r => r.date === today);
+  const entry = rows.find(r => r.date === today) || rows[0];
   const hero = document.getElementById('today-hero');
 
   if (!entry) { hero.style.display = 'none'; return; }
   hero.style.display = '';
-  label.textContent = `Jour ${entry.day}`;
+  label.textContent = `Jour ${entry.day}${entry.date !== today ? " · Dernier rapport " + entry.date : ""}`;
 
   CHAR_KEYS.forEach(key => {
     const c = entry.chars[key];
@@ -191,7 +192,13 @@ function renderDashboard(rows) {
       if (!c) continue;
       if (c.result === true) streak++; else break;
     }
-    bestOfAll = Math.max(bestOfAll, streak);
+    let historical = 0, run = 0, previous = null;
+    for (const r of [...rows].sort((a,b) => a.date.localeCompare(b.date))) {
+      const consecutive = previous && (Date.parse(r.date) - Date.parse(previous) === 86400000);
+      run = r.chars[key]?.result === true ? (consecutive ? run + 1 : 1) : 0;
+      historical = Math.max(historical, run); previous = r.date;
+    }
+    bestOfAll = Math.max(bestOfAll, historical);
     const rate = played ? Math.round(wins/played*100) : 0;
 
     const line = document.createElement('div');
@@ -601,7 +608,11 @@ initDisclaimer();
 // listeners dupliqués à chaque clic sur "Réessayer".
 initDbControls();
 
+let initializing = false;
 async function init() {
+  if (initializing) return;
+  initializing = true;
+  try {
   const rows = await loadDatabase();
   allRows = rows;
   renderTodayHero(rows);
@@ -612,10 +623,12 @@ async function init() {
   // les données prêtes. Sûr à rappeler à chaque clic sur "Réessayer" :
   // init() reconstruit son propre skeleton DOM à chaque appel.
   if (window.SpideyCalendar) SpideyCalendar.init(rows);
+  if (window.SpideyStats) SpideyStats.init(rows);
   setProgress(96, 'Graphiques…');
   try { renderMainChart('tom'); } catch (e) { console.error('Chart.js indisponible :', e); }
   setProgress(100, 'Dossier prêt.');
   setTimeout(() => { hideLoader(); triggerVictory(rows); }, 450);
+  } finally { initializing = false; }
 }
 
 document.getElementById('load-error-retry').addEventListener('click', () => {

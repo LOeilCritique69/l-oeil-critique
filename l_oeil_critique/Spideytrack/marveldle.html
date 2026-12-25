@@ -121,7 +121,7 @@
 <!-- =====================================================
          RAPPORT DU JOUR
     ====================================================== -->
-<section aria-label="Rapport du jour" class="today-hero" id="today-hero">
+<nav class="st-nav" aria-label="Navigation SpideyTrack"><a href="#today-hero">Rapport</a><a href="#dashboard">Statistiques</a><a href="#observatoire">Observatoire</a><a href="#db-wrap">Archives</a></nav><section aria-label="Rapport du jour" class="today-hero" id="today-hero">
 <div class="today-heading">
 <div class="case-stamp">
 <span aria-hidden="true" class="case-stamp-dot"></span>
@@ -288,7 +288,7 @@
 </div>
 <div id="calendar-wrap"></div>
 </section>
-</main>
+<section id="observatoire" class="section-block st-observatory" aria-label="Observatoire statistique"><h2 class="section-label">Observatoire SpideyTrack</h2><div id="st-stats"></div></section></main>
 <!-- =======================================================
        FOOTER
   ======================================================== -->
@@ -402,6 +402,7 @@
     </button>
 </div>
 </div>
+<script defer src="stats.js"></script>
 <script defer="" src="marveldle.js"></script>
 <script defer="" src="calendar.js"></script>
 <script defer="" src="/l_oeil_critique/assets/js/main.js"></script>

@@ -60,6 +60,7 @@ import logging
 import logging.handlers
 import os
 import random
+import shutil
 import sys
 import time
 import traceback
@@ -223,7 +224,7 @@ def load_database() -> dict:
     with open(DATABASE_FILE, "r", encoding="utf-8") as f:
         raw = f.read().strip()
         if not raw:
-            return {"meta": {"version": 2}, "days": {}}
+            raise ValueError("database.json vide")
         try:
             db = json.loads(raw)
         except json.JSONDecodeError:
@@ -543,25 +544,21 @@ def main() -> int:
         log.error("🚫 database.json invalide — abandon sans rien écraser.")
         return 1
 
-    # ── 1. Garde-fou "déjà joué aujourd'hui" ────────────────────────────
-    if not args.force and state.get("last_run_date") == today_iso:
-        log.info("✅ Script déjà lancé aujourd'hui (%s). Rien à faire.", today_iso)
+    # Une date correspond à un seul identifiant. Ne jamais rejouer une archive avec le jeu live.
+    matches = [int(k) for k, v in db["days"].items() if v.get("date") == today_iso]
+    if len(matches) > 1:
+        log.error("Date dupliquée : intervention manuelle requise.")
+        return 1
+    day = matches[0] if matches else expected_next_day(db)
+    if args.day is not None and args.day != day:
+        log.error("Jour incompatible avec la date live : utiliser backfill.py pour les archives.")
+        return 1
+    existing = db["days"].get(str(day), {}).get("chars", {})
+    chars_result = dict(existing)
+    characters = [c for c in CHARACTERS if (not args.only or c.key == args.only) and not existing.get(c.key)]
+    if not characters:
+        log.info("Aucun résultat manquant pour la sélection.")
         return 0
-
-    # ── 2. Vérification / auto-correction du jour ───────────────────────
-    day_forced = args.day is not None
-    day = args.day if day_forced else reconcile_day(state, db)
-    log.info("🎯 Jour à jouer : %s", day)
-
-    if str(day) in db.get("days", {}) and not day_forced:
-        log.warning("⚠️  Le jour %s est déjà dans database.json — on avance sans rejouer.", day)
-        if not args.dry_run:
-            state["current_day"] = day + 1
-            state["last_run_date"] = today_iso
-            save_state(state)
-        return 0
-
-    characters = [CHARACTERS_BY_KEY[args.only]] if args.only else list(CHARACTERS)
 
     if args.dry_run:
         log.info("🧪 --dry-run : aucun run réel, aucune écriture.")
@@ -570,7 +567,6 @@ def main() -> int:
         return 0
 
     # ── 3. Jouer chaque personnage ───────────────────────────────────────
-    chars_result: dict[str, Optional[dict]] = {}
     any_success = False
     for char in characters:
         log.info("%s", "═" * 55)
@@ -598,7 +594,7 @@ def main() -> int:
         else:
             log.error("  🚫 Abandon pour %s après %s tentatives : %s",
                       char.label, MAX_RETRIES, result.error)
-            chars_result[char.key] = None
+            chars_result.setdefault(char.key, None)
 
     if not any_success:
         log.error("🚫 Aucun personnage n'a pu être joué — rien n'est écrit, state.json inchangé.")
@@ -607,6 +603,9 @@ def main() -> int:
     # ── 4. Écriture database.json ────────────────────────────────────────
     db.setdefault("days", {})[str(day)] = {"date": today_iso, "chars": chars_result}
     try:
+        if os.path.exists(DATABASE_FILE):
+            os.makedirs(LOG_DIR, exist_ok=True)
+            shutil.copy2(DATABASE_FILE, os.path.join(LOG_DIR, "database.json.bak"))
         save_database(db)
     except ValueError as e:
         log.error("🚫 Écriture refusée, database.json serait invalide : %s", e)
@@ -625,8 +624,10 @@ def main() -> int:
     log.info("✅ database.json vérifié : jour %s bien enregistré.", day)
 
     # ── 6. Avancer l'état (seulement si tout est vérifié) ────────────────
-    state["current_day"] = day + 1
-    state["last_run_date"] = today_iso
+    complete = all(entry["chars"].get(c.key) for c in CHARACTERS)
+    state["current_day"] = expected_next_day(reloaded) if complete else day
+    if complete:
+        state["last_run_date"] = today_iso
     save_state(state)
     log.info("📅 Prochain jour : %s", day + 1)
 
@@ -657,7 +658,7 @@ def main() -> int:
                   char.label, wins, total, rate, streak, flame)
 
     log.info("🏁 Terminé.")
-    return 0
+    return 0 if complete else 1
 
 
 if __name__ == "__main__":
