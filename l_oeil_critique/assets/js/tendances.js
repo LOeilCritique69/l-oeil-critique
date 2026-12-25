@@ -35,7 +35,8 @@
     if (!href) return null;
 
     const img = node.querySelector("img");
-    const src = img ? toAbsolutePath(img.getAttribute("src"), baseUrl) : null;
+    const small = img?.getAttribute("srcset")?.match(/(?:^|,)\s*(\S+)\s+640w\b/);
+    const src = img ? toAbsolutePath(small?.[1] || img.getAttribute("src"), baseUrl) : null;
     const alt = img ? img.getAttribute("alt") || "" : "";
 
     const titleEl = node.querySelector("h1, h2, h3");
