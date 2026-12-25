@@ -15,7 +15,7 @@ const START_TIME = 20;
 
 // Cache local de la liste de films : évite de refaire ~144 requêtes TMDB
 // à CHAQUE visite. Durée de vie du cache : 12h.
-const CACHE_KEY = 'cinaguess_movies_cache_v1';
+const CACHE_KEY = 'cinaguess_movies_cache_v2';
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 // Debounce de l'autocomplete (ms) : évite de refiltrer sur chaque frappe.
@@ -85,6 +85,12 @@ const streakBanner = $('streakBanner');
 // ============================================================
 // LOADING (avec cache localStorage)
 // ============================================================
+function isPlayableMovie(movie) {
+  return movie && Number.isInteger(movie.id) && movie.poster_path &&
+    typeof movie.title === 'string' && movie.title.trim() &&
+    typeof movie.overview === 'string' && movie.overview.trim();
+}
+
 function readMovieCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -92,7 +98,7 @@ function readMovieCache() {
     const parsed = JSON.parse(raw);
     if (!parsed || !Array.isArray(parsed.movies) || !parsed.savedAt) return null;
     if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null; // expiré
-    return parsed.movies;
+    return parsed.movies.filter(isPlayableMovie);
   } catch {
     return null;
   }
@@ -110,6 +116,8 @@ async function loadMovies() {
   $('loadingBox').style.display = 'block';
   $('startBtn').disabled = true;
   $('startBtn').style.opacity = '0.4';
+  $('loadText').textContent = 'Chargement de la cinémathèque…';
+  $('loadBar').style.width = '0%';
 
   const cached = readMovieCache();
   if (cached && cached.length > 0) {
@@ -129,7 +137,7 @@ async function loadMovies() {
 async function fetchMoviesFromTMDB() {
   const genreIds = Object.keys(GENRES);
   const pages = 8; // 8 pages × 20 films × 18 genres ≈ 2880 films
-  totalToLoad = genreIds.length * pages;
+  totalToLoad = genreIds.length * pages + 1;
   loadedCount = 0;
 
   const seen = new Set();
@@ -138,53 +146,58 @@ async function fetchMoviesFromTMDB() {
   const tasks = [];
   for (const gId of genreIds) {
     for (let p = 1; p <= pages; p++) {
-      tasks.push({ gId, p });
+      tasks.push({ path: "discover/movie", params: {
+        sort_by: "popularity.desc", with_genres: gId, page: p, "vote_count.gte": 50,
+      }});
     }
   }
 
-  // Fetch in parallel batches of 20
-  const BATCH = 20;
-  for (let i = 0; i < tasks.length; i += BATCH) {
-    const batch = tasks.slice(i, i + BATCH);
-    await Promise.all(batch.map(async ({ gId, p }) => {
+  tasks.push({ path: "trending/movie/week", params: {} });
+  const BATCH = 6;
+  let failed = false;
+  let unavailable = false;
+  for (let i = 0; i < tasks.length && !unavailable; i += BATCH) {
+    await Promise.all(tasks.slice(i, i + BATCH).map(async ({ path, params }) => {
       try {
-        const r = await fetch(tmdbUrl("discover/movie", {
-          language: "fr-FR", sort_by: "popularity.desc", with_genres: gId, page: p, "vote_count.gte": 50,
-        }));
-        if (r.ok) {
-          const d = await r.json();
-          for (const m of d.results) {
-            if (m.poster_path && m.overview && m.title && !seen.has(m.id)) {
-              seen.add(m.id);
-              results.push({ ...m, genre_main: gId });
-            }
-          }
+        const response = await fetch(tmdbUrl(path, { language: "fr-FR", ...params }), {
+          signal: AbortSignal.timeout?.(10000),
+        });
+        if (!response.ok) {
+          failed = true;
+          if ([401, 403, 404, 429].includes(response.status) || response.status >= 500) unavailable = true;
+          return;
         }
-      } catch {}
-      loadedCount++;
-      updateLoadBar();
+        const data = await response.json();
+        if (!Array.isArray(data?.results)) throw new Error('Réponse TMDB invalide');
+        for (const m of data.results) {
+          if (!isPlayableMovie(m) || seen.has(m.id)) continue;
+          seen.add(m.id);
+          results.push({ ...m, genre_main: params.with_genres ?? m.genre_ids?.[0] ?? 28 });
+        }
+      } catch {
+        failed = true;
+        unavailable = true;
+      } finally {
+        loadedCount++;
+        updateLoadBar();
+      }
     }));
   }
 
-  // Add trending
-  try {
-    const tr = await fetch(tmdbUrl("trending/movie/week", { language: "fr-FR" }));
-    if (tr.ok) {
-      const td = await tr.json();
-      for (const m of td.results) {
-        if (m.poster_path && m.overview && !seen.has(m.id)) {
-          seen.add(m.id);
-          results.push({ ...m, genre_main: m.genre_ids?.[0] || 28 });
-        }
-      }
-    }
-  } catch {}
+  if (!results.length) {
+    $('loadText').textContent = 'Impossible de charger les films. Réessaie dans un instant.';
+    $('loadBar').style.width = '0%';
+    $('startBtn').disabled = false;
+    $('startBtn').style.opacity = '1';
+    $('startBtn').textContent = 'Réessayer';
+    return;
+  }
 
   allMovies = results;
-  writeMovieCache(results);
-  console.log(`✅ ${allMovies.length} films chargés depuis TMDB (mis en cache 12h)`);
-
-  $('loadText').textContent = `${allMovies.length} films chargés !`;
+  if (!failed) writeMovieCache(results);
+  $('loadText').textContent = failed
+    ? `${results.length} films disponibles (chargement partiel).`
+    : `${results.length} films chargés !`;
   $('loadBar').style.width = '100%';
   $('startBtn').disabled = false;
   $('startBtn').style.opacity = '1';
@@ -210,7 +223,7 @@ function selectDiff(card) {
 // GAME FLOW
 // ============================================================
 function startGame() {
-  if (allMovies.length === 0) return;
+  if (!allMovies.length) return loadMovies();
   const cfg = DIFFICULTIES[diff];
   initialBlur = cfg.blur;
   lives = cfg.lives;
@@ -464,7 +477,11 @@ function revealHint(n) {
     hintLines.push(`Synopsis : ${syn}`);
   }
 
-  hintContent.innerHTML = hintLines.join('<br>');
+  hintContent.replaceChildren();
+  hintLines.forEach((line, i) => {
+    if (i) hintContent.append(document.createElement('br'));
+    hintContent.append(line);
+  });
   hintContent.className = 'hint-content revealed';
 
   $(`hint${n}Btn`).disabled = true;
@@ -511,7 +528,8 @@ function onInputChange() {
 function runAutocomplete() {
   const val = movieInput.value.trim().toLowerCase();
   acIndex = -1;
-
+  acItems = [];
+  acList.replaceChildren();
   if (val.length < 2) { acList.classList.remove('show'); return; }
 
   const matches = allMovies
@@ -522,10 +540,20 @@ function runAutocomplete() {
 
   if (matches.length === 0) { acList.classList.remove('show'); return; }
 
-  acList.innerHTML = matches.map((m, i) => {
-    const hi = m.title.replace(new RegExp(`(${escapeRe(val)})`, 'gi'), '<em>$1</em>');
-    return `<div class="ac-item" data-i="${i}" onclick="selectAc(${i})">${hi}</div>`;
-  }).join('');
+  const highlight = new RegExp(`(${escapeRe(val)})`, 'gi');
+  acItems.forEach((title, i) => {
+    const item = document.createElement('div');
+    item.className = 'ac-item';
+    item.dataset.i = i;
+    item.addEventListener('click', () => selectAc(i));
+    title.split(highlight).forEach((part, index) => {
+      if (index % 2 === 0) return item.append(part);
+      const mark = document.createElement('em');
+      mark.textContent = part;
+      item.append(mark);
+    });
+    acList.append(item);
+  });
 
   acList.classList.add('show');
 }
@@ -628,15 +656,27 @@ function triggerConfetti() {
 // ============================================================
 const LB_KEY = 'cinaguess_lb';
 
+function readScores() {
+  try {
+    const scores = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+    return Array.isArray(scores) ? scores.filter(e =>
+      Number.isFinite(e?.score) && typeof e.diff === 'string' &&
+      Object.hasOwn(DIFFICULTIES, e.diff) && typeof e.date === 'string'
+    ).slice(0, 10) : [];
+  } catch {
+    return [];
+  }
+}
+
 function saveScore() {
-  const lb = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+  const lb = readScores();
   lb.push({ score, diff, date: new Date().toLocaleDateString('fr-FR') });
   lb.sort((a, b) => b.score - a.score);
-  localStorage.setItem(LB_KEY, JSON.stringify(lb.slice(0, 10)));
+  try { localStorage.setItem(LB_KEY, JSON.stringify(lb.slice(0, 10))); } catch { /* Stockage indisponible */ }
 }
 
 function renderLeaderboard() {
-  const lb = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+  const lb = readScores();
   if (!lb.length) { $('lbDisplay').innerHTML = ''; return; }
   const medals = ['🥇','🥈','🥉'];
   $('lbDisplay').innerHTML = `
@@ -645,12 +685,13 @@ function renderLeaderboard() {
       ${lb.map((e, i) => `
         <div class="lb-item">
           <span class="lb-rank${i===0?' first':''}">${medals[i] || (i+1)+'.'}</span>
-          <span>${e.date}</span>
-          <span class="lb-diff ${e.diff}">${DIFFICULTIES[e.diff]?.label || e.diff}</span>
+          <span class="lb-date"></span>
+          <span class="lb-diff ${e.diff}">${DIFFICULTIES[e.diff].label}</span>
           <span class="lb-score">${e.score} pts</span>
         </div>
       `).join('')}
     </div>`;
+  $('lbDisplay').querySelectorAll('.lb-date').forEach((el, i) => { el.textContent = lb[i].date; });
 }
 
 // ============================================================
