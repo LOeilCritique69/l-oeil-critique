@@ -91,7 +91,7 @@ jobs:
       # =========================
       # COMMIT
       # ------------------------------------------------------------------
-      # Seuls les deux fichiers de données modifiés par tweet.py sont ajoutés.
+      # Seuls les fichiers Marveldle sont ajoutés au commit.
       # =========================
       - name: 🔁 Commit & push
         if: steps.changes.outputs.changes == 'true'
@@ -103,9 +103,12 @@ jobs:
 
           DAY=$(python3 -c "import json; print(json.load(open('l_oeil_critique/Spideytrack/marveldle/state.json'))['current_day']-1)")
 
-          git commit -m "🕷️ SpideyTrack — Day $DAY (#${{ github.run_number }})"
+          if ! git diff --cached --quiet; then
+            git commit -m "🕷️ SpideyTrack — Day $DAY (#${GITHUB_RUN_NUMBER})"
+          fi
 
-          git pull --rebase origin main
+          git status --short
+          git pull --rebase --autostash origin main
 
           git push origin main
 
