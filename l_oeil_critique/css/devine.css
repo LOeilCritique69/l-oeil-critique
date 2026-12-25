@@ -103,7 +103,7 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px)}
 .modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:40px;max-width:480px;width:90%;text-align:center;animation:modal-in 0.3s ease}
 @keyframes modal-in{from{opacity:0;transform:scale(0.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.modal-box h2{font-family:var(--font-title);font-size:2.2rem;color:var(--gold);margin-bottom:12px}
+.modal-box :is(h1,h2){font-family:var(--font-title);font-size:2.2rem;color:var(--gold);margin-bottom:12px}
 .modal-box p{color:var(--text2);font-size:0.95rem;margin-bottom:24px;line-height:1.6}
 .modal-score{font-family:var(--font-mono);font-size:3rem;font-weight:700;color:var(--gold);display:block;margin:8px 0 20px}
 .modal-msg{font-size:1rem;color:var(--text);margin-bottom:28px}

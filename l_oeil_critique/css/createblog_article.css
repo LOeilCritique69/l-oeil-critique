@@ -38,11 +38,19 @@ body.article-page .container {
   min-width: 0; /* évite l'overflow dans un grid */
 }
 
+body:not(.article-page) > .container > .main-content {
+  max-width: 880px;
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
 
 /* ========================================================================
    2) EN-TÊTE DE L'ARTICLE
    ======================================================================== */
 .article-title {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   margin: 0 0 var(--space-3);
   font-size: clamp(1.9rem, 4vw, 3rem);
   line-height: 1.1;

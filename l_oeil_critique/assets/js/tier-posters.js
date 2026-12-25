@@ -111,7 +111,13 @@
     img.decoding = 'async';
     img.src = resize(poster, 185);
     img.dataset.full = resize(poster, 600);
-    el.appendChild(img);
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'tier-zoom';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-label', 'Agrandir l’affiche de ' + img.alt);
+    trigger.appendChild(img);
+    el.appendChild(trigger);
   }
 
   function init() {
@@ -133,58 +139,39 @@
 
   /* ---------- Modale d'agrandissement (créée ici, plus besoin de la mettre dans le HTML) ---------- */
   function initModal() {
-    var modal = document.getElementById('lpImageModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'lpImageModal';
-      modal.className = 'lp-modal';
-      modal.setAttribute('role', 'dialog');
-      modal.setAttribute('aria-modal', 'true');
-      modal.setAttribute('aria-hidden', 'true');
-      modal.setAttribute('aria-label', "Agrandissement d'image");
-      modal.tabIndex = -1;
-      modal.innerHTML =
-        '<div class="lp-modal__backdrop" data-close="true"></div>' +
-        '<div class="lp-modal__content" role="document">' +
-        '<img alt="" class="lp-modal__img" id="lpImageModalImg" src="">' +
+    var modal = document.createElement('dialog');
+    modal.id = 'lpImageModal';
+    modal.className = 'lp-modal';
+    modal.setAttribute('aria-labelledby', 'lpImageModalCaption');
+    modal.innerHTML =
+      '<div class="lp-modal__content">' +
+        '<button type="button" class="lp-modal__close" aria-label="Fermer l’affiche" autofocus>✕</button>' +
+        '<img alt="" class="lp-modal__img">' +
         '<div class="lp-modal__caption" id="lpImageModalCaption"></div>' +
-        '</div>';
-      document.body.appendChild(modal);
-    }
-    var modalImg = document.getElementById('lpImageModalImg');
-    var modalCaption = document.getElementById('lpImageModalCaption');
-    var lastTrigger = null;
-
-    function closeModal() {
-      modal.classList.remove('is-active');
-      modal.setAttribute('aria-hidden', 'true');
-      modalImg.removeAttribute('src');
-      modalImg.alt = '';
-      modalCaption.textContent = '';
-      if (lastTrigger && lastTrigger.focus) { lastTrigger.focus(); }
-      lastTrigger = null;
-    }
+      '</div>';
+    document.body.appendChild(modal);
+    var modalImg = modal.querySelector('img');
+    var caption = modal.querySelector('.lp-modal__caption');
+    var lastTrigger;
 
     document.addEventListener('click', function (event) {
-      var trigger = event.target.closest('.tier-item img');
-      if (trigger) {
-        event.preventDefault();
-        lastTrigger = trigger;
-        modalImg.src = trigger.dataset.full || trigger.currentSrc || trigger.src;
-        modalImg.alt = trigger.alt || '';
-        modalCaption.textContent = trigger.alt || '';
-        modal.classList.add('is-active');
-        modal.setAttribute('aria-hidden', 'false');
-        modal.focus();
-        return;
-      }
-      if (event.target.classList.contains('lp-modal__backdrop') || event.target === modal) {
-        closeModal();
-      }
+      var trigger = event.target.closest('.tier-zoom');
+      if (!trigger) return;
+      var img = trigger.querySelector('img');
+      lastTrigger = trigger;
+      modalImg.src = img.dataset.full || img.src;
+      caption.textContent = img.alt;
+      modal.showModal();
     });
 
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && modal.classList.contains('is-active')) closeModal();
+    modal.querySelector('.lp-modal__close').addEventListener('click', function () { modal.close(); });
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) modal.close();
+    });
+    modal.addEventListener('close', function () {
+      modalImg.removeAttribute('src');
+      if (lastTrigger) lastTrigger.focus({ preventScroll: true });
+      lastTrigger = null;
     });
   }
 
