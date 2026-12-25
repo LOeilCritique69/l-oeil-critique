@@ -72,6 +72,18 @@ class TestCatalogue(unittest.TestCase):
         c.add(row("La Passagère","77777777777",tmdb_id=45))
         self.assertEqual(len(c.items),2)
 
+    def test_franchise_aliases(self):
+        c = Catalogue()
+        for n, title in enumerate(["Sonic 4", "Sonic the Hedgehog 4", "Sonic 3", "Dune Part III", "Dune : Troisième partie"]):
+            c.add(row(title, str(n)*11))
+        self.assertEqual(len(c.items), 3)
+
+    def test_kaamelott_parts(self):
+        c = Catalogue()
+        for n, title in enumerate(["KAAMELOTT – DEUXIEME VOLET", "Kaamelott - Deuxième Volet Partie 2", "Kaamelott - Deuxième Volet Partie 1"]):
+            c.add(row(title, str(n)*11))
+        self.assertEqual(len(c.items), 3)
+
     def test_conflict(self):
         c=Catalogue()
         c.add(row())

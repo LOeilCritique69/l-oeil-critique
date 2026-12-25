@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 import requests
 from bs4 import BeautifulSoup
 from ba_catalogue import (CINEMA, DAY, MONTH, SERIES, UNKNOWN, base, clean, fr_date, make_item,
-                          norm, parse_day, season, today, video_url, youtube_id)
+                          norm, parse_day, season, today, video_url, youtube_id, work_key)
 from ba_cinema import audio_label
 
 log = logging.getLogger(__name__)
@@ -263,7 +263,7 @@ def select_videos(videos, since):
 def resolve_search(row, results):
     exact = []
     for r in results:
-        if base(row["title"]) not in {base(r.get(k) or "") for k in ("title", "name", "original_title", "original_name")}:
+        if work_key(row["title"]) not in {work_key(r.get(k) or "") for k in ("title", "name", "original_title", "original_name")}:
             continue
         d = parse_day(r.get("release_date") or r.get("first_air_date"))
         ref = parse_day(row.get("release_iso"))

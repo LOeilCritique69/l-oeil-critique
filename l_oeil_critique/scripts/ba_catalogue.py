@@ -3,7 +3,6 @@ import html
 import re
 import unicodedata
 from datetime import date, datetime
-from difflib import SequenceMatcher
 from urllib.parse import unquote
 
 MONTHS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
@@ -130,16 +129,35 @@ def prepare(item):
     return i
 
 
+# Clés de franchise explicites : ne jamais supprimer un numéro de suite.
+def work_key(title):
+    t = base(title)
+    t = re.sub(r"\bsonic the hedgehog\b", "sonic", t)
+    if re.fullmatch(r"dune (?:part|partie)?\s*(?:iii|3|troisieme partie)", t):
+        return "dune 3"
+    if re.fullmatch(r"dune (?:part|partie)?\s*(?:ii|2|deuxieme partie)", t):
+        return "dune 2"
+    t = re.sub(r"\bkaamelott (?:deuxieme|2e|2eme|second) volet\b", "kaamelott volet 2", t)
+    return t
+
+
+def conflicting_ids(a, b):
+    return any(a.get(k) and b.get(k) and str(a[k]) != str(b[k])
+               for k in ("tmdb_id", "allocine_id"))
+
+
 def names(item):
-    return {base(x) for x in [item["title"], *item.get("aliases", [])] if base(x)}
+    return {work_key(x) for x in [item["title"], *item.get("aliases", [])] if work_key(x)}
 
 
 def compatible(a, b):
     if a["kind"] != b["kind"] or season(a["title"]) != season(b["title"]):
         return False
+    if conflicting_ids(a, b):
+        return False
     for field in ("tmdb_id", "allocine_id"):
         if a.get(field) and b.get(field):
-            return str(a[field]) == str(b[field])
+            return True
     if not names(a) & names(b):
         return False
     da, db = (parse_day(x.get("release_iso")) for x in (a, b))
@@ -226,6 +244,8 @@ class Catalogue:
         target = target or next((self.by_identity[k] for k in keys if k in self.by_identity), None)
         if not target:
             target = next((it for name in sorted(names(i)) for it in self.by_name.get(name, []) if compatible(it, i)), None)
+        if target and (conflicting_ids(target, i) or target["kind"] != i["kind"] or season(target["title"]) != season(i["title"])):
+            target = None
         if target:
             self.merged += 1
             merge(target, i)
@@ -245,10 +265,10 @@ class Catalogue:
 
 def possible_match(a, b):
     """Comparaison prudente réservée à la file. Ne fusionne jamais les fiches approximatives."""
-    if a["kind"] != b["kind"]:
+    if a["kind"] != b["kind"] or conflicting_ids(a, b):
         return False
     sa, sb = season(a["title"]), season(b["title"])
-    if sa and sb and sa != sb:
+    if sa != sb:
         return False
     if a.get("tmdb_id") and a["tmdb_id"] == b.get("tmdb_id"):
         return True
@@ -256,8 +276,7 @@ def possible_match(a, b):
         for y in names(b):
             if x == y or x.replace(" ", "") == y.replace(" ", ""):
                 return True
-            if re.findall(r"\d+", x) == re.findall(r"\d+", y) and min(len(x), len(y)) >= 8 and SequenceMatcher(None, x, y).ratio() >= .91:
-                return True
+
     return False
 
 
