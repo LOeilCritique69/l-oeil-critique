@@ -41,7 +41,7 @@ function validParam(name, value) {
   if (name === "region") return /^[A-Z]{2}$/.test(value);
   if (name === "sort_by") return value === "popularity.desc";
   if (name === "vote_count.gte") return /^\d{1,4}$/.test(value);
-  if (name === "with_genres") return /^\d{1,3}(?:,\d{1,3})*$/.test(value);
+  if (name === "with_genres") return /^[1-9]\d{0,4}(?:,[1-9]\d{0,4})*$/.test(value);
   if (name === "year") return /^\d{4}$/.test(value);
   return name === "query" && value.trim().length > 0;
 }
@@ -79,7 +79,7 @@ exports.handler = async (event) => {
     const body = await response.text();
     return {
       statusCode: response.status,
-      headers: { ...CORS_HEADERS, "Cache-Control": "public, max-age=300" },
+      headers: { ...CORS_HEADERS, "Cache-Control": response.ok ? "public, max-age=300" : "no-store" },
       body,
     };
   } catch {
