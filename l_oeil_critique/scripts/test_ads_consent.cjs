@@ -91,7 +91,10 @@ function page({pathname = '/l_oeil_critique/pages/critique-films.html',
       win.__tcfapi = tcf;
       win.googlefc.showRevocationMessage = () => { reopened++; };
       scripts[0]?.onload();
-      for (const item of win.googlefc.callbackQueue) item.CONSENT_API_READY();
+      for (const item of win.googlefc.callbackQueue) {
+        item.CONSENT_API_READY?.();
+        item.CONSENT_DATA_READY?.();
+      }
       assert.equal(subscriptions, 1);
     },
     emit: (data, ok = true) => onConsent(data, ok),
@@ -257,6 +260,19 @@ test('URL Netlify, encadré sans appel AdSense et sans lien vers soi', () => {
     assert.equal(p.ads.length, 0);
     assert.notEqual(p.boxes[0].children[1].href.slice(0,-5), pathname.replace(/\/$/,'').replace(/\.html$/,''));
   }
+});
+
+test('préférences accessibles si la fonction de retrait arrive après le signal TCF', () => {
+  const p = page({existing:true});
+  p.emit(consent({eventStatus:'tcloaded'}));
+  assert.equal(p.footer.children.length, 1);
+  assert.equal(p.footer.children[0].textContent, 'Préférences publicitaires');
+  p.ready();
+  assert.equal(p.footer.children.length, 1);
+  p.footer.children[0].click();
+  assert.equal(p.reopened, 1);
+  assert.equal(p.win.ocAdsConsent, false);
+  assert.equal(p.local, 1);
 });
 
 test('un refus ne laisse ni publicité externe ni observateur actif', () => {
