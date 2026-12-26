@@ -1,3 +1,4 @@
+/* L’Œil Critique — Édition 2027 / refonte visuelle compatible */
 /* ============================================================================
    L'ŒIL CRITIQUE — list-pages.css · v5 (réécriture, thème "Salle noire")
    Pages de liste : hub Critiques, Critiques Films/Séries, index Tier Lists,
@@ -24,26 +25,26 @@
    1) TOKENS
    ============================================================================ */
 :root {
-  --lp-gold: var(--brass, #d4a949);
-  --lp-gold-light: var(--brass-light, #ecc875);
+  --lp-gold: var(--brass, #d9b36b);
+  --lp-gold-light: var(--brass-light, #f1d49a);
   --lp-gold-deep: #a8873a;
-  --lp-gold-soft: rgba(212, 169, 73, 0.18);
-  --lp-gold-border: var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
-  --lp-velvet: var(--velvet, #c23a43);
+  --lp-gold-soft: rgba(217, 179, 107, 0.18);
+  --lp-gold-border: var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
+  --lp-velvet: var(--velvet, #d04e57);
   --lp-velvet-deep: var(--velvet-dark, #9b2c34);
   --lp-steel: #4a4e63;
   --lp-bronze: #6b6355;
   --lp-success: #4fae7c;
 
-  --lp-bg: var(--ink, #0d0e12);
-  --lp-bg-card: var(--ink-2, #16181f);
-  --lp-bg-card-hover: var(--ink-3, #1f222b);
+  --lp-bg: var(--ink, #101114);
+  --lp-bg-card: var(--ink-2, #191b20);
+  --lp-bg-card-hover: var(--ink-3, #24272e);
   --lp-bg-missing: #25272f;              /* affiche introuvable */
-  --lp-line-faint: rgba(242, 237, 226, 0.06);
+  --lp-line-faint: rgba(245, 242, 235, 0.06);
 
-  --lp-text: var(--paper, #f2ede2);
-  --lp-text-dim: rgba(242, 237, 226, 0.65);
-  --lp-text-faint: rgba(242, 237, 226, 0.3);
+  --lp-text: var(--paper, #f5f2eb);
+  --lp-text-dim: rgba(245, 242, 235, 0.65);
+  --lp-text-faint: rgba(245, 242, 235, 0.3);
   --lp-on-gold: #10121a;                 /* texte sur plaque laiton */
 
   --lp-font-title: var(--font-display, 'Fraunces', Georgia, serif);
@@ -71,7 +72,7 @@
 body.lp-page {
   background-color: var(--lp-bg);
   background-image:
-    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(212, 169, 73, 0.08), transparent 65%),
+    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(217, 179, 107, 0.08), transparent 65%),
     url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   background-attachment: fixed, fixed;
 }
@@ -105,7 +106,7 @@ body.lp-page > main:has(> .list-page-header:first-child) { padding-top: 0; }
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--lp-gold);
-  text-shadow: 0 0 24px rgba(212, 169, 73, 0.25);
+  text-shadow: 0 0 24px rgba(217, 179, 107, 0.25);
 }
 
 .list-page-header__subtitle { max-width: 640px; margin: 0 auto; color: var(--lp-text-dim); }
@@ -440,7 +441,7 @@ body:has(.lp-modal[open]) { overflow: hidden; }
 
 .changelog-tag--ajout { color: var(--lp-success); background: rgba(79, 174, 124, 0.14); }
 .changelog-tag--refonte { color: var(--lp-gold); background: var(--lp-gold-soft); }
-.changelog-tag--fix { color: var(--velvet-light, #e07a80); background: rgba(194, 58, 67, 0.16); }
+.changelog-tag--fix { color: var(--velvet-light, #ef9399); background: rgba(208, 78, 87, 0.16); }
 
 /* ============================================================================
    10) NOTIFICATIONS — page dédiée
@@ -539,3 +540,11 @@ a.notif-page__item.is-unread .notif-page__dot { opacity: 1; }
   .tierlist-card:hover,
   a.notif-page__item:hover { transform: none; }
 }
+
+/* Édition 2027 — composition et finitions */
+ body.lp-page { background-image: none; }
+.list-page-header { padding: clamp(1.5rem,4vw,3rem) 1rem; }
+.list-page-header__title { letter-spacing: -.035em; text-transform: none; }
+.tierlist-card { border-radius: 14px; overflow: hidden; }
+.tier-row { border-radius: 10px; overflow: hidden; }
+.lp-modal__content { border-radius: 14px; }

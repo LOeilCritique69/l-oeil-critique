@@ -1,3 +1,4 @@
+/* L’Œil Critique — Édition 2027 / refonte visuelle compatible */
 /* ========================================================================
    createblog_article.css — L'Œil Critique · v5 (réécriture, thème "Salle noire")
    CSS des pages articles (critiques films, séries, actualités)
@@ -171,7 +172,7 @@ body:not(.article-page) > .container > .main-content {
 .spoiler-warning {
   margin-bottom: var(--space-8);
   padding: var(--space-4) var(--space-5);
-  background: rgba(212, 169, 73, 0.08);
+  background: rgba(217, 179, 107, 0.08);
   border-left: 4px solid var(--brass);
   border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
 }
@@ -488,7 +489,7 @@ body:not(.article-page) > .container > .main-content {
 /* Lavis translucide : le texte hérité reste lisible */
 .article-highlight {
   padding: 0 var(--space-1);
-  background: linear-gradient(120deg, rgba(194, 58, 67, 0.3) 0%, transparent 100%);
+  background: linear-gradient(120deg, rgba(208, 78, 87, 0.3) 0%, transparent 100%);
   border-radius: 3px;
 }
 
@@ -534,3 +535,14 @@ body:not(.article-page) > .container > .main-content {
   .note p,
   .note strong { color: #000 !important; }
 }
+
+/* Édition 2027 — composition et finitions */
+ .article-title { text-transform: none; letter-spacing: -.035em; font-size: clamp(2rem,4.5vw,3.5rem); }
+.article-meta { flex-wrap: wrap; border-bottom-width: 1px; }
+.critique p { max-width: 72ch; line-height: 1.85; }
+.critique h2 { font-size: clamp(1.5rem,3vw,2.1rem); }
+.critique h2::before { display: none; }
+.article-infos, .sidebar-block { border-radius: 14px; }
+.note { background: var(--ink-2); color: var(--paper); border: 1px solid var(--line-on-ink-strong); border-left: 4px solid var(--brass); border-radius: 12px; }
+.note h3, .note p, .note strong { color: var(--paper); }
+.note::after { color: var(--brass); opacity: .13; pointer-events: none; }

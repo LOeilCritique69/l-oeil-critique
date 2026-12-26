@@ -1,3 +1,4 @@
+/* L’Œil Critique — Édition 2027 / refonte visuelle compatible */
 /* ============================================================================
    L'ŒIL CRITIQUE — ARTICLE + SIDEBAR — "Table lumineuse" (v5, réécriture)
    ----------------------------------------------------------------------------
@@ -309,14 +310,14 @@
   position: absolute;
   top: -8px; left: 24px;
   width: 26px; height: 12px;
-  background: rgba(212, 169, 73, 0.55);
+  background: rgba(217, 179, 107, 0.55);
   transform: rotate(-4deg);
 }
 
 .spoiler-warning {
   margin-bottom: var(--space-6);
   padding: var(--space-4);
-  background: rgba(212, 169, 73, 0.08);
+  background: rgba(217, 179, 107, 0.08);
   border: 1px dashed var(--line-on-paper-strong);
   border-left: 3px solid var(--brass);
   font-family: var(--font-mono);
@@ -330,7 +331,7 @@
 .note-importante {
   margin: var(--space-6) 0;
   padding: var(--space-4) var(--space-5);
-  background: rgba(194, 58, 67, 0.1);
+  background: rgba(208, 78, 87, 0.1);
   border-left: 3px solid var(--velvet);
   font-weight: 600;
   color: var(--text);
@@ -419,7 +420,7 @@
 
 #tendances-list li { border-bottom: 1px solid var(--line-on-ink); transition: background-color 0.2s ease; }
 #tendances-list li:last-child { border-bottom: none; }
-#tendances-list li:hover { background: rgba(212, 169, 73, 0.08); }
+#tendances-list li:hover { background: rgba(217, 179, 107, 0.08); }
 
 /* Miniature "cerclée au crayon gras" */
 #tendances-list a {
@@ -463,7 +464,7 @@
   position: absolute;
   top: -14px; left: 32px;
   width: 54px; height: 22px;
-  background: rgba(212, 169, 73, 0.5);
+  background: rgba(217, 179, 107, 0.5);
   transform: rotate(-3deg);
 }
 
@@ -505,3 +506,35 @@
 @media (prefers-reduced-motion: reduce) {
   .article-layout { animation: none; }
 }
+/* Édition 2027 — composition et finitions */
+ .article-layout { max-width: 1320px; gap: clamp(1rem,3vw,2.5rem); }
+.article-layout .main-content { border-radius: 16px; padding: clamp(1rem,4vw,3rem); }
+.article-layout .main-content::before, .article-layout .main-content::after { display: none; }
+.article-layout .article-title { text-align: left; text-wrap: balance; letter-spacing: -.035em; }
+.article-layout .article-meta { justify-content: flex-start; flex-wrap: wrap; text-align: left; }
+.article-content p { line-height: 1.85; max-width: none; }
+.article-content h2 { font-size: clamp(1.5rem,3vw,2.1rem); }
+.article-content h2::before { display: none; }
+.sidebar .widget, .article-toc, .article-image { border-radius: 12px; }
+
+/* Édition 2027 — lecture éditoriale, correction du contraste */
+.article-layout { max-width: 1200px; gap: clamp(24px, 4vw, 48px); animation: none; }
+.article-layout > .main-content { background: transparent; border: 0; box-shadow: none; padding: clamp(16px, 3vw, 40px); }
+.article-layout > .main-content::before, .article-layout > .main-content::after { display: none; }
+.article-layout > .main-content:only-child { max-width: 920px; margin-inline: auto; width: 100%; }
+.article-content { color: #dedde0; overflow-wrap: anywhere; }
+.article-content p { max-width: none; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.8; margin: 0 0 1.35em; color: #dedde0; }
+.article-content strong { color: #f3f1ec; font-weight: 650; }
+.article-content h2, .article-content h3 { display: block; color: #f3f1ec; line-height: 1.2; letter-spacing: -.025em; margin: 1.7em 0 .65em; text-transform: none; }
+.article-content h2::before, .article-content h3::after { display: none; }
+.article-content a { color: #d9b36b; text-underline-offset: .2em; }
+.article-content .highlight-block, .article-content blockquote { background: #1b1b1e; border: 1px solid #303033; border-left: 3px solid #d9b36b; border-radius: 6px; margin: 1.8rem 0; padding: clamp(16px, 2.5vw, 28px); transform: none; }
+.article-content .highlight-block::before { display: none; }
+.article-content :is(div,aside,section)[style*="background"][style*="#f0f0f0"],
+.article-content :is(div,aside,section)[style*="background"][style*="#f4f4f4"],
+.article-content :is(div,aside,section)[style*="background"][style*="#fff"],
+.article-content :is(div,aside,section)[style*="background"][style*="white"] { background: #1b1b1e !important; color: #dedde0 !important; border-color: #303033 !important; border-left-color: #d9b36b !important; border-radius: 6px; }
+.article-content :is(div,aside,section)[style*="background"] a { color: #d9b36b !important; }
+.article-content :is(div,aside,section)[style*="background"] strong { color: #f3f1ec !important; }
+.sidebar .widget { background: #1b1b1e; border: 1px solid #303033; border-radius: 8px; }
+@media (max-width: 700px) { .article-layout { padding-inline: 12px; } .article-layout > .main-content { padding-inline: 4px; } .article-content h2 { font-size: clamp(1.45rem, 6vw, 1.85rem); } }

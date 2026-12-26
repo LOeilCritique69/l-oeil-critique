@@ -1,3 +1,4 @@
+/* L’Œil Critique — Édition 2027 / refonte visuelle compatible */
 /* L'Œil Critique — publicités non intrusives */
 .oc-global-ad {
   box-sizing: border-box;
@@ -5,9 +6,9 @@
   width: min(754px, 100% - 24px);
   margin: 24px auto;
   padding: 10px 12px 12px;
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, .18));
+  border: 1px solid var(--line-on-ink, rgba(245, 242, 235, .18));
   border-radius: 12px;
-  background: var(--ink-2, #16181f);
+  background: var(--ink-2, #191b20);
   text-align: center;
   flex: none;
   clear: both;
@@ -36,3 +37,8 @@
 #oc-ad-choices{display:block;max-width:100%;margin:0;padding:.5rem 0;background:none;color:inherit;font:inherit;font-size:.9rem;text-align:left;text-decoration:underline;text-underline-offset:.2em;border:0;cursor:pointer}
 #oc-ad-choices:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media print{.oc-global-ad,#oc-ad-choices{display:none!important}}
+
+/* Édition 2027 — composition et finitions */
+ .oc-global-ad { width: min(754px, calc(100% - 24px)); border-radius: 10px; background: var(--ink-2, #191b20); }
+.oc-global-ad .oc-ad-label { color: var(--paper-soft, #a7acb7); letter-spacing: .08em; }
+.oc-global-ad .oc-ad-local { color: var(--brass-light, #f1d49a); }

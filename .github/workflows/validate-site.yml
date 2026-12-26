@@ -1,21 +1,30 @@
 name: Contrôle du site
 
 on:
+  push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: site-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-          # Les chemins et leur casse sont vérifiés dans l’index Git.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -24,5 +33,81 @@ jobs:
             !/l_oeil_critique/Spideytrack/logs/
             !/l_oeil_critique/movies/*.zip
             !/loadia-export-*.json
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Vérifier les liens, le SEO, les données et les notes
-        run: python3 -B l_oeil_critique/scripts/validate_site.py
+        id: audit
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/site-validation"
+          python -B l_oeil_critique/scripts/validate_site.py 2>&1 | tee "$RUNNER_TEMP/site-validation/audit.txt"
+
+      - name: Contrôler les JSON et inventorier les fichiers lourds
+        id: inventory
+        if: ${{ !cancelled() && steps.audit.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/site-validation"
+          python - <<'PY' | tee "$RUNNER_TEMP/site-validation/inventory.txt"
+          import json
+          import subprocess
+          from pathlib import Path
+
+          entries = subprocess.check_output(['git', 'ls-tree', '-r', '-l', '-z', 'HEAD']).split(b'\0')
+          errors = []
+          large = []
+          checked = skipped = 0
+          for entry in filter(None, entries):
+              meta, raw_path = entry.split(b'\t', 1)
+              mode, kind, oid, size = meta.split()
+              if kind != b'blob':
+                  continue
+              name = raw_path.decode('utf-8', errors='surrogateescape')
+              if int(size) >= 10 * 1024 * 1024:
+                  large.append((int(size), name))
+              if not name.lower().endswith(('.json', '.webmanifest')):
+                  continue
+              path = Path(name)
+              if not path.is_file():
+                  skipped += 1
+                  continue
+              try:
+                  json.loads(path.read_text(encoding='utf-8-sig'))
+                  checked += 1
+              except (ValueError, OSError) as exc:
+                  errors.append(f'{name}: {exc}')
+          print(f'JSON valides : {checked}; hors checkout : {skipped}; erreurs : {len(errors)}')
+          for error in errors:
+              print(error)
+          print(f'Fichiers de 10 Mio ou plus : {len(large)} (informatif)')
+          for size, name in sorted(large, reverse=True):
+              print(f'{size / 1024**2:.2f} Mio — {name}')
+          raise SystemExit(bool(errors))
+          PY
+
+      - name: Publier le résumé
+        if: ${{ always() }}
+        shell: bash
+        env:
+          AUDIT: ${{ steps.audit.outcome }}
+          INVENTORY: ${{ steps.inventory.outcome }}
+        run: |
+          {
+            echo '## Contrôle de L’Œil Critique'
+            echo "- Audit du site : $AUDIT"
+            echo "- JSON et inventaire : $INVENTORY"
+            echo 'Les fichiers lourds sont signalés sans bloquer le workflow.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Conserver les rapports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site-validation/
+          if-no-files-found: warn
+          retention-days: 14

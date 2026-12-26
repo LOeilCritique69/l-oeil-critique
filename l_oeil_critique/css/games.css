@@ -1,3 +1,4 @@
+/* L’Œil Critique — Édition 2027 / refonte visuelle compatible */
 /* ==========================================================================
    L'ŒIL CRITIQUE — Page Jeux vidéo · games.css (« Salle noire »)
    Aligné sur les classes générées par assets/js/games.js et les tokens de
@@ -17,14 +18,14 @@
   max-width: 68ch;
   margin: 0.85rem auto 0;
   padding: 0.65rem 1rem;
-  background: rgba(212, 169, 73, 0.06);
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
-  border-left: 3px solid var(--brass, #d4a949);
+  background: rgba(217, 179, 107, 0.06);
+  border: 1px solid var(--line-on-ink, rgba(245, 242, 235, 0.12));
+  border-left: 3px solid var(--brass, #d9b36b);
   border-radius: var(--radius, 4px);
   font-family: var(--font-body, 'Inter', sans-serif);
   font-size: 0.86rem;
   line-height: 1.55;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
   text-align: left;
 }
 
@@ -37,9 +38,9 @@
   margin-bottom: 1.25rem;
   padding: 1rem 1.35rem;
   background:
-    radial-gradient(circle at 0% 50%, rgba(212, 169, 73, 0.11), transparent 55%),
-    var(--ink-2, #16181f);
-  border: 1px solid var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
+    radial-gradient(circle at 0% 50%, rgba(217, 179, 107, 0.11), transparent 55%),
+    var(--ink-2, #191b20);
+  border: 1px solid var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
   border-radius: var(--lp-radius, 8px);
 }
 
@@ -53,14 +54,14 @@
 .games-loadia__badge {
   flex-shrink: 0;
   padding: 0.45rem 0.65rem;
-  background: var(--ink-3, #1f222b);
-  border: 1px solid var(--brass, #d4a949);
+  background: var(--ink-3, #24272e);
+  border: 1px solid var(--brass, #d9b36b);
   border-radius: var(--radius, 4px);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #f1d49a);
 }
 
 .games-loadia__top {
@@ -73,24 +74,24 @@
   font-family: var(--font-display, 'Fraunces', Georgia, serif);
   font-size: 1.15rem;
   font-weight: 600;
-  color: var(--text, #f2ede2);
+  color: var(--text, #f5f2eb);
 }
 
 .games-loadia__handle {
   font-family: var(--font-mono);
   font-size: 0.76rem;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
 }
 
 .games-loadia__bio {
   margin: 0.25rem 0 0;
   font-size: 0.85rem;
   line-height: 1.45;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
 }
 
 .games-loadia__bio strong {
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #f1d49a);
   font-weight: 600;
 }
 
@@ -99,7 +100,7 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.58rem 1rem;
-  background: var(--brass, #d4a949);
+  background: var(--brass, #d9b36b);
   border-radius: var(--radius, 4px);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -112,31 +113,31 @@
 }
 
 .games-loadia__cta:hover {
-  background: var(--brass-light, #ecc875);
+  background: var(--brass-light, #f1d49a);
   transform: translateY(-1px);
 }
 
 .games-demo {
   margin-bottom: 1.75rem;
   padding: 0.9rem 1.15rem;
-  background: rgba(212, 169, 73, 0.08);
-  border: 1px dashed var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
-  border-left: 3px solid var(--brass, #d4a949);
+  background: rgba(217, 179, 107, 0.08);
+  border: 1px dashed var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
+  border-left: 3px solid var(--brass, #d9b36b);
   border-radius: var(--radius, 4px);
   font-family: var(--font-mono);
   font-size: 0.78rem;
   line-height: 1.55;
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #f1d49a);
 }
 
 .games-empty {
   grid-column: 1 / -1;
   padding: 3.5rem 1.5rem;
   text-align: center;
-  background: var(--ink-2, #16181f);
-  border: 1px dashed var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
+  background: var(--ink-2, #191b20);
+  border: 1px dashed var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
   border-radius: var(--lp-radius, 8px);
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
 }
 
 .games-empty p {
@@ -158,8 +159,8 @@
   gap: 1rem;
   margin-bottom: 2rem;
   padding: 1.35rem 1.5rem;
-  background: var(--ink-2, #16181f);
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  background: var(--ink-2, #191b20);
+  border: 1px solid var(--line-on-ink, rgba(245, 242, 235, 0.12));
   border-radius: var(--lp-radius, 8px);
 }
 
@@ -180,7 +181,7 @@
   top: 18%;
   bottom: 18%;
   width: 1px;
-  background: var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  background: var(--line-on-ink, rgba(245, 242, 235, 0.12));
 }
 
 .games-stat__value {
@@ -189,7 +190,7 @@
   font-size: clamp(1.65rem, 2.6vw, 2.2rem);
   font-weight: 600;
   line-height: 1.05;
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #f1d49a);
 }
 
 .games-stat__label {
@@ -199,7 +200,7 @@
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
 }
 
 /* ==========================================================================
@@ -217,30 +218,30 @@
   width: 100%;
   min-height: 2.8rem;
   padding: 0.6rem 0.9rem;
-  background: var(--ink-2, #16181f);
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  background: var(--ink-2, #191b20);
+  border: 1px solid var(--line-on-ink, rgba(245, 242, 235, 0.12));
   border-radius: var(--radius, 4px);
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--text, #f2ede2);
+  color: var(--text, #f5f2eb);
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .games-toolbar input::placeholder {
-  color: var(--paper-faint, rgba(242, 237, 226, 0.4));
+  color: var(--paper-faint, rgba(245, 242, 235, 0.4));
 }
 
 .games-toolbar input:hover,
 .games-toolbar select:hover {
-  border-color: var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
-  background: var(--ink-3, #1f222b);
+  border-color: var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
+  background: var(--ink-3, #24272e);
 }
 
 .games-toolbar input:focus,
 .games-toolbar select:focus {
   outline: none;
-  border-color: var(--brass, #d4a949);
-  background: var(--ink-3, #1f222b);
+  border-color: var(--brass, #d9b36b);
+  background: var(--ink-3, #24272e);
 }
 
 .games-count {
@@ -252,7 +253,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
 }
 
 .games-count::before {
@@ -261,7 +262,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--brass, #d4a949);
+  background: var(--brass, #d9b36b);
 }
 
 /* ==========================================================================
@@ -277,15 +278,15 @@
 .game-card {
   display: grid;
   grid-template-columns: 128px minmax(0, 1fr);
-  background: var(--ink-2, #16181f);
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  background: var(--ink-2, #191b20);
+  border: 1px solid var(--line-on-ink, rgba(245, 242, 235, 0.12));
   border-radius: var(--lp-radius, 8px);
   overflow: hidden;
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .game-card:hover {
-  border-color: var(--brass, #d4a949);
+  border-color: var(--brass, #d9b36b);
   transform: translateY(-3px);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
 }
@@ -295,9 +296,9 @@
   position: relative;
   width: 100%;
   height: 192px;
-  background: var(--ink-3, #1f222b);
-  border-right: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
-  border-bottom: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.08));
+  background: var(--ink-3, #24272e);
+  border-right: 1px solid var(--line-on-ink, rgba(245, 242, 235, 0.12));
+  border-bottom: 1px solid var(--line-on-ink, rgba(245, 242, 235, 0.08));
   overflow: hidden;
 }
 
@@ -325,9 +326,9 @@
   font-style: italic;
   font-size: 0.9rem;
   line-height: 1.25;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
   background:
-    radial-gradient(circle at 50% 30%, rgba(212, 169, 73, 0.08), transparent 70%),
+    radial-gradient(circle at 50% 30%, rgba(217, 179, 107, 0.08), transparent 70%),
     var(--lp-bg-missing, #25272f);
 }
 
@@ -353,7 +354,7 @@
   font-size: 1.18rem;
   font-weight: 600;
   line-height: 1.22;
-  color: var(--text, #f2ede2);
+  color: var(--text, #f5f2eb);
 }
 
 .game-card__note {
@@ -368,9 +369,9 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
-  background: var(--ink-3, #1f222b);
-  color: var(--text, #f2ede2);
-  border: 1px solid var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
+  background: var(--ink-3, #24272e);
+  color: var(--text, #f5f2eb);
+  border: 1px solid var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
 }
 
 .game-card__note.is-chef {
@@ -394,7 +395,7 @@
 
 .game-card__note.is-mid {
   background: var(--lp-tier-1, #8a3b4e);
-  border-color: rgba(242, 237, 226, 0.15);
+  border-color: rgba(245, 242, 235, 0.15);
   color: #f2e6e9;
 }
 
@@ -411,18 +412,18 @@
   align-items: center;
   padding: 0.2rem 0.52rem;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  border: 1px solid var(--line-on-ink, rgba(245, 242, 235, 0.12));
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.04em;
   line-height: 1.2;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
 }
 
 .game-card__tag:last-child {
-  color: var(--brass-light, #ecc875);
-  border-color: rgba(212, 169, 73, 0.22);
+  color: var(--brass-light, #f1d49a);
+  border-color: rgba(217, 179, 107, 0.22);
 }
 
 .game-card__status--termine {
@@ -439,20 +440,20 @@
 }
 
 .game-card__status--en-cours {
-  color: var(--brass-light, #ecc875);
-  border-color: rgba(212, 169, 73, 0.45);
-  background: rgba(212, 169, 73, 0.1);
+  color: var(--brass-light, #f1d49a);
+  border-color: rgba(217, 179, 107, 0.45);
+  background: rgba(217, 179, 107, 0.1);
 }
 
 .game-card__status--backlog {
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #a7acb7);
   border-style: dashed;
 }
 
 .game-card__status--abandonne {
-  color: var(--velvet-light, #e07a80);
-  border-color: rgba(194, 58, 67, 0.45);
-  background: rgba(194, 58, 67, 0.1);
+  color: var(--velvet-light, #ef9399);
+  border-color: rgba(208, 78, 87, 0.45);
+  background: rgba(208, 78, 87, 0.1);
 }
 
 /* --- Critique / Review écrite (tronquée par défaut + bouton Lire la suite) --- */
@@ -463,8 +464,8 @@
   gap: 0.45rem;
   margin-top: auto;
   padding: 0.65rem 0.8rem;
-  background: rgba(13, 14, 18, 0.55);
-  border-left: 2px solid var(--brass, #d4a949);
+  background: rgba(16, 17, 20, 0.55);
+  border-left: 2px solid var(--brass, #d9b36b);
   border-radius: 0 var(--radius, 4px) var(--radius, 4px) 0;
 }
 
@@ -475,7 +476,7 @@
   font-size: 0.85rem;
   font-style: italic;
   line-height: 1.55;
-  color: rgba(242, 237, 226, 0.88);
+  color: rgba(245, 242, 235, 0.88);
   white-space: pre-line;
 }
 
@@ -498,19 +499,19 @@
   padding: 0.2rem 0;
   background: none;
   border: none;
-  border-bottom: 1px dashed rgba(212, 169, 73, 0.5);
+  border-bottom: 1px dashed rgba(217, 179, 107, 0.5);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #f1d49a);
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .game-card__review-toggle:hover {
-  color: var(--text, #f2ede2);
-  border-bottom-color: var(--text, #f2ede2);
+  color: var(--text, #f5f2eb);
+  border-bottom-color: var(--text, #f5f2eb);
 }
 
 /* ==========================================================================
@@ -575,3 +576,11 @@
     transform: none;
   }
 }
+/* Édition 2027 — composition et finitions */
+ .games { max-width: 1440px; }
+.games-loadia, .games-stats, .game-card { border-radius: 14px; }
+.games-toolbar input, .games-toolbar select { border-radius: 8px; }
+.game-card { overflow: hidden; }
+.game-card__title { font-size: 1.05rem; line-height: 1.35; }
+.game-card__body { padding: .9rem; }
+@media(max-width:600px) { .games { padding-inline: .75rem; } }

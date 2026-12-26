@@ -1,20 +1,21 @@
+/* L’Œil Critique — Édition 2027 / refonte visuelle compatible */
 /* ==========================================================================
    L'ŒIL CRITIQUE — Page Bandes-annonces (bande-annonces.css)
    ========================================================================== */
 
 .ba,
 .oc-modal {
-  --_bg: var(--ink, #0d0e12);
-  --_surface: var(--ink-2, #16181f);
-  --_elevated: var(--ink-3, #1f222b);
-  --_fg: var(--paper, #f2ede2);
-  --_fg-soft: rgba(242, 237, 226, 0.76);
-  --_fg-muted: var(--ink-soft, #8d93a0);
-  --_border: var(--line-on-ink, rgba(242, 237, 226, 0.12));
-  --_border-gold: var(--line-on-ink-strong, rgba(212, 169, 73, 0.38));
-  --_gold: var(--brass, #d4a949);
-  --_gold-hi: var(--brass-light, #ecc875);
-  --_red: var(--velvet, #c23a43);
+  --_bg: var(--ink, #101114);
+  --_surface: var(--ink-2, #191b20);
+  --_elevated: var(--ink-3, #24272e);
+  --_fg: var(--paper, #f5f2eb);
+  --_fg-soft: rgba(245, 242, 235, 0.76);
+  --_fg-muted: var(--ink-soft, #a7acb7);
+  --_border: var(--line-on-ink, rgba(245, 242, 235, 0.12));
+  --_border-gold: var(--line-on-ink-strong, rgba(217, 179, 107, 0.38));
+  --_gold: var(--brass, #d9b36b);
+  --_gold-hi: var(--brass-light, #f1d49a);
+  --_red: var(--velvet, #d04e57);
   --_serif: var(--font-display, "Fraunces", Georgia, serif);
   --_sans: var(--font-body, "Inter", system-ui, sans-serif);
   --_mono: var(--font-mono, "IBM Plex Mono", monospace);
@@ -68,7 +69,7 @@
 .ba-note {
   margin: 0;
   padding: 0.7rem 0.95rem;
-  background: rgba(22, 24, 31, 0.8);
+  background: rgba(25, 27, 32, 0.8);
   border: 1px solid var(--_border);
   border-left: 3px solid var(--_gold);
   border-radius: 3px;
@@ -146,7 +147,7 @@
 
 .ba-chip:hover {
   color: var(--_fg);
-  background: rgba(242, 237, 226, 0.06);
+  background: rgba(245, 242, 235, 0.06);
 }
 
 .ba-chip[aria-pressed="true"] {
@@ -245,7 +246,7 @@
 
 .ba-reset:hover {
   border-style: solid;
-  background: rgba(212, 169, 73, 0.12);
+  background: rgba(217, 179, 107, 0.12);
 }
 
 .ba-reset[hidden] {
@@ -331,7 +332,7 @@
   height: 50px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: rgba(13, 14, 18, 0.82);
+  background: rgba(16, 17, 20, 0.82);
   border: 1px solid var(--_gold-hi);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
   transition: transform 0.22s var(--_ease), background-color 0.22s var(--_ease);
@@ -382,8 +383,8 @@
 }
 
 .ba-tag--film {
-  background: rgba(212, 169, 73, 0.12);
-  border: 1px solid rgba(212, 169, 73, 0.32);
+  background: rgba(217, 179, 107, 0.12);
+  border: 1px solid rgba(217, 179, 107, 0.32);
   color: var(--_gold-hi);
 }
 
@@ -394,7 +395,7 @@
 }
 
 .ba-tag--platform {
-  background: rgba(242, 237, 226, 0.04);
+  background: rgba(245, 242, 235, 0.04);
   border: 1px solid var(--_border);
   color: var(--_fg-muted);
 }
@@ -421,7 +422,7 @@
 .ba-highlight {
   padding: 0 0.16em;
   border-radius: 2px;
-  background: rgba(212, 169, 73, 0.24);
+  background: rgba(217, 179, 107, 0.24);
   color: var(--_gold-hi);
 }
 
@@ -583,7 +584,7 @@
 
 .oc-badge {
   padding: 0.24rem 0.55rem;
-  background: rgba(212, 169, 73, 0.14);
+  background: rgba(217, 179, 107, 0.14);
   border: 1px solid var(--_border-gold);
   border-radius: 2px;
   color: var(--_gold-hi);
@@ -926,3 +927,16 @@
   .ba .ba-head__main h1 { font-size: 2rem }
 }
 
+
+/* Édition 2027 — composition et finitions */
+ .ba { max-width: 1440px; }
+.ba .ba-head { padding-block: 1.5rem; }
+.ba-head__main h1 { font-size: clamp(2rem, 4vw, 3.5rem); }
+.ba .ba-card { border-radius: 14px; overflow: hidden; }
+.ba .ba-tools { padding: .8rem; border: 1px solid var(--_border); background: var(--_surface); border-radius: 12px; }
+.ba .ba-search input, .ba .ba-select, .ba .ba-filters { border-radius: 8px; }
+.ba .ba-body { padding: 1rem; }
+.ba .ba-body h2 { font-size: 1.2rem; }
+#oc-player-modal .oc-modal__dialog { border-radius: 16px; max-height: 92dvh; overflow-y: auto; }
+#oc-player-modal .oc-modal__close { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+@media(max-width:700px) { .ba { padding-inline: .75rem; } .ba .ba-tools { padding: .5rem; } }

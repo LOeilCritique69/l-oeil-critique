@@ -16,7 +16,7 @@
    ========================================================================== */
 .hero-duo {
   min-height: clamp(28rem, 62vh, 36rem);
-  border-bottom: 1px solid var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
+  border-bottom: 1px solid var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
 }
 
 .hero-duo__panel {
@@ -26,8 +26,8 @@
 /* Voile : plus dense en bas pour la lisibilité, léger en haut pour l'image */
 .hero-duo__panel::before {
   background:
-    linear-gradient(to top, rgba(13, 14, 18, 0.95) 6%, rgba(13, 14, 18, 0.35) 58%, rgba(13, 14, 18, 0.5)),
-    linear-gradient(90deg, rgba(13, 14, 18, 0.35), transparent 55%);
+    linear-gradient(to top, rgba(16, 16, 18, 0.95) 6%, rgba(16, 16, 18, 0.35) 58%, rgba(16, 16, 18, 0.5)),
+    linear-gradient(90deg, rgba(16, 16, 18, 0.35), transparent 55%);
   transition: opacity 0.4s ease;
 }
 
@@ -41,7 +41,7 @@
   right: 0;
   bottom: 0;
   height: 8px;
-  background-image: repeating-linear-gradient(90deg, var(--ink, #0d0e12) 0 8px, transparent 8px 20px);
+  background-image: repeating-linear-gradient(90deg, var(--ink, #101012) 0 8px, transparent 8px 20px);
   opacity: 0.85;
   z-index: 1;
 }
@@ -55,14 +55,14 @@
 .hero-duo__badge {
   margin-bottom: 1rem;
   padding: 0.3rem 0.7rem;
-  background: rgba(13, 14, 18, 0.7) !important;
-  border: 1px solid var(--brass, #d4a949);
+  background: rgba(16, 16, 18, 0.7) !important;
+  border: 1px solid var(--brass, #d9b36b);
   border-radius: 2px;
   font-family: var(--font-mono, 'IBM Plex Mono', monospace);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.14em;
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #e9ca91);
 }
 
 .hero-duo__panel--film .hero-duo__badge::before,
@@ -87,14 +87,14 @@
   letter-spacing: -0.01em;
   line-height: 1.08;
   text-transform: none;
-  color: var(--paper, #f2ede2);
+  color: var(--paper, #f3f1ec);
 }
 
 .hero-duo__summary {
   margin-bottom: 1.5rem;
   font-size: 0.98rem;
   line-height: 1.6;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #b9b9be);
   opacity: 1;
 }
 
@@ -102,7 +102,7 @@
   display: block;
   margin-bottom: 0.35rem;
   font-weight: 600;
-  color: var(--paper, #f2ede2);
+  color: var(--paper, #f3f1ec);
 }
 
 /* ==========================================================================
@@ -125,14 +125,14 @@
   font-weight: 600;
   letter-spacing: -0.005em;
   text-transform: none;
-  color: var(--paper, #f2ede2);
+  color: var(--paper, #f3f1ec);
 }
 
 .hub-nav__subtitle {
   font-family: var(--font-mono, 'IBM Plex Mono', monospace);
   font-size: 0.82rem;
   letter-spacing: 0.04em;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #b9b9be);
 }
 
 /* 4 cartes : 4 colonnes en large, 2×2 en moyen, 1 colonne en mobile */
@@ -147,8 +147,8 @@
   counter-increment: hub;
   min-height: 230px;
   padding: 1.6rem 1.5rem 1.4rem;
-  background: var(--ink-2, #16181f);
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  background: var(--ink-2, #1b1b1e);
+  border: 1px solid var(--line-on-ink, rgba(243, 241, 236, 0.12));
   border-radius: var(--radius-lg, 8px);
 }
 
@@ -161,12 +161,12 @@
   font-family: var(--font-mono, 'IBM Plex Mono', monospace);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
-  color: var(--paper-faint, rgba(242, 237, 226, 0.35));
+  color: var(--paper-faint, rgba(243, 241, 236, 0.35));
 }
 
 .hub-nav__card:hover {
   transform: translateY(-4px);
-  border-color: var(--brass, #d4a949);
+  border-color: var(--brass, #d9b36b);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
 }
 
@@ -181,7 +181,7 @@
 /* Eyebrows : versions claires, lisibles sur fond noir */
 .hub-nav__card--films .hub-nav__eyebrow { color: var(--badge-film, #7fb3ff); }
 .hub-nav__card--series .hub-nav__eyebrow { color: var(--badge-serie, #ff9f7f); }
-.hub-nav__card--games .hub-nav__eyebrow { color: var(--brass-light, #ecc875); }
+.hub-nav__card--games .hub-nav__eyebrow { color: var(--brass-light, #e9ca91); }
 .hub-nav__card--tierlist .hub-nav__eyebrow { color: var(--velvet-light, #e07a80); }
 
 .hub-nav__card-title {
@@ -190,18 +190,18 @@
   font-weight: 600;
   letter-spacing: -0.005em;
   line-height: 1.15;
-  color: var(--paper, #f2ede2);
+  color: var(--paper, #f3f1ec);
 }
 
 .hub-nav__cta {
   padding-top: 0.9rem;
-  border-top: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  border-top: 1px solid var(--line-on-ink, rgba(243, 241, 236, 0.12));
   font-family: var(--font-mono, 'IBM Plex Mono', monospace);
   font-size: 0.74rem;
   font-weight: 500;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #e9ca91);
 }
 
 /* ==========================================================================
@@ -227,10 +227,10 @@
   padding: clamp(1.75rem, 4vw, 2.75rem);
   text-align: left;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 169, 73, 0.09), transparent 45%),
-    var(--ink-2, #16181f);
-  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
-  border-left: 3px solid var(--brass, #d4a949);
+    radial-gradient(circle at 100% 0%, rgba(217, 179, 107, 0.09), transparent 45%),
+    var(--ink-2, #1b1b1e);
+  border: 1px solid var(--line-on-ink, rgba(243, 241, 236, 0.12));
+  border-left: 3px solid var(--brass, #d9b36b);
   border-radius: var(--radius-lg, 8px);
 }
 
@@ -241,7 +241,7 @@
   font-size: clamp(1.6rem, 3vw, 2.1rem);
   font-weight: 600;
   letter-spacing: -0.005em;
-  color: var(--paper, #f2ede2);
+  color: var(--paper, #f3f1ec);
 }
 
 .reviews-unified-text {
@@ -253,7 +253,7 @@
   margin-bottom: 0.8rem;
   font-size: 0.97rem;
   line-height: 1.65;
-  color: var(--paper-soft, #8d93a0);
+  color: var(--paper-soft, #b9b9be);
 }
 
 .reviews-unified-text p:last-child { margin-bottom: 0; }
@@ -266,8 +266,8 @@
   justify-self: center;
   margin: 0;
   padding: 1.1rem;
-  background: var(--ink-3, #1f222b);
-  border: 1px solid var(--line-on-ink-strong, rgba(212, 169, 73, 0.4));
+  background: var(--ink-3, #242427);
+  border: 1px solid var(--line-on-ink-strong, rgba(217, 179, 107, 0.4));
   border-radius: var(--radius-lg, 8px);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -281,12 +281,12 @@
   letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
-  color: var(--brass-light, #ecc875);
+  color: var(--brass-light, #e9ca91);
 }
 
 .reviews-unified-cta:hover {
   transform: translateY(-3px);
-  border-color: var(--brass, #d4a949);
+  border-color: var(--brass, #d9b36b);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
 }
 
@@ -302,11 +302,11 @@
   grid-area: brand;
   margin: 0.25rem 0 0;
   padding-top: 1rem;
-  border-top: 1px solid var(--line-on-ink, rgba(242, 237, 226, 0.12));
+  border-top: 1px solid var(--line-on-ink, rgba(243, 241, 236, 0.12));
   font-family: var(--font-mono, 'IBM Plex Mono', monospace);
   font-size: 0.72rem;
   letter-spacing: 0.22em;
-  color: var(--paper-faint, rgba(242, 237, 226, 0.4));
+  color: var(--paper-faint, rgba(243, 241, 236, 0.4));
 }
 
 /* ==========================================================================
@@ -338,3 +338,24 @@
   .hub-nav__card:hover,
   .reviews-unified-cta:hover { transform: none; }
 }
+/* Édition éditoriale — cohérence avec le thème global. */
+.hero-duo { border-bottom: 1px solid #303033; }
+.hero-duo__panel::after, .hub-nav__card::after { content: none; }
+.hero-duo__panel::before { background: linear-gradient(0deg, rgba(16,16,18,.97), rgba(16,16,18,.48) 55%, rgba(16,16,18,.12)); }
+.hero-duo__panel:hover::before { opacity: 1; }
+.hero-duo__badge { border: 0; border-radius: 4px; background: #101012 !important; color: #e9ca91; letter-spacing: .06em; }
+.hero-duo__title { color: #f3f1ec; text-wrap: balance; }
+.hero-duo__summary { color: #e2e0dc; }
+.hub-nav__grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.hub-nav__card { min-height: 210px; background: #1b1b1e; border: 1px solid #303033; border-radius: 10px; }
+.hub-nav__card:hover, .reviews-unified-cta:hover { transform: none; box-shadow: none; background: #242427; border-color: #777064; }
+.hub-nav__card .hub-nav__eyebrow { color: #d9b36b; letter-spacing: .07em; }
+.hub-nav__subtitle { font-family: var(--font-body, Inter, sans-serif); color: #b9b9be; letter-spacing: normal; }
+.hub-nav__cta { border-color: #303033; }
+.reviews-unified-content { background: #1b1b1e; border: 1px solid #303033; border-radius: 10px; }
+.reviews-unified-text p { color: #b9b9be; }
+.reviews-unified-cta { background: #242427; border: 1px solid #303033; border-radius: 10px; }
+.reviews-unified-brand { color: #b9b9be; letter-spacing: .08em; border-color: #303033; }
+.hero-duo a:focus-visible, .hub-nav a:focus-visible, .reviews-unified-cta:focus-visible { outline: 2px solid #d9b36b; outline-offset: 4px; }
+@media (max-width: 1050px) { .hub-nav__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) { .hub-nav__grid { grid-template-columns: minmax(0,1fr); } .hub-nav__card { min-height: 160px; } .hero-duo__panel { min-height: 21rem; padding: 1.25rem; } .reviews-unified-content { padding: 1.25rem; } }
