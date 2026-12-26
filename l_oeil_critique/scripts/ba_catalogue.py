@@ -196,6 +196,10 @@ def merge(a, b):
     for field in ("tmdb_id", "allocine_id", "thumb", "anime"):
         if not a.get(field) and b.get(field):
             a[field] = b[field]
+    proof = b.get("date_tmdb")
+    if (isinstance(proof,dict) and proof.get("id")==a.get("tmdb_id") and
+        str(proof.get("checked_on","")) >= str((a.get("date_tmdb") or {}).get("checked_on",""))):
+        a["date_tmdb"] = proof
     aliases = sorted(set(a.get("aliases", [])) | set(b.get("aliases", [])) | {a["title"], b["title"]})
     if a["title"].lower().startswith("untitled ") and not b["title"].lower().startswith("untitled "):
         a["title"] = b["title"]
@@ -286,13 +290,14 @@ def suggestions(items, start, stop, limit):
         d = parse_day(i.get("release_iso"))
         if not d or not start <= d <= stop or not i.get("verified_fr") or i.get("date_conflict"):
             continue
+        if i.get("date_check") and i["date_check"].get("status") not in ("tmdb_fr", "source_fr", "source_fr_et_tmdb"):
+            continue
         if not i.get("evidence", "").startswith("https://") or i.get("ambiguous"):
             continue
         if any(possible_match(i, p) for p in rows):
             continue
         rows.append({k: i[k] for k in ("title", "kind", "release_iso", "platform", "evidence", "tmdb_id",
-                                       "aliases", "video", "anime", "verified_fr") if i.get(k)})
+                                       "aliases", "video", "anime", "verified_fr", "date_check", "date_raw") if i.get(k)})
         if len(rows) == limit:
             break
     return rows
-

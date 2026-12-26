@@ -13,6 +13,7 @@ from pathlib import Path
 from ba_accueil import atomic_write_text, render_legacy, migrate_legacy_html
 from ba_catalogue import Catalogue, make_item, parse_day, prepare, suggestions, today, variants, video_rank
 from ba_cinema import dynamic_sources
+from ba_dates import audit_catalogue, restore_candidate
 from ba_sources import CHANNELS, SITES, TMDb, channel_rows, http, parallel, site_rows
 
 DIR = Path(__file__).resolve().parent
@@ -77,10 +78,10 @@ def retained(i):
     return day is None or day >= today() - timedelta(days=365)
 
 
-def rebuild(previous, history, groups, args):
+def rebuild(previous, history, groups, args, verify_dates=False):
     cat = Catalogue()
     for i in previous["items"]:
-        cat.add(i)
+        cat.add(restore_candidate(i) if verify_dates else i)
     seen = set(history)
     new_ids = []
     skipped = 0
@@ -105,30 +106,41 @@ def rebuild(previous, history, groups, args):
             if i["video"] and i["id"] not in seen and not args.sheet_only_catchup:
                 new_ids.append(i["id"])
                 seen.add(i["id"])
+    queue = previous.get("propositions", [])
+    verification = {}
+    if not (args.no_sheet or args.backfill or args.purge_only):
+        # Intégrer les sorties sans vidéo avant le contrôle, y compris les anciennes propositions.
+        active = {i.get("evidence") for i in cat.items if i.get("verified_fr")}
+        for q in queue:
+            if q["evidence"] not in active and not q.get("video") and q["release_iso"] > today().isoformat():
+                cat.add(restore_candidate(restored(q)) if verify_dates else restored(q))
+        if verify_dates:
+            key = os.getenv("TMDB_API_KEY", "").strip() if "tmdb" in args.sources else ""
+            verification = audit_catalogue(cat.items, key, args.since or today()-timedelta(days=45),
+                                           bool(args.catch_up_since))
+        start = max(today() + timedelta(days=1), args.catch_up_since or today())
+        queue = suggestions(cat.items, start, today() + timedelta(days=args.horizon), 350)
+        if args.catch_up_since:
+            queue = queue[:args.max_catchup]
     live = [i for i in cat.items if i.get("video") and retained(i)]
     live.sort(key=video_rank, reverse=True)
     live = live[:500]
     if args.sheet_only_catchup:
         live = previous["items"]
-    queue = previous.get("propositions", [])
-    if not (args.no_sheet or args.backfill or args.purge_only):
-        # Ne pas recycler une preuve périmée si la source a changé sa date depuis.
-        active = {i.get("evidence") for i in cat.items if i.get("verified_fr")}
-        upcoming = Catalogue()
-        for i in cat.items:
-            if i.get("verified_fr"):
-                upcoming.add(i)
-        for q in queue:
-            if q["evidence"] not in active and not q.get("video") and q["release_iso"] > today().isoformat():
-                upcoming.add(restored(q))
-        start = max(today() + timedelta(days=1), args.catch_up_since or today())
-        queue = suggestions(upcoming.items, start, today() + timedelta(days=args.horizon), 350)
-        if args.catch_up_since:
-            queue = queue[:args.max_catchup]
     report = {"par_source": {name: len(rows) if rows is not None else "indisponible" for name, rows in groups.items()}, "fiches": len(live),
               "regroupements": cat.merged, "videos":sum(len(variants(i)) for i in live), "reportees": skipped, "candidatures_avant_controle_sheet": len(queue),
               "sans_video": sum(not i.get("video") for i in queue),
-              "dates_en_conflit": [i["title"] for i in cat.items if i.get("date_conflict")]}
+              "dates_en_conflit": [i["title"] for i in cat.items if i.get("date_conflict")],
+              "verification_dates": verification,
+              "dates_corrigees": [{"titre": i["title"], "ancienne": i["date_raw"].get("release_iso"),
+                                     "fr": i["release_iso"], "preuve": i.get("evidence")}
+                                    for i in cat.items if i.get("date_raw", {}).get("release_iso")
+                                    and i.get("release_iso") and i["date_raw"]["release_iso"] != i["release_iso"]],
+              "dates_a_verifier": [{"titre": i["title"], "capture": i.get("date_raw",{}).get("release_iso"),
+                                     "tmdb_fr": i.get("date_check",{}).get("fr"),
+                                     "tmdb_internationale": i.get("date_check",{}).get("international"),
+                                     "motif": i.get("date_check",{}).get("reason")}
+                                    for i in cat.items if i.get("date_check",{}).get("status") in ("conflit","a_confirmer")]}
     return live, queue, history + new_ids, report
 
 
@@ -185,7 +197,8 @@ def run(args, folder=DIR):
         return
     if args.sheet_only_catchup:
         work = previous
-    items, queue, ids, report = rebuild(work, history, groups, args)
+    items, queue, ids, report = rebuild(work, history, groups, args,
+        verify_dates=not (args.no_sheet or args.backfill or args.purge_only))
     if previous["items"] and not items:
         raise ValueError("Aucune vidéo exploitable. Catalogue conservé.")
     if args.report:
@@ -200,6 +213,11 @@ def run(args, folder=DIR):
             print("## Bandes-annonces", file=out)
             print(f"{len(items)} œuvres · {len(queue)} propositions avant contrôle Google Sheets · "
                   f"{report['sans_video']} sans vidéo\n", file=out)
+            if report["verification_dates"]:
+                print("### Vérification des dates France", file=out)
+                for status, n in report["verification_dates"].items():
+                    print(f"- {status} : {n}", file=out)
+                print(f"- Dates rectifiées : {len(report['dates_corrigees'])}",file=out)
             print("| Source | Résultats avant regroupement |\n|---|---:|", file=out)
             for name, size in report["par_source"].items():
                 print(f"| {name} | {size} |", file=out)
@@ -221,4 +239,3 @@ if __name__ == "__main__":
         sys.stdout.reconfigure(encoding="utf-8")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     run(options())
-

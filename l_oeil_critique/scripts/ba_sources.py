@@ -76,17 +76,29 @@ def title_from_feed(text):
     return clean(text.strip(" |:-–—"))
 
 
-def feed_release(text):
-    # La date doit se trouver dans une phrase de sortie, avant les liens d'abonnement.
+def feed_release(text, platform=""):
+    # Une date dans un synopsis, une billetterie, une avant-première ou un marché étranger
+    # n'est pas une date de sortie française. Plusieurs dates différentes => ambiguïté.
     intro = re.split(r"https?://|abonnez|suivez.nous", clean(text), maxsplit=1, flags=re.I)[0][:900]
+    candidates = []
     for m in re.finditer(DAY, intro, re.I):
-        context = intro[max(0, m.start()-50):m.end()+45]
-        if re.search(r"au cin[ée]ma|en salles?|sur (?:Netflix|Prime Video|Disney\+|Canal\+|Max|HBO Max|Crunchyroll)|disponible|d[èe]s le|sortie|exclusivit[ée]", context, re.I) and not re.search(r"États-Unis|\bUSA\b|au Québec|avant-première|billetterie|places en vente", context, re.I):
-            d = parse_day(m[0])
-            return (fr_date(d), True) if d else (UNKNOWN, False)
+        before = intro[max(0, m.start()-55):m.start()]
+        after = intro[m.end():m.end()+70]
+        context = before + m[0] + after
+        if re.search(r"États-Unis|Etats-Unis|\bUSA\b|\bUS\b|Québec|Canada|Belgique|Suisse|Royaume-Uni|avant[- ]première|festival|billetterie|places en vente|précommande|rediffusion|réédition|ressortie", context, re.I):
+            continue
+        cinema = (re.search(r"(?:au cin[ée]ma|en salles?|sortie (?:en salles?|cinéma))\s*[:–-]?\s*(?:d[èe]s\s+|le\s+)?$", before, re.I)
+                  or re.match(r"\s*(?:au cin[ée]ma|en salles?)\b", after, re.I))
+        streaming = (re.search(r"(?:d[èe]s le|disponible le|sortie le|[àa] partir du|le)\s*$", before,re.I)
+                     and re.match(r"\s*(?:en exclusivit[ée]\s+)?sur\s+(?:Netflix|Prime Video|Disney\+|Canal\+|Max|HBO Max|Crunchyroll|Apple TV\+|Paramount\+)",after,re.I))
+        if (platform==CINEMA and not cinema) or (platform and platform!=CINEMA and not streaming) or (not platform and not (cinema or streaming)):
+            continue
+        d = parse_day(m[0])
+        if d: candidates.append(d)
+    if len(set(candidates))==1:
+        return fr_date(candidates[0]), True
     partial = re.search(rf"\b(?:{MONTH}|automne|[ée]t[ée]|printemps|hiver)\s+20\d\d\b", intro, re.I)
-    return (partial[0].capitalize(), False) if partial else (UNKNOWN, False)
-
+    return (partial[0].capitalize(), False) if partial and not candidates else (UNKNOWN, False)
 
 def parse_feed(content, publisher, platform, since):
     root = ET.fromstring(content)
@@ -103,7 +115,7 @@ def parse_feed(content, publisher, platform, since):
         if not title or len(title) > 160 or not base(title):
             continue
         desc = clean(e.findtext("m:group/m:description", "", NS))
-        label, precise = feed_release(raw + " " + desc)
+        label, precise = feed_release(raw + " " + desc, platform)
         blob = raw + " " + desc[:250]
         series = season(raw) or re.search(r"\b(?:série|épisodes?|saison|mini-série)\b", blob, re.I)
         film = re.search(r"\b(?:film|cinéma|en salles?)\b", blob, re.I)
@@ -176,6 +188,10 @@ def publisher_row(source, url, content, linked=""):
     if not match and source == "Diaphana":
         match = re.search(rf"{re.escape(title)}\s+({DAY})", text, re.I)
     day = parse_day(match[1]) if match else None
+    if day and match:
+        context = text[max(0,match.start()-45):match.end()+45]
+        if re.search(r"avant[- ]première|festival|billetterie|places en vente|États-Unis|Etats-Unis|Québec|Canada|Belgique|Suisse|Royaume-Uni",context,re.I):
+            day = None
     if day and day < today() - timedelta(days=42):
         return
     video = linked
@@ -241,14 +257,12 @@ NETWORKS = {"netflix": "Netflix", "prime video": "Prime Video", "amazon": "Prime
 
 
 def france_release(details):
-    """Première exploitation en salle FR, jamais la date US, le festival ou la VOD."""
+    """Première exploitation normale FR (type 3), jamais US, festival, limitée ou VOD."""
     dates = [(entry.get("type"), parse_day(str(entry.get("release_date", ""))[:10]))
              for region in details.get("release_dates", {}).get("results", []) if region.get("iso_3166_1") == "FR"
              for entry in region.get("release_dates", [])]
-    for kind in (3, 2):
-        days = [d for t, d in dates if t == kind and d]
-        if days:
-            return min(days)
+    days = [d for t, d in dates if t == 3 and d]
+    return min(days) if days else None
 
 
 def select_videos(videos, since):
@@ -353,6 +367,12 @@ class TMDb:
                                   verified_fr=level, tmdb_id=mid, evidence=evidence, aliases=[original] if original else [],
                                   clip="Teaser" if v.get("type") == "Teaser" else "Bande-annonce",
                                   audio=audio_label(v.get("name") or "") or ("VO" if v.get("iso_639_1") == "en" else "")))
+        # La réponse de découverte a déjà interrogé release_dates. Réutiliser cette
+        # preuve datée au contrôle final, au lieu de demander la même fiche deux fois.
+        if media == "movie":
+            for row in rows:
+                row["date_tmdb"] = {"id":mid, "fr": d.isoformat() if d else "",
+                                    "checked_on":today().isoformat()}
         return rows
 
     def collect(self, seed, pages, horizon, query=""):
@@ -413,4 +433,3 @@ class TMDb:
                     if rank < len(batch) and not batch[rank].get("adult"):
                         rows.extend(self.detail(media, batch[rank]["id"]))
         return rows
-

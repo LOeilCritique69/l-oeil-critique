@@ -217,6 +217,117 @@ class TestExports(unittest.TestCase):
         self.assertEqual(len(items),1)
 
 
+class TestDateAudit(unittest.TestCase):
+    def weak(self, title="L’Île", **overrides):
+        item = row(title)
+        item.update(verified_fr=2,evidence="https://www.allocine.fr/film/fichefilm_gen_cfilm=123.html")
+        item.update(overrides)
+        return item
+
+    def fake(self, info, search=None):
+        api=TMDb(None,"fixture",NOW,100)
+        def request(path, **params):
+            if path.startswith("search/"):
+                return {"results":search if search is not None else [{
+                    "id":123,"title":info.get("title"),"name":info.get("name")} ]}
+            return dict(info,id=123)
+        api.request=request
+        return api
+
+    def test_fr_over_us_and_cache(self):
+        from ba_dates import audit_rows, restore_candidate
+        fr=DAY-timedelta(days=2)
+        item=self.weak()
+        api=self.fake({"title":"L’Île","release_dates":{"results":[
+            {"iso_3166_1":"US","release_dates":[{"type":3,"release_date":str(DAY)}]},
+            {"iso_3166_1":"FR","release_dates":[{"type":3,"release_date":str(fr)}]}]}})
+        audit_rows([item],api)
+        self.assertEqual(item["release_iso"],str(fr))
+        self.assertEqual(item["date_raw"]["release_iso"],str(DAY))
+        self.assertEqual(item["date_check"]["status"],"tmdb_fr")
+        self.assertEqual(len(suggestions([item],NOW,DAY,10)),1)
+        previous=restore_candidate(item)
+        audit_rows([previous],None)
+        self.assertEqual(previous,item)
+
+    def test_no_fr_and_limited_not_national(self):
+        from ba_dates import audit_rows
+        for releases in [[{"iso_3166_1":"US","release_dates":[{"type":3,"release_date":str(DAY)}]}],
+                         [{"iso_3166_1":"FR","release_dates":[{"type":2,"release_date":str(DAY)},
+                           {"type":4,"release_date":str(DAY-timedelta(days=1))}]}]]:
+            item=self.weak()
+            audit_rows([item],self.fake({"title":"L’Île","release_dates":{"results":releases}}))
+            self.assertEqual(item["release_iso"],"")
+            self.assertFalse(suggestions([item],NOW,DAY,10))
+            self.assertTrue(item["video"])
+
+    def test_official_fr_conflict(self):
+        from ba_dates import audit_rows
+        item=row()
+        audit_rows([item],self.fake({"title":"L’Île","release_dates":{"results":[
+            {"iso_3166_1":"FR","release_dates":[{"type":3,"release_date":str(DAY+timedelta(days=7))}]}]}}))
+        self.assertEqual(item["date_check"]["status"],"conflit")
+        self.assertFalse(suggestions([item],NOW,DAY,10))
+
+    def test_tv_international_not_fr(self):
+        from ba_dates import audit_rows
+        def series(official):
+            return self.weak("Série exemple saison 2",kind="serie",platform="Netflix",
+                verified_fr=3 if official else 0,
+                evidence="https://www.youtube.com/watch?v=abcde123456",
+                publisher="Netflix France" if official else "Chaîne inconnue")
+        api=self.fake({"name":"Série exemple","seasons":[{"season_number":2,"air_date":str(DAY-timedelta(days=1))}]})
+        a,b=series(False),series(True)
+        audit_rows([a,b],api)
+        self.assertFalse(a["release_iso"])
+        self.assertEqual(b["release_iso"],str(DAY))
+        self.assertEqual(b["date_check"]["status"],"source_fr")
+        self.assertEqual(b["date_check"]["international"],str(DAY-timedelta(days=1)))
+
+    def test_homonyms_and_id_mismatch(self):
+        from ba_dates import audit_rows
+        a=self.weak()
+        audit_rows([a],self.fake({"title":"L’Île"},[{"id":123,"title":"L’Île"},{"id":124,"title":"L’Île"}]))
+        self.assertEqual(a["date_check"]["reason"],"identite_ambigue")
+        b=self.weak(tmdb_id=123)
+        audit_rows([b],self.fake({"title":"Autre film"}))
+        self.assertEqual(b["date_check"]["reason"],"identite_non_confirmee")
+
+    def test_unknown_and_source_without_key(self):
+        from ba_dates import audit_rows
+        a,b=self.weak(),row()
+        audit_rows([a,b])
+        self.assertEqual(a["date_check"]["status"],"a_confirmer")
+        self.assertEqual(b["date_check"]["status"],"source_fr")
+
+    def test_disqualify_feed_contexts(self):
+        self.assertFalse(feed_release("Au cinéma le 5 mai 2027 aux États-Unis",CINEMA)[1])
+        self.assertFalse(feed_release("Avant-première au cinéma le 5 mai 2027",CINEMA)[1])
+        self.assertFalse(feed_release("Au cinéma le 5 mai 2027. En salles le 12 mai 2027.", CINEMA)[1])
+        self.assertFalse(feed_release("Dès le 5 mai 2027 sur Netflix",CINEMA)[1])
+
+    def test_reuse_fresh_discovery(self):
+        from ba_dates import audit_rows
+        item=self.weak(tmdb_id=123,date_tmdb={"id":123,"fr":str(DAY-timedelta(days=2)),
+                                                "checked_on":str(NOW)})
+        audit_rows([item],None)
+        self.assertEqual(item["release_iso"],str(DAY-timedelta(days=2)))
+        self.assertEqual(item["date_check"]["reason"],"decouverte_tmdb")
+        # La preuve d'une autre fiche ne doit jamais être réutilisée.
+        wrong=self.weak(tmdb_id=456,date_tmdb=item["date_tmdb"])
+        audit_rows([wrong],None)
+        self.assertEqual(wrong["release_iso"],"")
+
+    def test_old_queue_needs_reverification(self):
+        old= self.weak()
+        old.pop("video")
+        old["verified_fr"]=2
+        q=suggestions([old],NOW,DAY,10)
+        self.assertEqual(len(q),1)
+        items, queue, _, report=rebuild({"items":[],"propositions":q},[],{},options([]),verify_dates=True)
+        self.assertEqual(queue,[])
+        self.assertEqual(report["verification_dates"]["a_confirmer"],1)
+
+
 if __name__ == '__main__':
     unittest.main()
-
