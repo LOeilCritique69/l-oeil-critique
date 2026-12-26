@@ -68,29 +68,39 @@ function init(){
  }catch{/* Stockage isolé ou navigateur sans BroadcastChannel. */}
  const fc=window.googlefc=window.googlefc||{};
  fc.callbackQueue=fc.callbackQueue||[];
- let listening=false;
- function listen(){
-  if(listening||typeof window.__tcfapi!=='function')return;
-  listening=true;
-  try{
-   window.__tcfapi('addEventListener',2,(data,ok)=>{
-    setConsent(ok===true && googleConsent(data),Boolean(session)||data?.eventStatus==='useractioncomplete');
-   });
-  }catch{listening=false;revoke();}
- }
- fc.callbackQueue.push({CONSENT_API_READY:()=>{
-  listen();
-  if(typeof window.googlefc.showRevocationMessage!=='function'||document.getElementById('oc-ad-choices'))return;
+ function showChoices(){
+  if(document.getElementById('oc-ad-choices'))return;
   const button=document.createElement('button');
   button.id='oc-ad-choices';
   button.type='button';
   button.textContent='Préférences publicitaires';
   button.addEventListener('click',()=>{
    setConsent(false,true);
-   window.googlefc.showRevocationMessage();
+   if(typeof window.googlefc?.showRevocationMessage==='function'){
+    window.googlefc.showRevocationMessage();
+   }else{
+    button.textContent='Google indisponible. Réessayer les préférences publicitaires';
+   }
   });
-  (document.querySelector('footer .footer-col:last-child')||document.querySelector('footer')||document.body).append(button);
- }});
+  // Le lecteur vidéo a lui aussi un footer, invisible quand il est fermé.
+  (document.querySelector('footer .footer-col:last-child')||document.querySelector('body > footer')||document.body).append(button);
+ }
+ let listening=false;
+ function listen(){
+  if(typeof window.googlefc?.showRevocationMessage==='function')showChoices();
+  if(listening||typeof window.__tcfapi!=='function')return;
+  listening=true;
+  try{
+   window.__tcfapi('addEventListener',2,(data,ok)=>{
+    // L'événement TCF peut être le premier signal exploitable, notamment
+    // si l'API de retrait est installée après CONSENT_API_READY.
+    if(ok===true && data?.gdprApplies===true)showChoices();
+    setConsent(ok===true && googleConsent(data),Boolean(session)||data?.eventStatus==='useractioncomplete');
+   });
+  }catch{listening=false;revoke();}
+ }
+ fc.callbackQueue.push({CONSENT_API_READY:listen});
+ fc.callbackQueue.push({CONSENT_DATA_READY:listen});
  listen();
  if(listening||document.querySelector('script[src*="fundingchoicesmessages.google.com/"]'))return;
  // Charger le message Confidentialité et messages indépendamment d'AdSense.
