@@ -1,9 +1,38 @@
 /* L'Œil Critique — publicités non intrusives */
-.oc-global-ad{box-sizing:border-box;display:block;width:100%;max-width:760px;margin:32px auto;padding:10px 0;clear:both;text-align:center;min-height:120px;position:static;overflow:hidden}
-.oc-global-ad .oc-ad-label{display:block;font:11px/1.5 system-ui,sans-serif;opacity:.65;letter-spacing:.08em;margin-bottom:8px}
+.oc-global-ad {
+  box-sizing: border-box;
+  display: block;
+  width: min(754px, 100% - 24px);
+  margin: 24px auto;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line-on-ink, rgba(242, 237, 226, .18));
+  border-radius: 12px;
+  background: var(--ink-2, #16181f);
+  text-align: center;
+  flex: none;
+  clear: both;
+  position: static;
+}
+.oc-global-ad .oc-ad-label {
+  display: block;
+  color: #b8bac5;
+  font: 500 10px/14px var(--font-mono, monospace);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.oc-global-ad .oc-ad-local {
+  display: inline-block;
+  padding: 8px 0 2px;
+  font: 500 14px/1.5 system-ui, sans-serif;
+  color: #e6c381;
+  text-underline-offset: .22em;
+}
+.oc-global-ad[data-mode="google"] { min-height: 134px; }
+.oc-global-ad[data-mode="google"] .oc-ad-label { margin-bottom: 8px; }
+.oc-global-ad[data-mode="google"] .oc-ad-local,
+.oc-global-ad[hidden] { display: none !important; }
 .oc-global-ad ins.adsbygoogle{display:block;width:100%;min-height:90px;max-width:100%}
-.oc-global-ad[hidden],.oc-global-ad:has(ins[data-ad-status="unfilled"]){display:none!important}
-@media(max-width:600px){.oc-global-ad{margin:24px auto;max-width:100%;min-height:120px}}
+@media(max-width:600px){.oc-global-ad{margin:18px auto;padding-inline:6px}}
 #oc-ad-choices{display:block;max-width:100%;margin:0;padding:.5rem 0;background:none;color:inherit;font:inherit;font-size:.9rem;text-align:left;text-decoration:underline;text-underline-offset:.2em;border:0;cursor:pointer}
 #oc-ad-choices:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media print{.oc-global-ad,#oc-ad-choices{display:none!important}}
