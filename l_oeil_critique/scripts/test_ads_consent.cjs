@@ -42,7 +42,7 @@ function page({pathname = '/l_oeil_critique/pages/critique-films.html',
     createElement: element, addEventListener: (type, cb) => { events[type] = cb; },
     getElementById: id => footer.children.find(e => e.id === id),
     querySelector(s) {
-      if (s === 'main') return main;
+      if (s === 'main' || s === '.cal-data-note') return main;
       if (s.startsWith('footer')) return footer;
       if (s.includes('.oc-global-ad')) return boxes.find(b => b.isConnected);
       return null;
@@ -84,7 +84,8 @@ function page({pathname = '/l_oeil_critique/pages/critique-films.html',
     win, scripts, boxes, intersections, mutations, footer, signals,
     get ads() { return scripts.filter(s => s.src.includes('adsbygoogle.js')); },
     get pushes() { return win.adsbygoogle?.length || 0; },
-    get visible() { return boxes.filter(b => b.isConnected && !b.hidden).length; },
+    get local() { return boxes.filter(b => b.isConnected && !b.hidden && b.dataset.mode === 'local').length; },
+    get google() { return boxes.filter(b => b.isConnected && b.dataset.mode === 'google').length; },
     get reopened() { return reopened; },
     ready() {
       win.__tcfapi = tcf;
@@ -98,14 +99,15 @@ function page({pathname = '/l_oeil_critique/pages/critique-films.html',
   };
 }
 
-test('CMP seule au départ, aucune autorisation implicite ou partielle', () => {
+test('CMP seule au départ, aucune autorisation implicite ou insuffisante', () => {
   const p = page();
   assert.equal(p.scripts.length, 1);
   assert.ok(/^https:\/\/fundingchoicesmessages\.google\.com\/i\/pub-\d+\?ers=1$/.test(p.scripts[0].src));
   assert.equal(p.win.ocAdsConsent, false);
   p.win.ocAdsConsent = true;
   p.win.dispatchEvent(new Event('oc:ads-consent'));
-  assert.equal(p.visible, 0);
+  assert.equal(p.google, 0);
+  assert.equal(p.local, 1);
   p.ready();
   p.emit(consent(), false);
   p.emit(null);
@@ -115,7 +117,8 @@ test('CMP seule au départ, aucune autorisation implicite ou partielle', () => {
     p.emit(consent(change));
     assert.equal(p.win.ocAdsConsent, false);
   }
-  assert.equal(p.boxes.length, 0);
+  assert.equal(p.boxes.length, 1);
+  assert.equal(p.local, 1);
   assert.equal(p.ads.length, 0);
 });
 
@@ -124,7 +127,7 @@ test('accord déjà enregistré ou tardif, aucun doublon, retrait via le pied de
   p.ready();
   p.emit(consent({eventStatus:'tcloaded'}));
   p.emit(consent());
-  assert.equal(p.visible, 1);
+  assert.equal(p.local, 1);
   assert.equal(p.ads.length, 0);
   p.reveal();
   p.reveal();
@@ -132,9 +135,11 @@ test('accord déjà enregistré ou tardif, aucun doublon, retrait via le pied de
   p.ads[0].onload();
   await flush();
   assert.equal(p.pushes, 1);
+  assert.equal(p.google, 1);
   p.footer.children[0].click();
   assert.equal(p.reopened, 1);
-  assert.equal(p.visible, 0);
+  assert.equal(p.google, 0);
+  assert.equal(p.local, 1);
   assert.equal(p.win.ocAdsConsent, false);
   assert.ok(p.mutations[0].stopped);
 });
@@ -146,7 +151,8 @@ test('retrait avant visibilité, y compris une notification déjà en file', () 
   p.emit(consent({vendor:{consents:{755:false}}}));
   assert.ok(p.intersections[0].stopped);
   p.reveal();
-  assert.equal(p.visible, 0);
+  assert.equal(p.google, 0);
+  assert.equal(p.local, 1);
   assert.equal(p.ads.length, 0);
 });
 
@@ -160,7 +166,7 @@ test('retrait en cours de chargement, nouvel accord, anciens callbacks ignorés'
   p.ads[0].onload();
   await flush();
   assert.equal(p.pushes, 0);
-  assert.equal(p.visible, 1);
+  assert.equal(p.local, 1);
   p.reveal(1);
   await flush();
   assert.equal(p.ads.length, 1);
@@ -178,14 +184,15 @@ test('retrait dans un autre onglet et retrait explicite pendant le chargement', 
     p.ads[0].onload();
     await flush();
     assert.equal(p.pushes, 0);
-    assert.equal(p.visible, 0);
+    assert.equal(p.google, 0);
+    assert.equal(p.local, 1);
   }
   b.emit(consent());
   b.win.ocAdsConsent = false;
   b.win.dispatchEvent(new Event('oc:ads-consent'));
   await flush();
   assert.equal(b.pushes, 0);
-  assert.equal(b.visible, 0);
+  assert.equal(b.local, 1);
 });
 
 test('refus explicite depuis un autre onglet sans emplacement actif', () => {
@@ -194,7 +201,7 @@ test('refus explicite depuis un autre onglet sans emplacement actif', () => {
   a.ready(); b.ready();
   a.emit(consent());
   b.emit(consent({vendor:{consents:{755:false}}}));
-  assert.equal(a.visible, 0);
+  assert.equal(a.local, 1);
   assert.deepEqual(a.signals, [true, false]);
   assert.deepEqual(b.signals, [false]);
 });
@@ -202,13 +209,14 @@ test('refus explicite depuis un autre onglet sans emplacement actif', () => {
 test('CMP ou script publicitaire indisponible', async () => {
   const p = page();
   p.scripts[0].onerror();
-  assert.equal(p.visible, 0);
+  assert.equal(p.google, 0);
+  assert.equal(p.local, 1);
   assert.equal(p.ads.length, 0);
   const a = page({immediate:true,existing:true});
   a.emit(consent());
   a.ads[0].onerror();
   await flush();
-  assert.equal(a.visible, 0);
+  assert.equal(a.local, 1);
   assert.equal(a.pushes, 0);
 });
 
@@ -218,4 +226,46 @@ test('aucun chargement sur localhost, sur les pages exclues ou avec noads', () =
     {pathname:'/devine-le-film.html'}, {pathname:'/politique-de-confidentialité.html'}]) {
     assert.equal(page(opts).scripts.length, 0);
   }
+});
+
+test('annonces de base si la personnalisation est refusée, mais jamais sans la finalité 1', async () => {
+  const p = page({existing:true, immediate:true});
+  const data = consent();
+  data.purpose.consents = {1:false, 3:true, 4:true};
+  p.emit(data);
+  assert.equal(p.ads.length, 0);
+  data.purpose.consents = {1:true, 3:false, 4:false};
+  p.emit(data);
+  assert.equal(p.google, 1);
+  p.ads[0].onload();
+  await flush();
+  assert.equal(p.pushes, 1);
+  const ins = p.boxes[0].children.at(-1);
+  ins.dataset.adStatus = 'unfilled';
+  p.mutations[0].fire();
+  assert.equal(p.google, 0);
+  assert.equal(p.local, 1);
+  assert.ok(!ins.isConnected);
+  assert.ok(p.mutations[0].stopped);
+});
+
+test('URL Netlify, encadré sans appel AdSense et sans lien vers soi', () => {
+  for (const pathname of ['/', '/l_oeil_critique/pages/calendrier', '/l_oeil_critique/reviews',
+    '/l_oeil_critique/bande-annonces/', '/l_oeil_critique/bande-annonces.html']) {
+    const p = page({pathname});
+    assert.equal(p.local, 1);
+    assert.equal(p.ads.length, 0);
+    assert.notEqual(p.boxes[0].children[1].href.slice(0,-5), pathname.replace(/\/$/,'').replace(/\.html$/,''));
+  }
+});
+
+test('un refus ne laisse ni publicité externe ni observateur actif', () => {
+  const p = page({existing:true, immediate:true});
+  p.emit(consent());
+  const ad = p.boxes[0].children.at(-1);
+  p.emit(consent({vendor:{consents:{755:false}}}));
+  assert.equal(p.local, 1);
+  assert.ok(!ad.isConnected);
+  assert.equal(p.boxes.length, 1);
+  assert.ok(p.mutations[0].stopped);
 });
