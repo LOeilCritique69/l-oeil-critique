@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T13:21:34Z",
+  "generated_at": "2026-12-27T19:30:34Z",
   "catalog": [
     {
       "Name": "300",
@@ -11539,6 +11539,26 @@
         "Aventure"
       ],
       "Runtime": 165
+    },
+    {
+      "Name": "Jumanji: Open World",
+      "Year": 2026,
+      "Date": "2026-12-27",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/jumanji-open-world/",
+      "Rating": 3.0,
+      "RewatchCount": 1,
+      "tmdb_id": 1260649,
+      "poster_path": "/xGWD6Fk3oREh7Wqhkc48oaKHSrn.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/xGWD6Fk3oREh7Wqhkc48oaKHSrn.jpg",
+      "Director": "Jake Kasdan",
+      "Actors": "Dwayne Johnson, Kevin Hart, Jack Black, Karen Gillan",
+      "Genres": [
+        "Aventure",
+        "Comédie",
+        "Fantastique",
+        "Action"
+      ],
+      "Runtime": 121
     }
   ],
   "diary": [
@@ -18209,6 +18229,29 @@
         "Aventure"
       ],
       "Runtime": 165
+    },
+    {
+      "Name": "Jumanji: Open World",
+      "Year": 2026,
+      "Date": "2026-12-27",
+      "LoggedDate": "2026-12-28",
+      "Letterboxd URI": "https://letterboxd.com/oni_le_chan/film/jumanji-open-world/",
+      "Rating": 3.0,
+      "Rewatch": false,
+      "Tags": [],
+      "Review": "Drôle",
+      "tmdb_id": 1260649,
+      "poster_path": "/xGWD6Fk3oREh7Wqhkc48oaKHSrn.jpg",
+      "poster_url": "https://image.tmdb.org/t/p/w500/xGWD6Fk3oREh7Wqhkc48oaKHSrn.jpg",
+      "Director": "Jake Kasdan",
+      "Actors": "Dwayne Johnson, Kevin Hart, Jack Black, Karen Gillan",
+      "Genres": [
+        "Aventure",
+        "Comédie",
+        "Fantastique",
+        "Action"
+      ],
+      "Runtime": 121
     }
   ]
 }

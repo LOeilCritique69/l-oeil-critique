@@ -837,5 +837,19 @@
       "Aventure"
     ],
     "Runtime": 165
+  },
+  "jumanji: open world|2026": {
+    "tmdb_id": 1260649,
+    "poster_path": "/xGWD6Fk3oREh7Wqhkc48oaKHSrn.jpg",
+    "poster_url": "https://image.tmdb.org/t/p/w500/xGWD6Fk3oREh7Wqhkc48oaKHSrn.jpg",
+    "Director": "Jake Kasdan",
+    "Actors": "Dwayne Johnson, Kevin Hart, Jack Black, Karen Gillan",
+    "Genres": [
+      "Aventure",
+      "Comédie",
+      "Fantastique",
+      "Action"
+    ],
+    "Runtime": 121
   }
 }
