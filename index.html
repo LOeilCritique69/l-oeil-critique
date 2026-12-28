@@ -77,9 +77,33 @@
 @media(max-width:600px){.oc-front .hp-trailers{grid-template-columns:1fr}.oc-front .hp-trailer-card h3{min-height:0}}
 
 .hp-explore-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hp-explore-grid a{display:flex;align-items:center;gap:12px;min-height:96px;padding:16px;background:var(--ink-2);border:1px solid var(--line-on-ink);border-radius:var(--radius);transition:border-color .2s,background .2s}.hp-explore-grid a:hover{border-color:var(--brass);background:var(--ink-3)}.hp-explore-grid svg{width:26px;height:26px;flex:none;color:var(--brass)}.hp-explore-copy{display:grid;gap:5px;flex:1;min-width:0}.hp-explore-title{font:600 1.05rem/1.2 var(--font-display);color:var(--paper)}.hp-explore-desc{font:.73rem/1.4 var(--font-body);color:var(--paper-soft)}.hp-explore-arrow{color:var(--brass);align-self:flex-start;font-size:.85rem}@media(max-width:1050px){.hp-explore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.hp-explore-grid{grid-template-columns:1fr}.hp-explore-grid a{min-height:76px}}
+
+/* Accueil : grille stable, y compris lorsque ads.js insère une publicité. */
+body.oc-home { padding-top: var(--header-total-h,114px) !important; }
+body.oc-home.header-scrolled { padding-top: var(--header-h-scrolled,64px) !important; }
+body.oc-home .oc-front { padding-top: 32px; }
+.oc-front .oc-top { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); gap: 24px; align-items: stretch; }
+.oc-front .oc-top > .hp-hero { grid-column:1; grid-row:1; min-height:440px; }
+.oc-front .oc-top > .hp-panel { grid-column:2; grid-row:1; display:flex; flex-direction:column; min-width:0; }
+.oc-front .oc-top > :not(.hp-hero):not(.hp-panel) { grid-column:1/-1; grid-row:auto; min-width:0; max-width:100%; width:100%; justify-self:stretch; }
+.oc-front .oc-top > .oc-global-ad { margin: 0 auto; }
+.oc-front .hp-panel__head { align-items:center; margin-bottom:8px; }
+.oc-front .hp-upcoming { flex:1; }
+.oc-front .hp-up-row { gap:12px; padding:8px 0; }
+.oc-front .hp-up-row__poster { width:42px; height:58px; }
+.oc-front .hp-up-row h3 { font:600 1rem/1.3 var(--font-display); overflow-wrap:anywhere; }
+.oc-front .hp-up-row p,.oc-front .hp-up-row__cd { font-size:.75rem; line-height:1.4; }
+.oc-front .hp-panel__btn { padding-top:8px; }
+@media(max-width:850px) {
+ .oc-front .oc-top { grid-template-columns:minmax(0,1fr); gap:18px; }
+ .oc-front .oc-top > .hp-hero { grid-column:1; grid-row:1; min-height:340px; }
+ .oc-front .oc-top > .hp-panel { grid-column:1; grid-row:2; }
+ body.oc-home .oc-front { padding-top:24px; }
+}
+
 </style>
 </head>
-<body>
+<body class="oc-home">
   <main class="hp-wrap oc-front">
 <div class="oc-mast"><div><span class="oc-kicker">LE MAGAZINE · CINÉMA &amp; SÉRIES</span><p class="oc-mast-title">Le cinéma, sans complaisance.</p></div><a href="l_oeil_critique/pages/calendrier.html">Le calendrier des sorties ↗</a></div>
 <div class="oc-top"><section class="hp-hero" aria-labelledby="hp-hero-title">
