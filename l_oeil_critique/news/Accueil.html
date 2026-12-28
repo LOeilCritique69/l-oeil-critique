@@ -1,84 +1,488 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Archives News – L’Œil Critique</title>
-<meta name="description" content="Point d’accès aux anciennes sections Films, Séries et Grandes Actualités de L’Œil Critique. Le site évolue vers une sélection plus stricte."/>
-<meta property="og:title" content="Archives News – L’Œil Critique"/>
-<meta property="og:description" content="Point d’accès aux anciennes sections Films, Séries et Grandes Actualités de L’Œil Critique."/>
-<meta content="https://www.l-oeil-critique.com/l_oeil_critique/assets/img/films/spider-man_BND/spidey-comics.jpg" property="og:image"/>
-<meta property="og:type" content="website"/>
-<meta property="og:locale" content="fr_FR"/>
-<meta content="https://www.l-oeil-critique.com/l_oeil_critique/news/Accueil.html" property="og:url"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<link href="https://www.l-oeil-critique.com/l_oeil_critique/news/Accueil.html" rel="canonical"/>
-<link href="../assets/img/logo_chef_doeuvre_processed_copy.jpg" rel="icon" type="image/jpeg"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="../css/chef_d_oeuvre.css" rel="stylesheet"/>
-<link href="../css/archives.css" rel="stylesheet"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actualités cinéma et séries de la semaine – L’Œil Critique</title>
+<meta name="description" content="Chaque samedi, retrouvez les actualités du cinéma, des séries et de l’animation sélectionnées par L’Œil Critique, avec leurs sources et nos archives.">
+<meta property="og:title" content="Actualités de la semaine – L’Œil Critique">
+<meta property="og:description" content="Cinéma, séries, animation et box-office. La sélection du samedi, édition par édition.">
+<meta property="og:image" content="https://www.l-oeil-critique.com/l_oeil_critique/assets/img/bigactualités/Oscars-2026-Winners-List.webp">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://www.l-oeil-critique.com/l_oeil_critique/news/Accueil.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.l-oeil-critique.com/l_oeil_critique/news/Accueil.html">
+<link rel="icon" href="../assets/img/optimized/logo-128.webp">
+<noscript><style>#rv-message{display:none}</style></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../css/chef_d_oeuvre.css">
+<link rel="stylesheet" href="../css/ads.css">
+<script defer src="../assets/js/ads.js"></script>
+<style>
+/* Le reste du site conserve son thème et sa navigation. */
+#revue{--gold:var(--brass,#d9b36b);--fog:var(--paper-soft,#b9b9be);--hair:var(--line-on-ink,#ffffff22);--serif:var(--font-display,Georgia,serif);--mono:var(--font-mono,monospace);width:min(1200px,91%);margin:0 auto;padding:clamp(34px,4.2vw,68px) 0;color:var(--paper,#f3f1ec);overflow-wrap:anywhere}
+#revue [hidden]{display:none!important}
+#revue :is(button,input,select,a):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#revue h1,#revue h2,#revue h3{color:inherit;text-transform:none;text-align:left;background:none;margin:0;padding:0;border:0;text-wrap:pretty;font-family:var(--serif)}
+.rv-top,.rv-tools,.rv-divider,.rv-meta,.rv-refs,.rv-search,#rv-weeks,#rv-filters{display:flex;align-items:center}
+.rv-top,.rv-tools{justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rv-top{margin-bottom:26px;align-items:flex-end}
+.rv-kicker,.rv-meta,.rv-mark,#rv-weeks label span,.rv-refs small,.rv-total{font:500 11px/1.35 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.rv-kicker{display:flex;gap:12px;align-items:center;color:var(--gold);margin:0 0 10px}
+.rv-kicker:before{content:"";width:32px;height:2px;background:var(--gold)}
+#revue h1{font-size:clamp(49px,6.1vw,86px);font-weight:500;line-height:1;letter-spacing:-.055em}
+#revue h1 span{color:var(--gold)}
+#rv-weeks{gap:16px;margin-bottom:4px}
+#rv-weeks label{display:grid;gap:3px}
+#rv-weeks label span{font-size:10px;color:var(--fog);padding-left:3px}
+#rv-select{color:inherit;font:500 19px/1.4 var(--serif);background:none;border:0;cursor:pointer;min-width:175px}
+#rv-select option{background:#1b1b1f;color:#fff}
+#rv-weeks button{width:37px;height:37px;border:1px solid #ffffff36;border-radius:50%;display:grid;place-items:center}
+#rv-weeks button:disabled{opacity:.34;cursor:default}
+#rv-weeks button:hover:not(:disabled){color:var(--gold);border-color:currentColor}
+#rv-weeks svg,.rv-search svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:17px;height:17px}
+.rv-tools{border-block:1px solid var(--hair);margin-bottom:28px;gap:0 16px}
+#rv-filters{gap:clamp(16px,2.4vw,36px);max-width:100%;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}
+#rv-filters button{position:relative;font-size:14px;white-space:nowrap;min-height:54px;color:var(--fog);padding-inline:1px}
+#rv-filters button:focus-visible{outline-offset:-3px}
+#rv-filters button[aria-pressed=true],#rv-filters button:hover{color:var(--gold)}
+#rv-filters button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:currentColor}
+.rv-search{gap:10px;color:var(--fog)}
+#rv-q{color:inherit;background:none;border:0;padding:8px 0;width:192px;font:inherit;font-size:14px}
+#rv-q::placeholder{color:var(--fog)}
+.rv-notice{display:flex;align-items:center;justify-content:center;text-align:center;padding:clamp(26px,5vw,70px) 24px;border:1px solid var(--hair);border-radius:8px;background:radial-gradient(ellipse at 50% 140%,#79542750,transparent 72%),#19191c}
+#rv-status{max-width:48ch;font:400 clamp(20px,2vw,30px)/1.35 var(--serif);margin:auto}
+#rv-retry,.rv-about{display:inline-block;margin-top:18px;font-size:14px;color:var(--gold);padding:6px 0;border-bottom:1px solid #d9b36b80}
+.rv-lead{display:grid;grid-template-columns:54% 1fr;border:1px solid var(--hair);border-radius:10px;background:linear-gradient(115deg,#222226,#1a1a1d);overflow:hidden}
+.rv-visual{margin:0;position:relative;overflow:hidden;background:#262628;aspect-ratio:2/1;border-radius:7px;isolation:isolate}
+.rv-visual>img,.rv-visual>svg,.rv-links img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rv-lead .rv-visual{aspect-ratio:auto;min-height:340px;border-radius:0}
+.rv-mark{position:absolute;top:20px;left:20px;display:inline-flex;align-items:center;gap:9px;font-size:10px;background:#151515e8;color:white;border:1px solid #ffffff40;border-radius:3px;padding:8px 12px}
+.rv-mark:before{content:"";height:7px;width:7px;border-radius:50%;background:#df5556}
+.rv-lead .rv-copy{padding:clamp(25px,3vw,46px);align-self:center}
+.rv-meta{flex-wrap:wrap;gap:8px 12px;color:var(--gold);margin-bottom:12px}
+.rv-meta time{font-size:10px;color:var(--fog);letter-spacing:.06em}
+.rv-meta time:before{content:"/";color:#ffffff52;margin-right:12px}
+.rv-meta em{font-style:normal;color:#ff9797}
+#revue .rv-copy :is(h2,h3){font-weight:500;font-size:clamp(23px,2vw,29px);letter-spacing:-.025em;line-height:1.16}
+#revue .rv-lead .rv-copy h2{font-size:clamp(29px,2.85vw,42px);line-height:1.1;letter-spacing:-.036em}
+.rv-copy p{font-size:15px;line-height:1.65;color:#c6c6ca;margin:14px 0 20px}
+.rv-lead p{font-size:16px}
+.rv-refs{gap:8px 14px;flex-wrap:wrap;margin-top:auto}
+.rv-refs small{font-size:10px;color:var(--fog)}
+.rv-refs a{color:var(--gold);font-size:13px;border-bottom:1px solid transparent;line-height:1.7}
+.rv-refs a:hover,.rv-about:hover{color:white;border-color:currentColor}
+.rv-divider{gap:20px;margin:42px 0 23px}
+#revue .rv-divider h2{font-weight:400;font-size:clamp(28px,2.5vw,38px);letter-spacing:-.035em;line-height:1.2}
+.rv-divider i{height:1px;background:var(--hair);flex:1}
+.rv-total{color:var(--fog);font-size:10px}
+.rv-grid,.rv-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 26px}
+.rv-grid article,.rv-grid .rv-copy{display:flex;flex-direction:column;min-width:0}
+.rv-grid .rv-copy{flex:1;padding:20px 0 0}
+.rv-grid article{border-bottom:1px solid var(--hair);padding-bottom:22px}
+.rv-links a{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;overflow:hidden;min-height:165px;border-radius:7px;padding:20px;background:#201f20;color:white}
+.rv-links a:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07070bf5,transparent 98%);z-index:-1}
+.rv-links img{z-index:-2;transition:transform .35s}
+.rv-links a:hover img{transform:scale(1.05)}
+.rv-links span{font:500 25px/1.15 var(--serif)}
+.rv-links b{font:400 22px/1 var(--font-body);color:var(--gold)}
+.rv-archives{margin-top:52px}
+@media(max-width:980px){
+ .rv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rv-lead{grid-template-columns:46% 1fr}
+ .rv-lead .rv-copy{padding:24px}
+ .rv-links a{min-height:145px}
+ .rv-links span{font-size:21px}
+}
+@media(max-width:760px){
+ #revue{width:91%;padding-top:30px}
+ .rv-lead{display:block}
+ .rv-lead .rv-visual{aspect-ratio:1.9;min-height:0}
+ .rv-search{width:100%;border-top:1px solid var(--hair);padding:5px 0}
+ #rv-q{width:100%;font-size:16px}
+ .rv-tools{margin-bottom:20px}
+ .rv-top{margin-bottom:18px}
+ .rv-grid,.rv-links{gap:26px 18px}
+ #rv-weeks{gap:10px}
+ .rv-links{grid-template-columns:1fr}
+ .rv-links a{min-height:120px}
+}
+@media(max-width:590px){
+ #rv-weeks{width:100%;justify-content:space-between}
+ #rv-weeks label span{text-align:center}
+ #rv-select{text-align:center}
+ .rv-grid{grid-template-columns:1fr}
+ .rv-mark{top:12px;left:12px}
+ .rv-kicker{font-size:10px}
+ .rv-lead .rv-copy{padding:21px 18px}
+ #revue .rv-lead .rv-copy h2{font-size:27px}
+ .rv-divider{margin:32px 0 18px;gap:10px}
+ .rv-total{letter-spacing:.02em}
+ .rv-archives{margin-top:34px}
+}
+@media(prefers-reduced-motion:reduce){.rv-links img{transition:none}}
 
+#rv-period{font-size:14px;color:var(--fog);margin:14px 0 0;line-height:1.55}
+#rv-weeks label{min-width:0}
+#rv-select{max-width:100%;min-width:0;width:184px}
+#rv-weeks button{flex:none}
+@media(max-width:365px){#rv-select{font-size:16px;width:165px}}
 
-<link rel="stylesheet" href="/l_oeil_critique/css/ads.css">
-<script defer src="/l_oeil_critique/assets/js/ads.js"></script>
+@supports not (aspect-ratio:2/1){
+ .rv-grid .rv-visual:before{content:'';display:block;padding-top:50%}
+ @media(max-width:760px){.rv-lead .rv-visual:before{content:'';display:block;padding-top:52.63%}}
+}
+/* Compatibilité avec les vues web embarquées qui ignorent flex-gap et inset. */
+@supports not (aspect-ratio:2/1){
+ .rv-visual>img,.rv-visual>svg,.rv-links img,.rv-links a:before{top:0;left:0;right:0;bottom:0}
+ .rv-kicker:before,.rv-search svg,.rv-mark:before,.rv-refs>*{margin-right:10px}
+ .rv-meta>*{margin:2px 12px 2px 0}
+ .rv-top>div{margin-bottom:14px}
+ .rv-divider i{margin:0 12px}
+ #rv-filters button+button{margin-left:20px}
+ #rv-filters button[aria-pressed=true]:after{bottom:0;left:0;right:0}
+ #rv-weeks label{margin:0 8px}
+ .rv-tools{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+ .main-nav a:before{margin-right:6px}
+ .rv-grid .rv-copy h3{font-size:25px;line-height:1.16;font-weight:500;letter-spacing:-.025em}
+ #revue .rv-lead .rv-copy h2{font-weight:500}
+}
+.rv-visual>img.rv-poster{object-fit:contain;z-index:1}
+.rv-visual>img.rv-blur{filter:blur(19px) brightness(.53);transform:scale(1.2)}
+.rv-mark{z-index:2}
+.rv-credit{position:absolute;z-index:3;bottom:7px;right:7px;max-width:95%;background:#101014d9;color:#fff;padding:3px 7px;border-radius:4px;font:11px/1.5 var(--font-body)}
+.rv-credit a+a{margin-left:8px}
+.rv-credit a:hover{text-decoration:underline}
+
+</style>
 </head>
 <body>
-<main class="arc">
-
-<!-- INTRO -->
-<section class="arc-head">
-<span class="arc-tag">Archives</span>
-<h1 class="arc-title">Archives éditoriales</h1>
-<p class="arc-meta">
-Cette page n’est plus un flux d’actualité actif.
-Elle constitue un point d’accès aux anciennes sections Films, Séries et Grandes Actualités.
-Le site évolue vers une sélection plus stricte : moins de publications, davantage de tri éditorial.
-</p>
-</section>
-
-<!-- ACCÈS -->
-<section class="arc-sec">
-<h2 class="arc-h">Accès aux contenus</h2>
-<div class="arc-grid">
-<article class="arc-card">
-<img alt="Films" src="../assets/img/films/spider-man_BND/spidey-comics.jpg"/>
-<h3>Films</h3>
-<p>Anciennes publications films. Contenu conservé, non alimenté en continu.</p>
-<a class="arc-btn" href="films.html">Accéder</a>
-</article>
-<article class="arc-card">
-<img alt="Séries" src="../assets/img/series/daredevil-born-again-netflix-daredevil.avif"/>
-<h3>Séries</h3>
-<p>Anciennes publications séries. Archivage complet des articles passés.</p>
-<a class="arc-btn" href="series.html">Accéder</a>
-</article>
-<article class="arc-card">
-<img loading="lazy" alt="Actualités" src="../assets/img/bigactualités/Oscars-2026-Winners-List.webp"/>
-<h3>Grandes actualités</h3>
-<p>Événements majeurs (Oscars, annonces studios, industrie cinéma).</p>
-<a class="arc-btn" href="actualites.html">Accéder</a>
-</article>
-</div>
-</section>
-
-<!-- EDITO -->
-<section class="arc-sec">
-<h2 class="arc-h">Position éditoriale</h2>
-<p class="arc-note">
-L’objectif n’est plus de couvrir l’actualité en continu.
-Le contenu est désormais filtré, hiérarchisé et publié uniquement lorsqu’il apporte une valeur critique réelle.
-Cette page marque la transition entre un flux d’information et une logique de sélection.
-</p>
-</section>
-
-<!-- FOOT -->
-<section class="arc-foot">
-<a class="arc-btn" href="../A_propos.html">Comprendre la démarche</a>
-</section>
-
+<main id="revue">
+ <div class="rv-top">
+  <div><p class="rv-kicker">La sélection du samedi</p><h1>Actualités<span>.</span></h1><p id="rv-period" hidden></p></div>
+  <div id="rv-weeks" hidden>
+   <button id="rv-older" aria-label="Édition précédente" title="Édition précédente"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+   <label><span>Édition du</span><select id="rv-select" aria-label="Choisir une édition"></select></label>
+   <button id="rv-newer" aria-label="Édition suivante" title="Édition suivante"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+ </div>
+ <div class="rv-tools" hidden>
+  <div id="rv-filters" role="group" aria-label="Rubriques"></div>
+  <label class="rv-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input type="search" id="rv-q" placeholder="Rechercher dans l’édition" aria-label="Rechercher dans l’édition"></label>
+ </div>
+ <div class="rv-notice" id="rv-message">
+  <div><p role="status" id="rv-status">Chargement de la sélection…</p>
+  <button id="rv-retry" hidden>Réessayer</button></div>
+ </div>
+ <noscript>Active JavaScript pour lire les brèves. Les archives restent accessibles ci-dessous.</noscript>
+ <div id="rv-stories" aria-label="Les brèves"></div>
+ <section class="rv-archives" aria-labelledby="rv-library">
+  <div class="rv-divider"><h2 id="rv-library">Les archives</h2><i></i></div>
+  <div class="rv-links">
+   <a href="films.html"><img src="../assets/img/films/spider-man_BND/spidey-comics.jpg" alt="" loading="lazy"><span>Films</span><b aria-hidden="true">↗</b></a>
+   <a href="series.html"><img src="../assets/img/optimized/netflix1-640.webp" alt="" loading="lazy"><span>Séries</span><b aria-hidden="true">↗</b></a>
+   <a href="actualites.html"><img src="../assets/img/bigactualités/Oscars-2026-Winners-List.webp" alt="" loading="lazy"><span>Grandes actualités</span><b aria-hidden="true">↗</b></a>
+  </div>
+  <a class="rv-about" href="../A_propos.html">La démarche de L’Œil Critique ↗</a>
+ </section>
 </main>
 <script src="../assets/js/header.js"></script>
 <script src="../assets/js/main.js"></script>
+<script>
+/* Le flux public ne contient que les brèves validées. */
+(()=>{
+'use strict';
+const API='https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec';
+const root=document.getElementById('revue'), $=s=>root.querySelector(s);
+const stories=$('#rv-stories'), select=$('#rv-select'), previous=$('#rv-older'), next=$('#rv-newer'), tools=$('.rv-tools'), filters=$('#rv-filters'), query=$('#rv-q'), message=$('#rv-message'), status=$('#rv-status'), retry=$('#rv-retry');
+let edition='', weeks=[], list=[], category='', controller, request=0;
+const french=new Intl.DateTimeFormat('fr-FR',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/Paris'});
+const valid=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+const date=s=>valid(s)?french.format(new Date(s+'T12:00Z')):'';
+const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+const add=(el,tag,cls,value)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(value!=null)a.textContent=value;el.append(a);return a};
+const safe=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
+function notice(text,button,action){
+  message.hidden=!text;status.textContent=text;retry.hidden=!button;retry.textContent=button||'';retry.onclick=action||null;
+}
+function divider(label,total){
+  const d=add(stories,'div','rv-divider');add(d,'h2','',label);add(d,'i');add(d,'span','rv-total',total+(label==='Résultats'?'':total>1?' autres':' autre')+' brève'+(total>1?'s':''));
+}
+// Gravures décoratives générées à partir de formes fixes. Aucune donnée distante dans le SVG.
+function artwork(fig,x,index){
+ const key=normal(x.titre),kind=normal(x.categorie);
+ const sky=key.includes('harry potter')?'castle':key.includes('jumanji')?'jungle':key.includes('eastwood')?'west':kind==='animation'||/gundam|etoiles|fisher/.test(key)?'orbit':'theatre';
+ const palettes={castle:['#0d1b32','#6890ab','#e0ba85','#20364b','#091627'],jungle:['#284447','#c89453','#fee1a1','#445f47','#0c302a'],west:['#59222c','#da7246','#ffcc7b','#944330','#371c23'],orbit:['#060d25','#274779','#df9787','#393974','#070e27'],theatre:['#1b1118','#733636','#cc9154','#752633','#2c0f1c']};
+ const [a,b,c,d,e]=palettes[sky],id='rv-art-'+index;
+ const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const path=(p,col)=>'<path d="'+p+'" fill="'+col+'"/>';
+ const dot=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
+ const rays=many(120,i=>dot((31*i*i+133*i+291)%800,((i*73+19)*29)%245,0.5+(i%6)/5,'#fff8'));
+ const clouds=many(8,i=>'<path stroke="#fde4c62e" stroke-width="'+(2+i%4)+'" d="M'+(i*213%730-40)+' '+(60+i*26)+'l'+(55+i*43%164)+' -4"/>');
+ const ridge=(h,col,seed)=>path('M0 400 '+many(42,i=>'L'+i*20+' '+(h+Math.round(28*Math.sin(i/4+seed)+12*Math.cos(i/2+seed)+(i*47)%19)))+'V400Z',col);
+ let scene=clouds;
+ if(sky==='castle'){
+   const tower=(x,y,w,h)=>path('M'+x+' 354V'+y+'h-3l'+(w/2+3)+' -'+h+' '+(w/2+3)+' '+h+'h-3V354Z',e)+many(4,i=>'<rect x="'+(x+6+i%2*10)+'" y="'+(y+10+Math.floor(i/2)*15)+'" width="3" height="7" fill="#ffdaa3"/>');
+   scene+=rays+dot(265,139,71,'#fff2cb')+ridge(247,d,1)+ridge(290,'#182a3c',0)+path('M0 344L275 292 367 274 367 234 436 198 510 242 604 228 704 300 800 320V400H0Z',e)+tower(318,210,29,69)+tower(369,168,45,103)+tower(428,145,39,123)+tower(483,196,26,70)+tower(534,164,42,96)+tower(579,230,31,76)+ridge(342,e,3);
+   scene+=many(7,i=>'<path d="M'+(145+i*21)+' '+(130+Math.round(Math.sin(i)*13))+'q6 -3 10 2q4 -7 11 -7" stroke="'+e+'" fill="none" stroke-width="2"/>');
+ }else if(sky==='orbit'){
+   scene=rays+'<g transform="rotate(-19 406 198)"><ellipse cx="406" cy="198" rx="329" ry="66" fill="none" stroke="#eba48e" stroke-width="2"/>'+dot(405,201,133,c)+dot(422,217,135,'url(#'+id+'-p)')+'<path d="M77 198a329 66 0 0 0 658 0" fill="none" stroke="#f6b090" stroke-width="4"/><path d="M50 198a356 84 0 0 0 712 0" fill="none" stroke="#b48bc4" stroke-width="1"/></g>'+dot(186,102,18,'#d7c6ec')+ridge(365,e,0);
+ }else if(sky==='jungle'){
+   const palm=(x,y,h,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')">'+path('M-16 '+h+'Q-9 68 0 0Q5 68 13 '+h+'Z',e)+many(13,i=>'<g transform="rotate('+(i*19-120)+')">'+path('M0 0Q43 -58 131 -26L89 -25 93 -33 81 -26 59 -24 69 -32 51 -23Q19 -14 0 0',e)+'</g>')+'</g>';
+   scene+=dot(424,202,105,c)+ridge(247,d,3)+ridge(295,'#21493d',1)+palm(86,96,340,-11)+palm(674,151,290,13)+palm(759,65,390,-9)+palm(212,213,225,17)+ridge(342,e,0);
+ }else if(sky==='west'){
+   scene+=dot(480,180,112,c)+ridge(286,d,1)+path('M0 340V200L93 172 110 89 169 89 183 206 205 218 217 169 253 167 269 261 390 315 602 323 630 268 673 252 698 187 732 187 750 242 800 250V400H0Z',e)+ridge(352,'#23141c',2);
+ }else{
+   scene=path('M0 0H800L631 260H169Z','#fbd59715')+path('M150 76Q400 86 650 76V256Q400 245 150 256Z','#fce0a7')+many(5,j=>many(14,i=>'<rect x="'+(i*(59+j*4)-40-j*25+(j%2)*30)+'" y="'+(241+j*36+Math.round(10*Math.cos(i/2)))+'" width="'+(54+j*4)+'" height="76" rx="15" stroke="#b25547" stroke-width="1.5" fill="'+(j%2?e:d)+'"/>'));
+ }
+ fig.innerHTML='<svg aria-hidden="true" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".7" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient><linearGradient id="'+id+'-p" x2=".3" y2="1"><stop stop-color="'+d+'"/><stop offset="1" stop-color="'+e+'"/></linearGradient></defs><rect width="800" height="400" fill="url(#'+id+')"/>'+scene+'</svg>';
+}
+// Les médias s'affichent indépendamment des textes. Les échecs ne bloquent jamais la lecture.
+const localImage=file=>'../assets/img/'+file;
+const catalogue=()=>fetch('../bande_annonces.json',{credentials:'omit'}).then(r=>r.ok?r.json():null).then(d=>Array.isArray(d?.items)?d.items:[]).catch(()=>[]);
+const online=/^https?:$/.test(location.protocol);
+const offline=null;
+let indexPromise,artIndex=[],sourceImages=new Map();
+const visualLibrary={
+ dark:'https://www.apple.com/tv-pr/articles/2026/04/apples-acclaimed-sci-fi-hit-dark-matter-starring-golden-globe-nominee-joel-edgerton-and-academy-award-winner-jennifer-connelly-returns-for-season-two-on-august-28-2026/images/big-image/big-image-01/040726_Dark_Matter_Season_Two_Announcement_Big_Image_01_big_image_post.jpg.large.jpg',
+ harry:'https://fr.web.img2.acsta.net/img/b8/fa/b8fa1687dc793ac86fd8547b4b8f2d1d.jpg',
+ gundam:'https://fr.gundam-official.com/titles/rg-project/xarx-zero/assets/images/sp/home/img_kv_anime_sp_en.png',
+ jumanji:'https://image.tmdb.org/t/p/w780/vaYfhMuwFwsMqyMnu9amtS9hUHE.jpg',
+ clint:'https://upload.wikimedia.org/wikipedia/commons/9/99/Clint_Eastwood-Rawhide_publicity.JPG',
+ carrie:'https://upload.wikimedia.org/wikipedia/commons/e/eb/Carrie_Fisher_2013_cropped_retouched.jpg'
+};
+function youtube(value){
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:')return '';
+  const id=u.hostname==='youtu.be'?u.pathname.slice(1):/^(www\.|m\.)?youtube(-nocookie)?\.com$/.test(u.hostname)?
+   (u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|embed)\/([\w-]{11})/)?.[1]):'';
+  return /^[\w-]{11}$/.test(id||'')?id:'';
+ }catch{return ''}
+}
+function matchingTrailer(x){
+ const key=normal(x.titre),quoted=[...x.titre.matchAll(/[«“"]([^»”"]+)[»”"]/g)].map(m=>normal(m[1]));
+ const id=String(x.tmdb||'').match(/^https:\/\/www\.themoviedb\.org\/(movie|tv)\/(\d+)/);
+ if(id){
+  const found=artIndex.find(a=>String(a.tmdb_id)===id[2]&&a.kind===(id[1]==='tv'?'serie':'film'));
+  if(found)return found;
+ }
+ const matches=[];
+ for(const a of artIndex){
+  for(const name of [a.title,...(Array.isArray(a.aliases)?a.aliases:[])]){
+   if(!name)continue;
+   const title=normal(name),base=title.replace(/ saison \d+$/,'');
+   const season=key.match(/\b(?:saison |s)(\d+)\b/);
+   if(season&&title.includes(' saison ')&&!title.endsWith(' saison '+season[1]))continue;
+   if(quoted.includes(base)||quoted.includes(title)||key===title||(base.length>=8&&base.includes(' ')&&(' '+key+' ').includes(' '+base+' ')&&!new RegExp('(?:^| )'+base+' [0-9]+(?: |$)').test(key))){
+    matches.push([base.length,a]);break;
+   }
+  }
+ }
+ matches.sort((a,b)=>b[0]-a[0]);
+ return matches[0]&&matches[0][0]!==matches[1]?.[0]?matches[0][1]:null;
+}
+function choices(x){
+ const result=[],title=normal(x.titre);
+ const addURL=(url,credit='',link='',license=false)=>{
+  if(url&&!result.some(c=>c.url===url))result.push({url,credit,link,license});
+ };
+ const video=link=>{const id=youtube(link);if(id)for(const size of ['maxresdefault','hqdefault'])addURL('https://i.ytimg.com/vi/'+id+'/'+size+'.jpg','YouTube',link)};
+ for(const key of ['image','imageUrl','image_url','backdrop','thumbnail','thumb'])addURL(safe(x[key]));
+ if(/\bavengers doomsday\b/.test(title))addURL(localImage('reviews/avengers-doomsday-2026.webp'));
+ if(/\boscars 2026\b/.test(title))addURL(localImage('bigactualités/Oscars-2026-Winners-List.webp'));
+ for(const s of x.sources)video(s.url);
+ const trailer=matchingTrailer(x);
+ if(trailer){
+  addURL(safe(trailer.thumb),trailer.thumb?.includes('image.tmdb.org')?'TMDB':'Bande-annonce',safe(trailer.watch));
+  video(trailer.watch);
+ }
+ if(title.includes('jumanji open world'))addURL(visualLibrary.jumanji,'TMDB','https://www.themoviedb.org/movie/1260649');
+ if(title.includes('gundam rg xarx zero'))addURL(visualLibrary.gundam,'Gundam officiel','https://fr.gundam-official.com/titles/rg-project/xarx-zero/');
+ const hit=sourceImages.get(x.url);
+ if(hit){
+  const s=x.sources.find(s=>s.url===hit.source);
+  if(s)addURL(safe(hit.image),s.nom,s.url);
+ }
+ addURL(safe(x.affiche),'Affiche',safe(x.tmdb));
+ if(title.includes('harry potter')&&trailer?.tmdb_id===224377)addURL(visualLibrary.harry,'AlloCiné','https://www.allocine.fr/series/ficheserie_gen_cserie=28244.html');
+ if(title.includes('carrie fisher'))addURL(visualLibrary.carrie,'Riccardo Ghilardi','https://commons.wikimedia.org/wiki/File:Carrie_Fisher_2013_cropped_retouched.jpg',true);
+ if(/\bclint eastwood\b/.test(title)||/morgan eastwood.*pere/.test(title))addURL(visualLibrary.clint,'Clint Eastwood · CBS, 1959','https://commons.wikimedia.org/wiki/File:Clint_Eastwood-Rawhide_publicity.JPG');
+ if(title.includes('dark matter')&&normal(x.categorie)==='series')addURL(visualLibrary.dark,'Dark Matter · Apple TV','https://www.apple.com/tv-pr/news/2026/04/apples-acclaimed-sci-fi-hit-dark-matter-starring-golden-globe-nominee-joel-edgerton-and-academy-award-winner-jennifer-connelly-returns-for-season-two-on-august-28-2026/');
+ if(/netflix/.test(title))addURL(localImage('optimized/netflix1-640.webp'));
+ return result;
+}
+function visual(fig,x,i){
+ artwork(fig,x,i);
+ const bad=new Set();
+ let current='',active='',seq=0;
+ function refresh(){
+  const item=choices(x).find(c=>!bad.has(c.url)&&(!offline||offline[c.url]||c.url.startsWith('data:')));
+  if(!item||item.url===active||item.url===current)return;
+  const number=++seq;active=item.url;
+  const img=new Image();
+  img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';
+  if(i===0)img.fetchPriority='high';
+  const timeout=setTimeout(fail,6000);
+  function fail(){
+   clearTimeout(timeout);
+   if(number!==seq)return;
+   ++seq;bad.add(item.url);active='';if(fig.isConnected)refresh();
+  }
+  img.onerror=fail;
+  img.onload=()=>{
+   clearTimeout(timeout);
+   if(number!==seq||!fig.isConnected)return;
+   if(img.naturalWidth<220||img.naturalHeight<120)return fail();
+   current=item.url;active='';
+   fig.querySelectorAll('img,figcaption,.rv-blur').forEach(n=>n.remove());
+   if(img.naturalHeight>img.naturalWidth){
+    const backdrop=img.cloneNode();backdrop.className='rv-blur';fig.append(backdrop);
+    img.className='rv-poster';
+   }
+   fig.append(img);
+   if(item.credit&&item.link){
+    const cap=add(fig,'figcaption','rv-credit');
+    function credit(label,href){const a=add(cap,'a','',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer'}
+    credit(item.credit,item.link);
+    if(item.license)credit('CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/');
+   }
+  };
+  img.src=offline?.[item.url]||item.url;
+ }
+ fig.refreshVisual=refresh;
+ if(i>0&&'IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   if(entries.some(a=>a.isIntersecting)){observer.disconnect();fig.ready=true;refresh()}
+  },{rootMargin:'500px'});
+  observer.observe(fig);fig.observer=observer;
+ }else{fig.ready=true;refresh()}
+}
+function clearStories(){
+ for(const fig of stories.querySelectorAll('figure'))fig.observer?.disconnect();
+ stories.textContent='';
+}
+function enrich(id,week,count){
+ const refresh=()=>{if(id===request)for(const fig of stories.querySelectorAll('figure'))if(fig.ready)fig.refreshVisual()};
+ if(!indexPromise)indexPromise=catalogue();
+ indexPromise.then(rows=>{if(id===request){artIndex=rows;refresh()}});
+ if(!online)return;
+ const pageCount=Math.min(10,Math.ceil(count/12));
+ for(let page=1;page<=pageCount;page++){
+  const url='/.netlify/functions/actus-images?semaine='+week+'&page='+page;
+  fetch(url,{credentials:'omit',signal:controller.signal,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():[]).then(hits=>{
+   if(id!==request||!Array.isArray(hits))return;
+   for(const h of hits)if(h&&safe(h.image))sourceImages.set(h.url,h);
+   refresh();
+  }).catch(()=>{});
+ }
+}
+function card(parent,x,i,lead){
+ const art=add(parent,'article',lead?'rv-lead':'rv-short'),fig=add(art,'figure','rv-visual');
+ visual(fig,x,i);if(lead)add(fig,'span','rv-mark','À la une');
+ const body=add(art,'div','rv-copy'),meta=add(body,'div','rv-meta');
+ add(meta,'span','',x.categorie);
+ if(date(x.datePub)){const t=add(meta,'time','','Source du '+date(x.datePub));t.dateTime=x.datePub}
+ if(x.info==='Rumeur')add(meta,'em','','Rumeur');
+ add(body,lead?'h2':'h3','',x.titre);add(body,'p','',x.resume);
+ const refs=add(body,'div','rv-refs');add(refs,'small','',x.sources.length>1?'Sources':'Source');
+ for(const s of x.sources){const link=add(refs,'a','',s.nom+' ↗');link.href=s.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',s.nom+' (nouvel onglet)')}
+}
+function draw(){
+ const q=normal(query.value);
+ const found=list.filter(x=>(!category||x.categorie===category)&&normal([x.titre,x.resume,x.categorie,...x.sources.map(s=>s.nom)].join(' ')).includes(q));
+ clearStories();
+ if(!found.length){notice('Aucune brève ne correspond à ces critères.','Effacer les filtres',()=>{query.value='';choose('');query.focus()});return}
+ notice('');
+ const lead=!category&&!q;
+ if(lead)card(stories,found[0],0,true);
+ const rest=found.slice(lead?1:0);
+ if(!rest.length)return;
+ divider(lead?'Dans cette édition':'Résultats',rest.length);
+ const grid=add(stories,'div','rv-grid');rest.forEach((x,i)=>card(grid,x,i+(lead?1:0),false));
+}
+function choose(c){
+ category=c;
+ for(const b of filters.children)b.setAttribute('aria-pressed',String(b.value===category));
+ draw();
+}
+function parse(x,week){
+ if(!x||x.semaine!==week||typeof x.titre!=='string'||typeof x.resume!=='string'||!x.titre.trim()||!x.resume.trim()||(x.statut&&x.statut!=='Publié'))return null;
+ const links=Array.isArray(x.sources)?x.sources:[{nom:x.source,url:x.url}];
+ const sources=links.filter(s=>s&&typeof s.nom==='string'&&s.nom.trim()&&safe(s.url)).slice(0,4);
+ if(!sources.length)return null;
+ return {...x,categorie:String(x.categorie||'Cinéma'),sources};
+}
+async function get(week,page,signal){
+ const url=new URL(API);
+ url.search=new URLSearchParams({type:'actus',semaine:week||'derniere',page:String(page)});
+ const res=await fetch(url,{signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error('HTTP '+res.status);
+ const data=await res.json();
+ if(data.type!=='actus'||!Array.isArray(data.items)||!Array.isArray(data.semaines)||!Number.isInteger(data.total)||data.total<0)throw Error('Flux invalide');
+ return data;
+}
+function controls(){
+ const idx=weeks.indexOf(edition);
+ $('#rv-weeks').hidden=!weeks.length;select.disabled=false;select.value=edition;
+ previous.disabled=idx<0||idx===weeks.length-1;next.disabled=idx<=0;
+}
+async function load(week=''){
+ const id=++request;
+ if(controller)controller.abort();
+ const task=new AbortController();controller=task;
+ const timer=setTimeout(()=>task.abort(),20000);
+ select.disabled=previous.disabled=next.disabled=true;
+ $('#rv-period').hidden=true;tools.hidden=true;clearStories();sourceImages.clear();stories.setAttribute('aria-busy','true');notice('Chargement de la sélection…');
+ try{
+  const data=await get(week,1,task.signal);
+  if(id!==request)return;
+  const dates=Array.from(new Set(data.semaines.filter(valid))).sort().reverse();
+  if(week&&!dates.includes(week)&&dates.length)return load('');
+  const current=week||dates[0]||'';
+  const all=[...data.items];
+  for(let page=2;all.length<data.total&&page<=100;page++){
+   const batch=await get(current,page,task.signal);
+   if(id!==request)return;
+   if(!batch.items.length||batch.total!==data.total)throw Error('Édition incomplète');
+   all.push(...batch.items);
+  }
+  if(all.length!==data.total||(!dates.length&&data.total))throw Error('Réponse incomplète');
+  const ids=new Set();
+  list=all.map(x=>parse(x,current)).filter(x=>{if(!x)return false;const k=normal(x.titre);if(ids.has(k))return false;ids.add(k);return true});
+  if(data.total&&!list.length)throw Error('Aucun article lisible');
+  weeks=dates;edition=current;
+  if(current&&list.length){
+   const start=new Date(current+'T12:00Z');
+   start.setUTCDate(start.getUTCDate()-7);
+   const from=french.format(start),to=date(current);
+   $('#rv-period').textContent='Du '+from+' au '+to+' à 0 h · heure de Paris';
+   $('#rv-period').hidden=false;
+  }
+  select.textContent='';select.append(...weeks.map(s=>new Option(date(s),s)));
+  if(!list.length){notice('La prochaine sélection est en préparation.','Voir les archives',()=>$('.rv-archives').scrollIntoView({block:'center'}));return}
+  tools.hidden=false;query.value='';filters.textContent='';
+  const cats=[...new Set(list.map(x=>x.categorie))].sort((a,b)=>a.localeCompare(b,'fr'));
+  for(const name of ['',...cats]){
+    const b=add(filters,'button','',name||'Tout');b.value=name;b.onclick=()=>choose(name);
+  }
+  choose('');enrich(id,current,data.total);
+ }catch(e){
+  if(id!==request)return;
+  notice('Les actualités sont momentanément indisponibles. Les archives restent accessibles.','Réessayer',()=>load(week));
+ }finally{
+  clearTimeout(timer);
+  if(id===request){controls();stories.removeAttribute('aria-busy')}
+ }
+}
+previous.onclick=()=>load(weeks[weeks.indexOf(edition)+1]);next.onclick=()=>load(weeks[weeks.indexOf(edition)-1]);
+select.onchange=()=>load(select.value);query.oninput=draw;
+load();
+})();
+
+</script>
 </body>
 </html>
