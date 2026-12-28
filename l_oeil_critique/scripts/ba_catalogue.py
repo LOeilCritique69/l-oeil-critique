@@ -12,6 +12,16 @@ SEASON = re.compile(r"\b(?:saison|season|s)\s*0*(\d{1,2})(?:\s*e\s*\d+)?\b", re.
 UNKNOWN = "Date inconnue"
 CINEMA = "🎥 Cinéma"
 SERIES = "📺 Série"
+ANIME = "🍿 Animés"
+GAMES = "🎮 Jeux"
+IDENTITY_FIELDS = ("tmdb_id", "allocine_id", "anilist_id", "gamebrain_id", "steam_id")
+
+def default_platform(kind):
+    return {"serie": SERIES, "anime": ANIME, "jeu": GAMES}.get(kind, CINEMA)
+
+def media_kind(kind, anime=False):
+    return "jeu" if kind in ("game", "jeu") else "anime" if anime or kind == "anime" else kind
+
 YT = re.compile(r"(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#\s]*?&)?v=|embed/|shorts/)|youtu\.be/)([a-zA-Z0-9_-]{11})(?![\w-])")
 
 
@@ -83,8 +93,9 @@ def video_url(url):
 
 def make_item(ident, title, kind, release_label, synopsis, video, thumb, source,
               published_iso="", watch="", platform="", **extra):
+    kind = media_kind(kind, extra.get("anime"))
     day = parse_day(release_label)
-    return dict(id=ident, title=clean(title), kind=kind, platform=platform or (SERIES if kind == "serie" else CINEMA),
+    return dict(id=ident, title=clean(title), kind=kind, platform=platform or default_platform(kind),
                 release_label=fr_date(day) if day else clean(release_label) or UNKNOWN,
                 release_iso=day.isoformat() if day else "", published_iso=published_iso,
                 added_iso=today().isoformat(), synopsis=clean(synopsis)[:500] or "Pas de synopsis",
@@ -99,9 +110,12 @@ def prepare(item):
     i["title"] = clean(i["title"])
     i["video"] = video_url(i.get("video"))
     s = season(i["title"])
-    if s:
+    i["kind"] = media_kind(i["kind"], i.get("anime"))
+    if s and i["kind"] == "film":
         i["kind"] = "serie"
-    i.setdefault("platform", SERIES if i["kind"] == "serie" else CINEMA)
+    i.setdefault("platform", default_platform(i["kind"]))
+    if i["kind"] in ("anime", "jeu") and i["platform"] in (CINEMA, SERIES, ""):
+        i["platform"] = default_platform(i["kind"])
     if i["kind"] == "serie" and i["platform"] == CINEMA:
         i["platform"] = SERIES
     mid = re.match(r"tmdb::(?:id|movie|tv)::(\d+)", i["id"])
@@ -143,7 +157,7 @@ def work_key(title):
 
 def conflicting_ids(a, b):
     return any(a.get(k) and b.get(k) and str(a[k]) != str(b[k])
-               for k in ("tmdb_id", "allocine_id"))
+               for k in IDENTITY_FIELDS)
 
 
 def names(item):
@@ -155,7 +169,7 @@ def compatible(a, b):
         return False
     if conflicting_ids(a, b):
         return False
-    for field in ("tmdb_id", "allocine_id"):
+    for field in IDENTITY_FIELDS:
         if a.get(field) and b.get(field):
             return True
     if not names(a) & names(b):
@@ -193,7 +207,7 @@ def merge(a, b):
             a["variants"] = ordered[1:6]
         if youtube_id(a["video"]) and (not a.get("thumb") or "ytimg.com/" in a["thumb"] or "img.youtube.com/" in a["thumb"]):
             a["thumb"] = f"https://i.ytimg.com/vi/{youtube_id(a['video'])}/hqdefault.jpg"
-    for field in ("tmdb_id", "allocine_id", "thumb", "anime"):
+    for field in (*IDENTITY_FIELDS, "thumb", "anime"):
         if not a.get(field) and b.get(field):
             a[field] = b[field]
     proof = b.get("date_tmdb")
@@ -243,7 +257,7 @@ class Catalogue:
         i = prepare(raw)
         if not base(i["title"]):
             return
-        keys = [(i["kind"], season(i["title"]), k, str(i[k])) for k in ("tmdb_id", "allocine_id") if i.get(k)]
+        keys = [(i["kind"], season(i["title"]), k, str(i[k])) for k in IDENTITY_FIELDS if i.get(k)]
         target = next((self.by_video[v["video"]] for v in variants(i) if v["video"] in self.by_video), None)
         target = target or next((self.by_identity[k] for k in keys if k in self.by_identity), None)
         if not target:
@@ -274,7 +288,7 @@ def possible_match(a, b):
     sa, sb = season(a["title"]), season(b["title"])
     if sa != sb:
         return False
-    if a.get("tmdb_id") and a["tmdb_id"] == b.get("tmdb_id"):
+    if any(a.get(k) and str(a[k]) == str(b.get(k)) for k in IDENTITY_FIELDS):
         return True
     for x in names(a):
         for y in names(b):
@@ -300,4 +314,29 @@ def suggestions(items, start, stop, limit):
                                        "aliases", "video", "anime", "verified_fr", "date_check", "date_raw") if i.get(k)})
         if len(rows) == limit:
             break
+    return rows
+
+
+def sheet_candidates(items, since=None):
+    """File de validation V5 : ne pas confondre date candidate et date FR prouvée."""
+    rows = []
+    for raw in items:
+        i = prepare(raw)
+        if i["kind"] not in ("film", "serie", "anime", "jeu"):
+            continue
+        if not i["video"] and not i.get("verified_fr"):
+            continue
+        published = parse_day(i.get("published_iso")) or parse_day(i.get("added_iso"))
+        if since and published and published < since:
+            continue
+        d = parse_day(i.get("release_iso"))
+        if d and d < today() and i.get("verified_fr") and not i.get("date_conflict"):
+            continue
+        if i.get("date_conflict") or i.get("ambiguous"):
+            i["verified_fr"] = 0
+            i["release_iso"] = ""
+            i["release_label"] = UNKNOWN
+        if not i.get("evidence"):
+            i["evidence"] = i.get("watch") or i["video"]
+        rows.append(i)
     return rows

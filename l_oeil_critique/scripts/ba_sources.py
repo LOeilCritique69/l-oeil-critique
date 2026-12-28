@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
-from ba_catalogue import (CINEMA, DAY, MONTH, SERIES, UNKNOWN, base, clean, fr_date, make_item,
+from ba_catalogue import (CINEMA, DAY, MONTH, SERIES, UNKNOWN, ANIME, GAMES, base, clean, fr_date, make_item,
                           norm, parse_day, season, today, video_url, youtube_id, work_key)
 from ba_cinema import audio_label
 
@@ -35,7 +35,19 @@ CHANNELS = [
     ("Crunchyroll FR", "UCf2L21tpe1P-Y4QjOXkCIvQ", "Crunchyroll"),
     ("Canal+", "UCb4UAZwZqS4a35FrBcLlMXA", "Canal+"),
     ("Sony Pictures FR", "@SonyPicturesFR", CINEMA),
-    ("AlloCiné", "@AlloCine", ""),
+    ("AlloCiné", "UCwXc5G-RAKu9oC2yO4cXmuw", ""),
+    ("ADN", "UCguBmD8D2uN6Sn6Ch-cVk_g", "ADN"),
+    ("Crunchyroll", "UC6pGDc4bFGD1_36IKv3FnYg", "Crunchyroll"),
+    ("PlayStation", "UC-2Y8dQb0S6DtpxNgAKoJKA", "PlayStation"),
+    ("Xbox", "UCjBp_7RuDBUYbd1LegWEJ8g", "Xbox"),
+    ("Nintendo", "UCGIY_O-8vW4rfX98KlMkvRg", "Switch"),
+    ("Ubisoft", "UC0KU8F9jJqSLS11LRXvFWmg", GAMES),
+    ("Capcom", "UCW7h-1mymnJ96akzjrmiIgA", GAMES),
+    ("Bandai Namco Entertainment America", "UC_ntXHv-XdKCD7CPynVvnQw", GAMES),
+    ("Devolver Digital", "UCSc6s-ZJXKlSQr51dsox34g", GAMES),
+    ("SEGA", "UCWfXR0-F7MI-TbqikgEdJcQ", GAMES),
+    ("Square Enix", "UCA5SLTAVA6unn1M-6lbo1NA", GAMES),
+    ("Steam", "UChmZ6QbxgHlmX3ISIHxIpQQ", "PC / Steam"),
 ]
 # Une page d'entrée et une famille d'URL de fiches par distributeur.
 SITES = {
@@ -47,7 +59,9 @@ SITES = {
     "SND": ("https://www.snd-films.com/", r"/movies/\d+/?"),
 }
 TRAILER = re.compile(r"\b(?:bande[-\s]?annonce|teaser|trailer)\b", re.I)
-EXCLUDE = re.compile(r"\b(?:reaction|interview|making of|best of|parodie|extrait|recap|analyse|decryptage|fan made|spot tv|bande annonce de la semaine|gameplay|compilation|bêtisier|podcast|commentaire|jeu video)\b")
+EXCLUDE = re.compile(r"\b(?:reaction|interview|making of|best of|parodie|extrait|recap|analyse|decryptage|fan made|spot tv|bande annonce de la semaine|compilation|bêtisier|podcast|commentaire)\b")
+GAME_PLATFORMS = {"PlayStation", "Xbox", "Switch", GAMES, "PC / Steam"}
+ANIME_PLATFORMS = {"Crunchyroll", "ADN"}
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
 
 
@@ -111,7 +125,13 @@ def parse_feed(content, publisher, platform, since):
             continue
         if not parse_day(pub) or not since <= parse_day(pub) <= today() or not TRAILER.search(raw) or EXCLUDE.search(norm(raw)):
             continue
+        if platform not in GAME_PLATFORMS and re.search(r"\b(?:gameplay|jeu video)\b", norm(raw)):
+            continue
         title = title_from_feed(raw)
+        if platform in GAME_PLATFORMS:
+            if re.search(r"\b(?:steam (?:winter|spring|summer|autumn) sale|steam next fest|showcase|weekly roundup|free weekend|games of the month)\b", norm(raw)):
+                continue
+            title = re.sub(r"\s+(?:[-–—|:]\s*)?(?:official\s+)?(?:launch|reveal|announcement|gameplay|story|cinematic|release date)\s*$", "", title, flags=re.I).rstrip(" |:-–—")
         if not title or len(title) > 160 or not base(title):
             continue
         desc = clean(e.findtext("m:group/m:description", "", NS))
@@ -120,31 +140,80 @@ def parse_feed(content, publisher, platform, since):
         series = season(raw) or re.search(r"\b(?:série|épisodes?|saison|mini-série)\b", blob, re.I)
         film = re.search(r"\b(?:film|cinéma|en salles?)\b", blob, re.I)
         kind = "serie" if series or (platform == "Crunchyroll" and not film) else "film"
-        if season(raw) and not season(title):
+        if platform in GAME_PLATFORMS:
+            kind = "jeu"
+        elif platform in ANIME_PLATFORMS:
+            kind = "anime"
+        if kind != "jeu" and season(raw) and not season(title):
             title += f" (saison {season(raw)})"
-        uncertain = platform != CINEMA and not (series or film)
+        uncertain = platform not in GAME_PLATFORMS | ANIME_PLATFORMS | {CINEMA} and not (series or film)
         watch = f"https://www.youtube.com/watch?v={vid}"
         syn = re.split(r"https?://|►|#|Abonnez|Suivez.nous", desc, maxsplit=1, flags=re.I)[0]
         rows.append(make_item(f"youtube::{vid}", title, kind, label, syn, watch,
                               f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg", "youtube", pub, watch, platform,
                               publisher=publisher, audio=audio_label(raw), evidence=watch,
                               clip="Teaser" if re.search("teaser", raw, re.I) else "Bande-annonce",
-                              verified_fr=3 if precise and platform else 0, anime=platform == "Crunchyroll",
+                              verified_fr=3 if precise and platform and publisher != "Crunchyroll" and platform not in GAME_PLATFORMS else 0, anime=kind == "anime",
                               ambiguous=bool(uncertain)))
     return rows
+
+
+def channel_id_from_page(raw):
+    """Lire les métadonnées de la chaîne, jamais les chaînes recommandées."""
+    raw = raw.replace(r'\u002F', '/').replace(r'\/', '/')
+    soup = BeautifulSoup(raw, 'html.parser')
+    values = []
+    for node in soup.select('meta[itemprop="channelId"], link[rel="canonical"], link[type="application/rss+xml"], meta[property="og:url"]'):
+        value = node.get('content') or node.get('href') or ''
+        match = re.search(r'(?:^|/channel/|[?&]channel_id=)(UC[A-Za-z0-9_-]{22})(?:$|[/?&#])', value)
+        if match:
+            values.append(match[1])
+    values += re.findall(r'"externalId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"', raw)
+    if len(set(values)) == 1:
+        return values[0]
+    raise ValueError("Identifiant absent ou ambigu")
+
+
+def resolve_channel(s, handle):
+    import os
+    key = os.getenv("YOUTUBE_API_KEY", "").strip()
+    if key:
+        try:
+            response = s.get("https://www.googleapis.com/youtube/v3/channels",
+                             params={"part":"id", "forHandle":handle.lstrip("@"), "key":key},
+                             timeout=(4, 8))
+            response.raise_for_status()
+            items = response.json().get("items", [])
+            if len(items) == 1 and re.fullmatch(r"UC[\w-]{22}", items[0].get("id","")):
+                return items[0]["id"]
+        except (requests.RequestException, ValueError, AttributeError):
+            log.warning("%s : résolution API impossible, lecture de la page", handle)
+    for suffix in ("", "/videos"):
+        try:
+            page = get(s, "https://www.youtube.com/" + handle + suffix)
+            return channel_id_from_page(page.text)
+        except (requests.RequestException, ValueError) as exc:
+            code = getattr(getattr(exc, "response", None), "status_code", "")
+            log.warning("%s : résolution de chaîne impossible (%s %s)", handle, type(exc).__name__, code)
+            if code in (403, 429):
+                raise
+    raise ValueError("Chaîne sans identifiant public unique")
 
 
 def channel_rows(channel, since):
     publisher, cid, platform = channel
     with http() as s:
         if cid.startswith("@"):
-            raw = get(s, "https://www.youtube.com/" + cid).text
-            match = re.search(r'"externalId":"(UC[\w-]{22})"|rel="canonical" href="https://www.youtube.com/channel/(UC[\w-]{22})"', raw)
-            if not match:
-                raise ValueError("Chaîne sans identifiant public")
-            cid = match[1] or match[2]
-        return parse_feed(get(s, "https://www.youtube.com/feeds/videos.xml", channel_id=cid).content,
-                          publisher, platform, since)
+            cid = resolve_channel(s, cid)
+        try:
+            feed = get(s, "https://www.youtube.com/feeds/videos.xml", channel_id=cid).content
+            root = ET.fromstring(feed)
+            if root.tag != "{%s}feed" % NS["a"] or root.findtext("yt:channelId", cid, NS).strip() not in (cid, cid[2:]):
+                raise ValueError("Flux incorrect")
+            return parse_feed(feed, publisher, platform, since)
+        except (requests.RequestException, ValueError, ET.ParseError):
+            log.warning("%s : flux RSS indisponible ou invalide (%s)", publisher, cid)
+            raise
 
 
 def publisher_links(source, content):
@@ -389,6 +458,8 @@ class TMDb:
         offset = (int(time.time() // 3600) * 6) % max(1,len(seed))
         searched = set()
         for item in (seed[:6] + (seed[offset:] + seed[:offset])[:6]):
+            if item["kind"] in ("jeu", "anime"):
+                continue
             if not self.left:
                 continue
             if item.get("tmdb_id"):

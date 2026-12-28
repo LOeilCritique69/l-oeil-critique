@@ -112,7 +112,8 @@ class TestCatalogue(unittest.TestCase):
 
 class TestSources(unittest.TestCase):
     def test_channels(self):
-        self.assertEqual(len(set(x[1] for x in CHANNELS)),20)
+        self.assertEqual(len(set(x[1] for x in CHANNELS)),len(CHANNELS))
+        self.assertGreaterEqual(len(CHANNELS),32)
         self.assertTrue(all(c.startswith('@') or len(c)==24 for _,c,_ in CHANNELS))
 
     def test_date_fr(self):
@@ -328,6 +329,163 @@ class TestDateAudit(unittest.TestCase):
         self.assertEqual(queue,[])
         self.assertEqual(report["verification_dates"]["a_confirmer"],1)
 
+
+class TestV5(unittest.TestCase):
+    def test_categories_unknown_dates(self):
+        from ba_catalogue import sheet_candidates
+        for kind in ("film", "serie", "anime", "jeu"):
+            item = make_item("test::"+kind, "Example", kind, "", "", "https://youtu.be/abcde123456", "", "youtube")
+            result = sheet_candidates([item])
+            self.assertEqual(len(result), 1)
+            self.assertEqual(result[0]["kind"], kind)
+            self.assertFalse(result[0]["release_iso"])
+
+    def test_sheet_transport(self):
+        from ba_sheets import envoyer
+        with patch("ba_sheets.requests.post") as post:
+            post.return_value.status_code = 200
+            post.return_value.json.return_value = {"ok": True, "results": [{"status": "queued"}]}
+            self.assertEqual(envoyer([row()], "https://script.google.com/macros/s/test/exec", "test-secret"), [{"status": "queued"}])
+            self.assertEqual(post.call_args.kwargs["json"]["action"], "ba_import_v5")
+
+    def test_sheet_option(self):
+        self.assertTrue(options(["--send-sheet"]).send_sheet)
+        self.assertTrue(options(["--send-sheet", "--dry-run"]).dry_run)
+
+
+class TestV51(unittest.TestCase):
+    def test_direct_game_channels(self):
+        from ba_sources import GAME_PLATFORMS
+        ids = [cid for _,cid,platform in CHANNELS if platform in GAME_PLATFORMS]
+        self.assertGreaterEqual(len(set(ids)),10)
+        for cid in ids:
+            self.assertRegex(cid,r"^UC[\w-]{22}$")
+
+    def test_video_conflict(self):
+        from scraper_bandes_annonces import split_conflicts
+        a = row()
+        b = dict(a,kind="serie")
+        c = dict(a,video="")
+        ok,blocked = split_conflicts([a,b,c])
+        self.assertEqual(ok,[c])
+        self.assertEqual(len(blocked),2)
+
+    def test_metadata(self):
+        from ba_sources import channel_id_from_page
+        cid = CHANNELS[0][1]
+        for raw in [f'<link href="https://www.youtube.com/channel/{cid}" rel="canonical">',
+                    f'<link type="application/rss+xml" href="/feeds/videos.xml?channel_id={cid}">',
+                    f'<meta content="{cid}" itemprop="channelId">',
+                    '{"externalId": "'+cid+'"}']:
+            self.assertEqual(channel_id_from_page(raw),cid)
+        with self.assertRaises(ValueError):
+            channel_id_from_page('{"browseId":"'+cid+'"}')
+
+    @patch.dict("os.environ", {"YOUTUBE_API_KEY":""})
+    def test_second_page(self):
+        from ba_sources import resolve_channel
+        from unittest.mock import Mock
+        cid = CHANNELS[0][1]
+        with patch("ba_sources.get", side_effect=[Mock(text=""),Mock(text=f'<meta itemprop="channelId" content="{cid}">')]):
+            self.assertEqual(resolve_channel(Mock(),"@exemple"),cid)
+
+    @patch.dict("os.environ", {"YOUTUBE_API_KEY":"test"})
+    def test_handle_api(self):
+        from ba_sources import resolve_channel
+        from unittest.mock import Mock
+        session=Mock()
+        session.get.return_value.json.return_value={"items":[{"id":CHANNELS[0][1]}]}
+        self.assertEqual(resolve_channel(session,"@exemple"),CHANNELS[0][1])
+
+    def test_game_feed(self):
+        feed=f"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+        <entry><yt:videoId>aaa12345678</yt:videoId><title>Jeu Test - Official Launch Trailer | PS5</title>
+        <published>{NOW}T12:00:00Z</published></entry></feed>"""
+        game=parse_feed(feed,"PlayStation","PlayStation",NOW)[0]
+        self.assertEqual((game["title"],game["kind"]),("Jeu Test","jeu"))
+
+    def test_receipts(self):
+        from scraper_bandes_annonces import pending_items, receipt
+        a=row("Exemple saison 1")
+        b=row("Exemple saison 2")
+        self.assertEqual(pending_items([a,a,b],[receipt(a)]),[b])
+        self.assertEqual(len(pending_items([a,dict(a,video="")],[])),1)
+        self.assertFalse(pending_items([dict(a,verified_fr=0)],[])[0]["release_iso"])
+
+    @patch.dict("os.environ", {"TMDB_API_KEY":"", "BA_SHEETS_URL":"https://example.invalid"})
+    @patch("scraper_bandes_annonces.collect",return_value={"test":[row()]})
+    @patch("scraper_bandes_annonces.envoyer")
+    def test_replay_sheet(self,send,collect):
+        with tempfile.TemporaryDirectory() as t:
+            path=Path(t)/"scripts"
+            path.mkdir()
+            report=path/"rapport.json"
+            run(options(["--dry-run","--send-sheet","--report",str(report)]),path)
+            self.assertEqual(len(json.loads(report.read_text(encoding="utf-8"))["envoi_v5"]),1)
+            run(options([]),path)
+            send.assert_not_called()
+            send.return_value=[]
+            with self.assertRaises(RuntimeError):
+                run(options(["--send-sheet"]),path)
+            send.return_value=[{"status":"already_pending"}]
+            for _ in range(2):
+                run(options(["--send-sheet"]),path)
+            self.assertEqual(send.call_count,2)
+
+
+class TestGithubSheet(unittest.TestCase):
+    @patch.dict("os.environ", {"BA_SHEETS_URL":"https://script.google.com/macros/s/test/exec", "BA_SHEETS_TOKEN":"test"})
+    def test_preflight(self):
+        from ba_sheets import verifier_connexion
+        with patch("ba_sheets.requests.post") as post:
+            post.return_value.status_code = 200
+            post.return_value.json.return_value = {"ok":True,"results":[]}
+            self.assertTrue(verifier_connexion())
+            self.assertEqual(post.call_args.kwargs["json"]["items"], [])
+            post.return_value.json.return_value = {"ok":False,"error":"AUTH"}
+            with self.assertRaisesRegex(RuntimeError, "AUTH"):
+                verifier_connexion()
+
+    @patch("ba_sheets.verifier_connexion",return_value=True)
+    @patch("ba_sheets.envoyer")
+    def test_report_and_receipts(self, send, probe):
+        from ba_sheets import transmettre_rapport
+        from scraper_bandes_annonces import receipt
+        a, b = row("A"), row("B",key="12345678901")
+        with tempfile.TemporaryDirectory() as t:
+            journal = Path(t)/"journal.json"
+            report = Path(t)/"report.json"
+            report.write_text(json.dumps({"envoi_v5":[a,b]}),encoding="utf-8")
+            self.assertEqual(transmettre_rapport(report,journal,1,True),0)
+            send.assert_not_called()
+            self.assertFalse(journal.exists())
+            send.return_value = [{"title":"A","status":"queued"}]
+            self.assertEqual(transmettre_rapport(report,journal,1),0)
+            self.assertEqual(json.loads(journal.read_text()),[receipt(a)])
+            send.return_value = [{"title":"B","status":"invalid"}]
+            self.assertEqual(transmettre_rapport(report,journal,1),1)
+            self.assertEqual(json.loads(journal.read_text()),[receipt(a)])
+            self.assertEqual(send.call_args.args[0][0]["title"],"B")
+
+    def test_redirect(self):
+        from ba_sheets import envoyer
+        with patch("ba_sheets.requests.post") as post, patch("ba_sheets.requests.get") as get:
+            post.return_value.status_code=302
+            post.return_value.headers={"Location":"https://script.googleusercontent.com/macros/echo"}
+            get.return_value.json.return_value={"ok":True,"results":[{"status":"queued"}]}
+            self.assertEqual(envoyer([row()],"https://script.google.com/macros/s/test/exec","secret"),[{"status":"queued"}])
+            self.assertNotIn("json",get.call_args.kwargs)
+            post.return_value.headers={"Location":"https://example.com/other"}
+            with self.assertRaisesRegex(RuntimeError,"Redirection"):
+                envoyer([row()],"https://script.google.com/macros/s/test/exec","secret")
+
+    def test_game_filter(self):
+        from scraper_bandes_annonces import filter_sheet_games
+        a=dict(row("Steam Auto-Battler RPG Fest 2026"),kind="jeu")
+        b=dict(row("Injustice 3 – Pre-order"),kind="jeu",synopsis="Pre-order Injustice 3")
+        ok, review=filter_sheet_games([a,b])
+        self.assertEqual([x["title"] for x in ok],["Injustice 3"])
+        self.assertEqual(len(review),1)
 
 if __name__ == '__main__':
     unittest.main()

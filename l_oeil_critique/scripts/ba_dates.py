@@ -10,7 +10,7 @@ from ba_sources import CHANNELS, SITES, TMDb, france_release, http
 log = logging.getLogger(__name__)
 FIELDS = ("release_iso", "release_label", "verified_fr", "evidence", "date_conflict")
 VALID = {"tmdb_fr", "source_fr", "source_fr_et_tmdb"}
-FR_CHANNELS = {publisher for publisher, _, platform in CHANNELS if platform}
+FR_CHANNELS = {publisher for publisher, _, platform in CHANNELS if platform and (platform == CINEMA or publisher in {"Netflix France", "Prime Video France", "HBO Max France", "Crunchyroll FR", "Canal+", "ADN"})}
 FR_DISTRIBUTORS = {urlsplit(url).hostname for url, _ in SITES.values()}
 MAX_REQUESTS = 100
 CACHE_DAYS = 5
@@ -51,6 +51,8 @@ def signature(row):
 
 
 def lookup(api, row):
+    if row["kind"] not in ("film", "serie"):
+        return None, "media_hors_tmdb"
     media = "tv" if row["kind"] == "serie" else "movie"
     mid = row.get("tmdb_id")
     if mid:
@@ -133,8 +135,15 @@ def apply_result(row, evidence, result, reason):
             row["evidence"] = f"https://www.themoviedb.org/movie/{result['id']}/releases?language=fr-FR"
         row.pop("date_conflict",None)
     else:
-        row["release_iso"] = ""
-        row["release_label"] = "Date France à confirmer" if status != "conflit" else "Date France en désaccord"
+        candidate = claimed or international
+        if candidate:
+            evidence["candidate_iso"] = candidate.isoformat()
+        if status == "conflit":
+            row["release_iso"] = ""
+            row["release_label"] = "Date France en désaccord"
+        else:
+            row["release_iso"] = ""
+            row["release_label"] = UNKNOWN
         row["verified_fr"] = 0
         if status=="conflit":
             row["date_conflict"] = True
@@ -151,6 +160,8 @@ def audit_rows(rows, api=None):
         if day and day < now-timedelta(days=45):
             continue
         cache = row.get("date_check") or {}
+        if not isinstance(cache, dict):
+            cache = {}
         checked = parse_day(cache.get("checked_on"))
         sig = signature(row)
         fresh = checked and now-timedelta(days=CACHE_DAYS)<=checked<=now and cache.get("signature")==sig
@@ -160,10 +171,21 @@ def audit_rows(rows, api=None):
     for fresh, _, _, row in candidates:
         sig = signature(row)
         cache = row.get("date_check") or {}
+        if not isinstance(cache, dict):
+            cache = {}
         row["date_raw"] = raw_date(row)
         direct = row.get("date_tmdb") or {}
         direct_day = parse_day(direct.get("checked_on"))
-        if (row["kind"]=="film" and direct.get("id")==row.get("tmdb_id") and direct.get("id")
+        if row["kind"] in ("anime", "jeu"):
+            kind = row["kind"]
+            candidate = parse_day(row.get("anilist_release_iso" if kind == "anime" else "steam_release_iso"))
+            # Une date Steam ne s'applique pas automatiquement aux consoles.
+            if kind == "jeu" and row.get("platform", "").lower().strip() not in ("pc", "steam", "pc / steam", "🎮 pc", "🎮 pc / steam"):
+                candidate = None
+            result = {"international": candidate.isoformat()} if candidate else {}
+            reason = "anilist_japon" if kind == "anime" else "steam_pc"
+            check = {"signature":sig,"result":result,"checked_on":now.isoformat()}
+        elif (row["kind"]=="film" and direct.get("id")==row.get("tmdb_id") and direct.get("id")
                 and direct_day and now-timedelta(days=CACHE_DAYS)<=direct_day<=now
                 and (not fresh or direct_day>=parse_day(cache.get("checked_on")))):
             result, reason = {"id":direct["id"], "fr":direct.get("fr","")}, "decouverte_tmdb"
