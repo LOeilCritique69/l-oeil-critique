@@ -329,98 +329,173 @@ casser côté fichiers déjà uploadés.
   const updated = document.getElementById("marvel-upcoming-updated");
   if (!grid || !status) return;
 
-  const MARVEL = /\b(marvel|avengers|spider[\s-]?man|venom|morbius|kraven|deadpool|wolverine|ghost[\s-]?rider|x[\s-]?men|fantastic four|quatre fantastiques|daredevil|punisher|vision quest|wonder man|blade|thunderbolts|captain america|ironheart|black panther|doctor strange|thor|guardians of the galaxy|gardiens de la galaxie|moon knight|hawkeye|ms\.?\s?marvel|agatha|echo|what if|your friendly neighborhood spider)\b/i;
+  const MARVEL = /\b(marvel|mcu|avengers|secret[\s-]?wars|doomsday|spider[\s-]?(?:man|noir|verse|woman)|spiderman|votre\s+fid[èe]le\s+serviteur|your\s+friendly\s+neighborhood|venom|morbius|kraven|madame\s+web|deadpool|wolverine|ghost[\s-]?rider|ghostrider|x[\s-]?men|xmen|fantastic\s+(?:four|4)|(?:les\s+)?(?:quatre|4)\s+fantastiques|silver\s+surfer|surfeur\s+d['’]argent|daredevil|punisher|vision[\s-]?quest|wonder[\s-]?man|blade|thunderbolts|captain\s+(?:america|marvel)|iron[\s-]?man|ironheart|armor[\s-]?wars|shang[\s-]?chi|black[\s-]?panther|wakanda|doctor\s+strange|thor|loki|guardians\s+of\s+the\s+galaxy|gardiens\s+de\s+la\s+galaxie|moon\s+knight|hawkeye|ms\.?\s?marvel|agatha|echo|what\s+if|she[\s-]?hulk|hulk|ant[\s-]?man|black\s+widow|eternals|[ée]ternels|scarlet\s+witch|sorci[èe]re\s+rouge|wandavision|werewolf\s+by\s+night|midnight\s+sons|agents\s+of\s+s\.?h\.?i\.?e\.?l\.?d)\b/i;
+
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
+
   const today = new Date();
-  today.setHours(0,0,0,0);
+  today.setHours(0, 0, 0, 0);
+
+  function matchText(item) {
+    return [
+      item.titrePropre,
+      item.titre,
+      item.titreOriginal,
+      item.franchise,
+      item.univers,
+      item.saga,
+      item.studio,
+      item.licence,
+      item.collection
+    ].filter(Boolean).join(" ");
+  }
+
+  function isScreenCategory(item) {
+    const cat = String(item.categorie || "").trim().toLowerCase();
+    if (!cat) return true;
+    if (/\b(jeu|jeux|game|gaming|ps5|xbox|switch|pc|esport|rlcs|livre|book|comics?|bd|manga|musique|album|concert)\b/i.test(cat)) {
+      return false;
+    }
+    return /film|cin[ée]ma|s[ée]rie|series|anim[ée]|animation|sp[ée]cial|special|t[ée]l[ée]film|mini|court|doc|ova|oav|tv|streaming|disney\+|netflix/i.test(cat);
+  }
 
   function releaseDate(item) {
-    const raw = item.isoDate || "";
+    const raw = String(item.isoDate || "").trim();
     if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
-      const d = new Date(raw.slice(0,10) + "T12:00:00");
+      const d = new Date(raw.slice(0, 10) + "T12:00:00");
       if (!Number.isNaN(d.getTime())) return d;
     }
+    if (/^\d{4}-\d{2}$/.test(raw)) {
+      const [y, m] = raw.split("-").map(Number);
+      return new Date(y, m - 1, 15, 12);
+    }
+    const fr = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (fr) {
+      return new Date(Number(fr[3]), Number(fr[2]) - 1, Number(fr[1]), 12);
+    }
     if (item.annee && item.mois && item.jour) {
-      const d = new Date(Number(item.annee), Number(item.mois)-1, Number(item.jour), 12);
+      const d = new Date(Number(item.annee), Number(item.mois) - 1, Number(item.jour), 12);
       if (!Number.isNaN(d.getTime())) return d;
     }
     if (item.annee && item.mois) {
-      const d = new Date(Number(item.annee), Number(item.mois)-1, 15, 12);
+      const d = new Date(Number(item.annee), Number(item.mois) - 1, 15, 12);
       if (!Number.isNaN(d.getTime())) return d;
     }
     if (item.annee) return new Date(Number(item.annee), 11, 31, 12);
     return null;
   }
+
+  function hasExactDay(item) {
+    const raw = String(item.isoDate || "").trim();
+    return Boolean(item.jour) || /^\d{4}-\d{2}-\d{2}/.test(raw) || /^\d{2}\/\d{2}\/\d{4}$/.test(raw);
+  }
+
   function dateText(item, date) {
     if (item.dateFormatee) return item.dateFormatee;
     if (!date) return "Date à confirmer";
-    const precision = item.jour || item.isoDate ? {day:"numeric",month:"long",year:"numeric"} :
-      item.mois ? {month:"long",year:"numeric"} : {year:"numeric"};
+    const precision = hasExactDay(item)
+      ? {day:"numeric", month:"long", year:"numeric"}
+      : item.mois || /^\d{4}-\d{2}$/.test(String(item.isoDate || ""))
+        ? {month:"long", year:"numeric"}
+        : {year:"numeric"};
     return new Intl.DateTimeFormat("fr-FR", precision).format(date);
   }
-  function countdown(date) {
+
+  function countdown(item, date) {
     if (!date) return "Date non communiquée";
+    if (!hasExactDay(item)) {
+      return item.mois || /^\d{4}-\d{2}$/.test(String(item.isoDate || ""))
+        ? "Date exacte à confirmer"
+        : "Sortie prévue (année)";
+    }
     const days = Math.ceil((date.getTime() - today.getTime()) / 86400000);
     if (days === 0) return "Sortie aujourd’hui";
     if (days === 1) return "Sortie demain";
     if (days > 1) return "J-" + days;
     return "Déjà sorti";
   }
+
   function isUpcoming(item, date) {
+    if (hasExactDay(item) && date) return date >= today;
     if (item.statutTemps === "past") return false;
-    if (item.statutTemps === "future" || item.statutTemps === "today" || item.statutTemps === "indetermine") return true;
+    if (item.statutTemps === "future" || item.statutTemps === "today" || item.statutTemps === "indetermine") {
+      return true;
+    }
     return !date || date >= today;
   }
+
   function kind(item) {
     const cat = String(item.categorie || "").toLowerCase();
-    return /série|series/.test(cat) ? "Série" : "Film";
+    if (/s[ée]rie|series|mini|tv|ova|oav/.test(cat)) return "Série";
+    if (/sp[ée]cial|special/.test(cat)) return "Spécial";
+    if (/anim[ée]|animation/.test(cat) && !/film/.test(cat)) return "Animation";
+    return "Film";
   }
+
   function posterUrl(item) {
     return /^https?:\/\//i.test(item.affiche || "") ? item.affiche : "";
   }
+
   function searchTitle(title) {
     return String(title || "")
       .replace(/\s*\((?:19|20)\d{2}\)\s*$/, "")
-      .replace(/\s*[:\-–]?\s*(?:season|saison)\s*\d+.*$/i, "")
+      .replace(/\s*\([^)]*(?:reboot|remake|mcu|film|s[ée]rie|vf|vo|vostfr)[^)]*\)\s*$/i, "")
+      .replace(/\s*[:\-–—,]?\s*(?:season|saison)\s*\d+.*$/i, "")
+      .replace(/\s*[:\-–—,]\s*s\d+.*$/i, "")
       .replace(/\s+/g, " ")
       .trim();
   }
+
   const posterCache = new Map();
+
   async function tmdbRequest(path, extra = {}) {
     const params = new URLSearchParams({path, language:"fr-FR", ...extra});
     const response = await fetch("/.netlify/functions/tmdb?" + params.toString(), {cache:"force-cache"});
     if (!response.ok) throw new Error("TMDB HTTP " + response.status);
     return response.json();
   }
-  async function findPoster(item) {
+
+  async function findPoster(item, date) {
     const direct = posterUrl(item);
     if (direct) return direct;
 
     const originalTitle = String(item.titrePropre || item.titre || "");
     const title = searchTitle(originalTitle);
     if (!title) return "";
-    const cacheKey = `${title.toLowerCase()}|${kind(item)}`;
+
+    const itemYear = date ? date.getFullYear() : Number(item.annee || 0);
+    const cacheKey = `${title.toLowerCase()}|${kind(item)}|${itemYear || ""}`;
     if (posterCache.has(cacheKey)) return posterCache.get(cacheKey);
 
     const task = (async () => {
       try {
-        // Identifiant TMDB officiel de Daredevil: Born Again : la recherche textuelle
-        // peut échouer lorsque le calendrier ajoute « Saison 3 » au titre.
         if (/daredevil\s*:\s*born again/i.test(originalTitle)) {
           const detail = await tmdbRequest("tv/202555");
           if (detail.poster_path) return "https://image.tmdb.org/t/p/w500" + detail.poster_path;
         }
 
+        const cat = String(item.categorie || "").toLowerCase();
+        const isSeries = /s[ée]rie|series|mini|tv|ova|oav/.test(cat);
+        const isAnimation = /anim[ée]|animation/.test(cat) && !/film/.test(cat);
+        const expected = isSeries ? "tv" : isAnimation ? null : "movie";
         const queries = [...new Set([title, title.replace(/\s*:\s*/g, " "), originalTitle])];
-        const expected = kind(item) === "Série" ? "tv" : "movie";
+
         for (const query of queries) {
           const data = await tmdbRequest("search/multi", {query, include_adult:"false"});
-          const results = (data.results || []).filter(x =>
-            (x.media_type === "movie" || x.media_type === "tv") && x.poster_path
-          );
-          const match = results.find(x => x.media_type === expected) || results[0];
+          const results = (data.results || []).filter(x => {
+            if (x.media_type !== "movie" && x.media_type !== "tv") return false;
+            if (!x.poster_path) return false;
+            // Évite les vieux homonymes pour les nouveaux films (Ghost Rider, Blade, X-Men...)
+            // sans filtrer les séries dont first_air_date correspond à la saison 1.
+            if (x.media_type === "movie" && itemYear >= 2025) {
+              const ry = Number(String(x.release_date || "").slice(0, 4));
+              if (ry && ry < itemYear - 1) return false;
+            }
+            return true;
+          });
+          const match = (expected ? results.find(x => x.media_type === expected) : null) || results[0];
           if (match) return "https://image.tmdb.org/t/p/w500" + match.poster_path;
         }
         return "";
@@ -429,24 +504,54 @@ casser côté fichiers déjà uploadés.
         return "";
       }
     })();
+
     posterCache.set(cacheKey, task);
     return task;
   }
+
   function render(items) {
+    const droppedCategory = [];
+    const droppedPast = [];
+
     const list = items
-      .map(item => ({item, date:releaseDate(item)}))
-      .filter(x => MARVEL.test(String(x.item.titrePropre || x.item.titre || "")))
-      .filter(x => /film|s[ée]rie|series/i.test(String(x.item.categorie || "")))
-      .filter(x => isUpcoming(x.item, x.date))
-      .sort((a,b) => (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity))
-      .slice(0, 12);
+      .map(item => ({item, date: releaseDate(item)}))
+      .filter(({item}) => MARVEL.test(matchText(item)))
+      .filter(({item}) => {
+        const ok = isScreenCategory(item);
+        if (!ok) droppedCategory.push(item);
+        return ok;
+      })
+      .filter(({item, date}) => {
+        const ok = isUpcoming(item, date);
+        if (!ok) droppedPast.push(item);
+        return ok;
+      })
+      .sort((a, b) => {
+        const ta = a.date ? a.date.getTime() : Infinity;
+        const tb = b.date ? b.date.getTime() : Infinity;
+        if (ta === tb) {
+          return String(a.item.titrePropre || a.item.titre || "")
+            .localeCompare(String(b.item.titrePropre || b.item.titre || ""), "fr");
+        }
+        return ta - tb;
+      });
+
+    console.info("[Marvel upcoming]", {
+      totalApi: items.length,
+      retenus: list.length,
+      ecartesCategorie: droppedCategory.map(x => `${x.titrePropre || x.titre} (${x.categorie || "vide"})`),
+      ecartesPasses: droppedPast.map(x => `${x.titrePropre || x.titre} (${x.dateFormatee || x.isoDate || x.annee || "?"})`)
+    });
 
     if (!list.length) {
+      status.hidden = false;
       status.textContent = "Aucune sortie Marvel à venir n’a été trouvée dans le calendrier pour le moment.";
+      grid.innerHTML = "";
       return;
     }
+
     status.hidden = true;
-    grid.innerHTML = list.map(({item,date}) => {
+    grid.innerHTML = list.map(({item, date}) => {
       const title = item.titrePropre || item.titre || "Sortie Marvel";
       const poster = posterUrl(item);
       const img = poster
@@ -456,18 +561,17 @@ casser côté fichiers déjà uploadés.
         <div class="marvel-release__poster" data-poster-pending="${poster ? "false" : "true"}">${img}<span class="marvel-release__type">${kind(item)}</span></div>
         <div class="marvel-release__body">
           <h3 class="marvel-release__title">${esc(title)}</h3>
-          <p class="marvel-release__date">${esc(dateText(item,date))}</p>
-          <p class="marvel-release__countdown">${esc(countdown(date))}</p>
+          <p class="marvel-release__date">${esc(dateText(item, date))}</p>
+          <p class="marvel-release__countdown">${esc(countdown(item, date))}</p>
         </div>
       </article>`;
     }).join("");
 
-    // Le calendrier complète les affiches absentes de l'API via son proxy TMDB.
-    list.forEach(({item}, index) => {
+    list.forEach(({item, date}, index) => {
       if (posterUrl(item)) return;
       const posterBox = grid.children[index]?.querySelector(".marvel-release__poster");
       if (!posterBox) return;
-      findPoster(item).then(url => {
+      findPoster(item, date).then(url => {
         if (!url || !posterBox.isConnected) return;
         const image = document.createElement("img");
         image.src = url;
@@ -483,8 +587,8 @@ casser côté fichiers déjà uploadés.
   async function load() {
     try {
       const url = new URL(API);
-      url.searchParams.set("format","json");
-      url.searchParams.set("_t",Date.now());
+      url.searchParams.set("format", "json");
+      url.searchParams.set("_t", Date.now());
       let data;
       try {
         const response = await fetch(url.toString(), {cache:"no-store"});
@@ -494,28 +598,46 @@ casser côté fichiers déjà uploadés.
         data = await new Promise((resolve, reject) => {
           const callback = "marvelCalendar_" + Date.now();
           const script = document.createElement("script");
+          let settled = false;
           const cleanup = () => { delete window[callback]; script.remove(); };
-          window[callback] = payload => { cleanup(); resolve(payload); };
+          const timeout = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(fetchError);
+          }, 12000);
+          window[callback] = payload => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            cleanup();
+            resolve(payload);
+          };
           url.searchParams.set("callback", callback);
           script.src = url.toString();
-          script.onerror = () => { cleanup(); reject(fetchError); };
-          const timeout = setTimeout(() => { cleanup(); reject(fetchError); }, 12000);
-          const done = window[callback];
-          window[callback] = payload => { clearTimeout(timeout); done(payload); };
+          script.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            cleanup();
+            reject(fetchError);
+          };
           document.head.appendChild(script);
         });
       }
       if (!data || !Array.isArray(data.items)) throw new Error("Réponse calendrier invalide");
       render(data.items);
-      if (data.updated) {
+      if (updated && data.updated) {
         const d = new Date(data.updated);
-        updated.textContent = "CALENDRIER MIS À JOUR LE " + new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short"}).format(d);
+        updated.textContent = "CALENDRIER MIS À JOUR LE " + new Intl.DateTimeFormat("fr-FR", {dateStyle:"short", timeStyle:"short"}).format(d);
       }
     } catch (error) {
+      status.hidden = false;
       status.textContent = "Impossible de charger les sorties depuis le calendrier. Réessaie plus tard ou consulte directement le calendrier complet.";
       console.error("[Marvel upcoming]", error);
     }
   }
+
   load();
   window.setInterval(load, 180000);
 })();

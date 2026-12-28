@@ -214,3 +214,26 @@ body {
 .arc-card { border-radius: 14px; overflow: hidden; }
 .arc-card h3 { font-size: 1.2rem; }
 .arc-btn { border-radius: 8px; }
+
+/* PLAN-SÉQUENCE 2027 — refonte finale */
+
+.arc { max-width: 1440px; padding: clamp(1.5rem,4vw,3rem) clamp(1rem,4vw,3rem) 5rem; }
+.arc-head { text-align:left; padding:clamp(1.5rem,4vw,3rem); background:linear-gradient(115deg,var(--ink-2,#151b24),var(--ink,#0c1016)); border:1px solid var(--line-on-ink,#2a3442); border-radius:16px; margin-bottom:2.5rem; }
+.arc-tag { border:0; padding:0; color:var(--brass,#e9b86c); letter-spacing:.08em; }
+.arc-title { font-size:clamp(2.4rem,5vw,4.2rem); font-weight:700; line-height:1.04; }
+.arc-meta { margin:0; max-width:65ch; }
+.arc-sec { margin-top:2.5rem; }
+.arc-h { font:650 clamp(1.2rem,2vw,1.65rem)/1.2 var(--font-body,system-ui); letter-spacing:-.025em; text-transform:none; color:var(--paper,#f2f5fa); }
+.arc-h::after { height:1px; background:var(--line-on-ink,#2a3442); opacity:1; }
+.arc-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1.2rem; }
+.arc-card { border-radius:14px; min-width:0; box-shadow:none; }
+.arc-card:hover { transform:none; box-shadow:none; border-color:var(--line-on-paper-strong,#46566a); }
+.arc-card img { height:auto; aspect-ratio:16/9; filter:none; }
+.arc-card h3 { font-size:1.3rem; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.arc-card p { line-height:1.65; }
+.arc-btn { display:block; align-self:stretch; text-align:center; font-family:var(--font-body,system-ui); font-size:.88rem; text-transform:none; letter-spacing:0; border-color:var(--line-on-paper-strong,#46566a); padding:.75rem 1rem; }
+.arc-card:hover .arc-btn:not(:hover) { background:transparent; color:var(--paper,#f2f5fa); }
+.arc-btn:focus-visible { outline:2px solid var(--brass,#e9b86c); outline-offset:3px; }
+.arc-note { max-width:none; text-align:left; border:1px solid var(--line-on-ink,#2a3442); border-left:3px solid var(--brass,#e9b86c); border-radius:12px; }
+.arc-foot .arc-btn { display:inline-block; }
+@media(max-width:600px){ .arc-head{padding:1.25rem;} .arc-grid{grid-template-columns:1fr;} .arc-sec{margin-top:2rem;} }

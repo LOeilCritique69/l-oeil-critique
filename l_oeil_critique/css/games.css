@@ -584,3 +584,32 @@
 .game-card__title { font-size: 1.05rem; line-height: 1.35; }
 .game-card__body { padding: .9rem; }
 @media(max-width:600px) { .games { padding-inline: .75rem; } }
+
+
+/* PLAN-SÉQUENCE 2027 — bibliothèque de jeux */
+.games { max-width:1440px; padding:2rem clamp(.85rem,3vw,2.5rem) 5rem; }
+.games-loadia { padding:1.3rem; background:var(--ink-2); border-color:var(--line-on-ink); }
+.games-loadia__name { font-size:1.3rem; }
+.games-loadia__cta { border-radius:8px; min-height:42px; }
+.games-stats { background:none; border:0; padding:0; gap:.75rem; }
+.games-stat { align-items:flex-start; text-align:left; padding:1.15rem; border:1px solid var(--line-on-ink); background:var(--ink-2); border-radius:12px; }
+.games-stat + .games-stat::before { display:none; }
+.games-stat__value { font-size:clamp(1.8rem,3vw,2.7rem); color:var(--text); font-variant-numeric:tabular-nums; }
+.games-stat__label { letter-spacing:.04em; }
+.games-toolbar { padding:.85rem; background:var(--ink-2); border:1px solid var(--line-on-ink); border-radius:12px; }
+.games-toolbar input,.games-toolbar select { font-family:var(--font-body,system-ui,sans-serif); font-size:.9rem; min-height:46px; background:var(--ink); }
+.games-toolbar input:focus-visible,.games-toolbar select:focus-visible,.game-card__review-toggle:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
+.games-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr)); gap:1rem; }
+.game-card { grid-template-columns:112px minmax(0,1fr); border-radius:12px; min-height:170px; }
+.game-card:hover { transform:none; box-shadow:none; }
+.game-card__poster { height:auto; aspect-ratio:2/3; align-self:start; border-bottom:0; }
+.game-card__poster img { filter:none; }
+.game-card__body { padding:1rem; gap:.6rem; }
+.game-card__title { font-size:1.12rem; font-weight:650; overflow-wrap:anywhere; }
+.game-card__note { min-width:42px; min-height:32px; border-radius:7px; font-size:.85rem; font-variant-numeric:tabular-nums; }
+.game-card__meta { line-height:1.5; }
+.game-card__review { line-height:1.65; }
+.game-card__review-toggle { font-family:var(--font-body,system-ui,sans-serif); font-size:.8rem; min-height:32px; border-bottom:0; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:960px){ .games-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px){ .games-grid,.games-toolbar { grid-template-columns:minmax(0,1fr); } .game-card { grid-template-columns:88px minmax(0,1fr); min-height:132px; } .game-card__body { padding:.75rem; } .game-card__title { font-size:1rem; } .games-stat { padding:.85rem; } .games-loadia__identity { flex-wrap:wrap; } }
+@media(prefers-reduced-motion:reduce){ .game-card:hover .game-card__poster img { transform:none; } }

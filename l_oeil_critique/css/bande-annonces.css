@@ -940,3 +940,38 @@
 #oc-player-modal .oc-modal__dialog { border-radius: 16px; max-height: 92dvh; overflow-y: auto; }
 #oc-player-modal .oc-modal__close { min-width: 44px; min-height: 44px; flex-shrink: 0; }
 @media(max-width:700px) { .ba { padding-inline: .75rem; } .ba .ba-tools { padding: .5rem; } }
+
+/* PLAN-SÉQUENCE 2027 — nouvelle composition */
+
+@media screen {
+.ba { width:min(1440px,100%); padding-inline:clamp(14px,3vw,40px); }
+.ba .ba-head { grid-template-columns:minmax(0,1fr) minmax(0,auto); gap:18px; padding-block:clamp(20px,4vw,48px); }
+.ba .ba-head__main h1 { font-family:var(--_sans); font-weight:750; letter-spacing:-.055em; font-size:clamp(2rem,5vw,4rem); }
+.ba .ba-note { background:var(--_surface); border-radius:10px; border-left:1px solid var(--_border); max-width:38ch; }
+.ba .ba-tools { gap:10px; padding:12px; background:var(--_surface); border-radius:14px; }
+.ba .ba-search input, .ba .ba-select, .ba .ba-filters { min-height:46px; }
+.ba .ba-search input { background-color:var(--_bg); }
+.ba .ba-count { font-family:var(--_sans); font-size:.82rem; margin-block:18px; }
+.ba .ba-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); gap:clamp(14px,2vw,24px); }
+.ba .ba-card { background:var(--_surface); border-radius:14px; box-shadow:none; }
+.ba .ba-card:hover { transform:none; border-color:var(--_border-gold); box-shadow:0 10px 24px #0003; }
+.ba .ba-media { border-radius:0; }
+.ba .ba-play { width:54px; height:54px; background:#0c1016d9; border:1px solid #ffffff80; }
+.ba .ba-play::after { border-right-color:transparent; border-left-color:#fff; }
+.ba .ba-body { padding:18px; gap:5px; }
+.ba .ba-body h2 { font:700 clamp(1.05rem,1.6vw,1.35rem)/1.25 var(--_sans); letter-spacing:-.025em; }
+.ba .ba-tag { font-family:var(--_sans); font-size:.7rem; letter-spacing:0; border-radius:5px; padding:5px 8px; }
+.ba .ba-syn { font-size:.9rem; line-height:1.6; -webkit-line-clamp:2; }
+.ba .ba-more { min-height:46px; border-radius:9px; font-family:var(--_sans); text-transform:none; letter-spacing:0; }
+.oc-modal__dialog { width:min(1080px,100%); max-height:calc(100dvh - 32px); border-radius:16px; border-color:var(--_border); }
+.oc-modal__header { position:sticky; top:0; z-index:3; background:var(--_surface); padding:12px 18px; }
+.oc-modal__close { flex:none; width:44px; height:44px; border-radius:50%; font-size:1.3rem; color:var(--_fg); background:var(--_elevated); }
+.oc-modal__nav-btn { min-height:40px; border-radius:8px; font-family:var(--_sans); text-transform:none; }
+.oc-modal__footer { padding:clamp(16px,3vw,28px); }
+.oc-modal__title { font-family:var(--_sans); font-weight:700; letter-spacing:-.035em; }
+.oc-modal__synopsis { line-height:1.65; }
+.oc-btn-calendar,.oc-btn-external { border-radius:8px; font-family:var(--_sans); text-transform:none; }
+}
+@media screen and (max-width:700px) { .ba .ba-head { grid-template-columns:minmax(0,1fr); } .ba .ba-note { max-width:none; } .ba .ba-tools .ba-search { flex-basis:100%; min-width:0; } .ba .ba-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .ba .ba-body { padding:12px; } .oc-modal { padding:8px; } .oc-modal__dialog { max-height:calc(100dvh - 16px); } }
+@media screen and (max-width:480px) { .ba .ba-grid { grid-template-columns:minmax(0,1fr); } .oc-modal__header { padding:8px 10px; gap:8px; } .oc-modal__controls { gap:6px; } }
+@media (prefers-reduced-motion:reduce) { .ba *, .oc-modal, .oc-modal * { animation-duration:.01ms!important; transition-duration:.01ms!important; } }

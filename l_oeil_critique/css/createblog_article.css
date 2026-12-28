@@ -546,3 +546,46 @@ body:not(.article-page) > .container > .main-content {
 .note { background: var(--ink-2); color: var(--paper); border: 1px solid var(--line-on-ink-strong); border-left: 4px solid var(--brass); border-radius: 12px; }
 .note h3, .note p, .note strong { color: var(--paper); }
 .note::after { color: var(--brass); opacity: .13; pointer-events: none; }
+
+
+/* PLAN-SÉQUENCE 2027 — lecture et critiques */
+@media screen {
+body.article-page .container { width:min(1240px,calc(100% - 48px)); max-width:1240px; grid-template-columns:minmax(0,1fr) minmax(240px,300px); gap:clamp(24px,4vw,56px); padding-block:clamp(28px,5vw,64px); }
+.article-title { font-family:var(--font-body); font-size:clamp(2rem,4.5vw,3.8rem); font-weight:750; letter-spacing:-.055em; line-height:1.08; text-transform:none; }
+.article-meta { gap:.6rem 1.25rem; font-family:var(--font-body); font-size:.85rem; text-transform:none; letter-spacing:0; border-color:var(--line-on-ink); }
+.article-meta::before { display:none; }
+.article-image { border-radius:16px; box-shadow:none; }
+.article-image:hover img,.critique figure:hover img { transform:none; }
+.article-infos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px; padding:12px 24px; background:var(--ink-2); box-shadow:none; }
+.article-infos::before { display:none; }
+.article-infos p { padding:12px 0; border-bottom:1px solid var(--line-on-ink); overflow-wrap:anywhere; }
+.article-infos p:last-child { border-bottom:0; }
+.article-infos strong { color:var(--paper-soft); font-weight:600; }
+.note { padding:24px 28px; background:var(--ink-2); border:1px solid var(--line-on-ink); border-top:3px solid var(--brass); box-shadow:none; }
+.note::after { display:none; }
+.note h3 { font-family:var(--font-body); font-size:clamp(1.8rem,4vw,2.8rem); letter-spacing:-.045em; color:var(--brass-light); }
+.note p { max-width:65ch; }
+.spoiler-warning { background:rgba(208,78,87,.09); border-left-color:var(--velvet); }
+.spoiler-warning p { color:var(--velvet-light); }
+.critique { font-size:clamp(1rem,1.4vw,1.125rem); line-height:1.85; overflow-wrap:anywhere; }
+.critique p { max-width:70ch; margin-bottom:1.5em; }
+.critique h2 { display:block; font-family:var(--font-body); font-weight:700; font-size:clamp(1.5rem,3vw,2.2rem); text-transform:none; letter-spacing:-.04em; border-bottom:1px solid var(--line-on-ink); margin:2.2em 0 .8em; padding-bottom:.5em; scroll-margin-top:1rem; }
+.critique figure { box-shadow:none; border-radius:12px; }
+.critique figcaption { font-family:var(--font-body); font-style:normal; text-align:left; }
+.critique blockquote { background:transparent; border-left:3px solid var(--brass); border-radius:0; padding:12px 24px; font-size:1.15em; color:var(--paper); }
+.critique blockquote::before { display:none; }
+.sidebar { gap:16px; }
+.sidebar-block { background:var(--ink-2); box-shadow:none; }
+.sidebar-block-title { background:transparent; border-bottom:1px solid var(--line-on-ink); font-family:var(--font-body); text-transform:none; letter-spacing:-.02em; padding:16px; }
+.sidebar-item { padding:12px 16px; gap:12px; }
+.sidebar-item img { width:48px; height:64px; }
+.sidebar-item-text span { white-space:normal; overflow-wrap:anywhere; }
+.toc-list a { font-family:var(--font-body); padding:12px 16px; border-left:2px solid transparent; }
+.toc-list a:hover,.toc-list a.active { padding-left:16px; border-left-color:var(--brass); background:var(--ink-3); }
+.last-review-link { border:1px solid var(--line-on-ink); box-shadow:none; }
+.last-review-link img { width:112px; height:76px; }
+.last-review-link a { white-space:normal; }
+.last-review-link:hover { transform:none; box-shadow:none; }
+}
+@media screen and (max-width:960px) { body.article-page .container { grid-template-columns:minmax(0,1fr); width:calc(100% - 32px); } .sidebar { position:static; order:0; } }
+@media screen and (max-width:600px) { .article-infos { grid-template-columns:minmax(0,1fr); padding:8px 16px; } .note { padding:20px; } .last-review-link img { width:100%; height:auto; aspect-ratio:16/9; } }

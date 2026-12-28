@@ -359,3 +359,42 @@
 .hero-duo a:focus-visible, .hub-nav a:focus-visible, .reviews-unified-cta:focus-visible { outline: 2px solid #d9b36b; outline-offset: 4px; }
 @media (max-width: 1050px) { .hub-nav__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) { .hub-nav__grid { grid-template-columns: minmax(0,1fr); } .hub-nav__card { min-height: 160px; } .hero-duo__panel { min-height: 21rem; padding: 1.25rem; } .reviews-unified-content { padding: 1.25rem; } }
+
+
+/* PLAN-SÉQUENCE 2027 — composition éditoriale */
+@media screen {
+.hero-duo { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; width:min(1440px,calc(100% - 48px)); margin:24px auto 0; min-height:0; border:0; }
+.hero-duo__panel { min-width:0; min-height:clamp(380px,39vw,540px); padding:clamp(24px,3vw,48px); border:1px solid var(--line-on-ink); border-radius:18px; overflow:hidden; }
+.hero-duo__panel + .hero-duo__panel { border:1px solid var(--line-on-ink); }
+.hero-duo__panel::before { background:linear-gradient(0deg,#0c1016 0%,rgba(12,16,22,.86) 24%,rgba(12,16,22,.25) 65%,transparent 100%); }
+.hero-duo__panel::after { content:none; }
+.hero-duo__content { max-width:100%; }
+.hero-duo__title { font-family:var(--font-body); font-size:clamp(2rem,4vw,3.8rem); font-weight:750; letter-spacing:-.055em; line-height:1.04; }
+.hero-duo__panel--series .hero-duo__title { font-size:clamp(1.8rem,3vw,2.9rem); }
+.hero-duo__badge { background:rgba(12,16,22,.85)!important; border:1px solid rgba(255,255,255,.25); border-radius:6px; color:#f2f5fa; }
+.hero-duo__summary { max-width:58ch; font-size:1rem; line-height:1.6; color:#e0e6ee; }
+.hero-duo__panel .btn { border-radius:8px; padding:.75rem 1.15rem; }
+.hub-nav { max-width:1440px; padding:48px 24px; }
+.hub-nav__intro { max-width:none; margin:0 0 24px; text-align:left; }
+.hub-nav__title { font-family:var(--font-body); font-size:clamp(1.65rem,3vw,2.5rem); letter-spacing:-.045em; color:var(--paper); }
+.hub-nav__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.hub-nav__card { min-height:148px; padding:24px; background:var(--ink-2); border:1px solid var(--line-on-ink); border-radius:14px; box-shadow:none; }
+.hub-nav__card::before,.hub-nav__card::after { content:none; }
+.hub-nav__card:hover { background:var(--ink-3); border-color:var(--line-on-paper-strong); }
+.hub-nav__card-title { font-family:var(--font-body); font-size:clamp(1.3rem,2vw,1.75rem); letter-spacing:-.04em; }
+.hub-nav__cta { border:0; padding-top:.6rem; font-family:var(--font-body); text-transform:none; letter-spacing:0; }
+.reviews-list#reviews { max-width:1440px; padding-inline:24px; }
+.reviews-unified-content { grid-template-columns:minmax(0,1fr) minmax(140px,220px); grid-template-areas:'title cta' 'text cta' 'brand cta'; gap:12px 32px; background:var(--ink-2); border:1px solid var(--line-on-ink); border-radius:18px; }
+.reviews-unified-title { font-family:var(--font-body); letter-spacing:-.04em; }
+.reviews-unified-cta { width:100%; padding:24px; background:var(--ink-3); border-color:var(--line-on-ink); }
+.reviews-unified-brand { letter-spacing:.04em; }
+}
+@media screen and (max-width:760px) {
+.hero-duo { width:calc(100% - 24px); grid-template-columns:minmax(0,1fr); gap:12px; margin-top:12px; }
+.hero-duo__panel { min-height:340px; padding:24px; }
+.hub-nav { padding:32px 12px; }
+.reviews-list#reviews { padding-inline:12px; }
+.reviews-unified-content { grid-template-columns:minmax(0,1fr); grid-template-areas:'title' 'text' 'cta' 'brand'; }
+.reviews-unified-cta { width:auto; }
+}
+@media screen and (max-width:480px) { .hub-nav__grid { grid-template-columns:minmax(0,1fr); } .hub-nav__card { min-height:120px; padding:18px; } }

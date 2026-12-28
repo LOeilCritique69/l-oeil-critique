@@ -160,3 +160,34 @@ body::before { opacity: .12; }
 .poster-wrap, .hint-box, .modal-box { border-radius: 14px; }
 .movie-input, .submit-btn, .next-btn, .hint-btn { border-radius: 8px; }
 @media(max-width:600px) { .app { padding-inline: .75rem; } .sprocket-bar { display: none; } }
+
+/* PLAN-SÉQUENCE 2027 — refonte finale */
+
+:root { --surface3:#202936; --r:10px; --r2:16px; --green:#65d49a; --blue:#91b9f4; }
+body::before { background-image:none; }
+.sprocket-bar { display:none; }
+.app { max-width:1240px; padding-inline:clamp(1rem,3vw,2.5rem); }
+.game-area { grid-template-columns:minmax(240px,340px) minmax(0,1fr); gap:clamp(1rem,3vw,2rem); align-items:start; }
+.poster-wrap { border-radius:16px; box-shadow:0 12px 32px #0004; }
+.game-right { min-width:0; padding:clamp(1rem,3vw,2rem); background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+.round-header { gap:.75rem; flex-wrap:wrap; }
+.round-badge { font-size:.85rem; color:var(--text); }
+.timer-bar-wrap,.blur-bar { height:7px; }
+.hint-box { padding:1rem 1.25rem; background:var(--surface2); }
+.hint-label { font-size:.75rem; }
+.hint-content { font-size:1rem; }
+.hints-row,.diff-row,.mode-toggle { flex-wrap:wrap; }
+.hint-btn,.diff-btn,.mode-btn { min-height:44px; flex:1 1 90px; font-size:.85rem; }
+.movie-input { min-height:52px; font-size:1rem; }
+.submit-btn,.next-btn { min-height:48px; font-size:1rem; }
+.sug-btn { min-height:64px; font-size:.95rem; overflow-wrap:anywhere; }
+.autocomplete { max-height:280px; box-shadow:0 12px 30px #0006; }
+.ac-item { padding:14px 16px; }
+.feedback-line { min-height:44px; }
+.modal-box { max-width:560px; max-height:calc(100dvh - 2rem); overflow-y:auto; padding:clamp(1rem,4vw,2.5rem); }
+.modal-overlay { padding:1rem; }
+.diff-card { padding:1rem; border-radius:12px; }
+.modal-score { font-size:clamp(2.5rem,7vw,4rem); }
+.app :is(button,input):focus-visible,.modal-box :is(button,input):focus-visible { outline:2px solid var(--gold2); outline-offset:3px; }
+@media(max-width:760px){ .game-area{grid-template-columns:minmax(0,1fr); padding-block:1rem;} .poster-wrap{width:min(100%,220px); max-height:none; aspect-ratio:2/3; margin-inline:auto;} .poster-img{object-position:center;} .game-right{padding:1rem;} .suggestions-grid{grid-template-columns:1fr;} }
+@media(prefers-reduced-motion:reduce){ .app *, .modal-box * { transition-duration:.01ms!important; } .sug-btn,.modal-box,.confetto{animation-duration:.01ms!important;} }

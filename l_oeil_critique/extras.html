@@ -1,74 +1,167 @@
 <!DOCTYPE html>
-
 <html lang="fr">
 <head>
-        <meta property="og:title" content="Extras – L'Œil Critique">
-        <meta property="og:description" content="Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.">
-        <meta content="https://www.l-oeil-critique.com/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg" property="og:image"/>
-        <meta property="og:type" content="website">
-        <meta property="og:locale" content="fr_FR">
-        <meta name="twitter:card" content="summary_large_image">
-        <meta content="https://www.l-oeil-critique.com/l_oeil_critique/extras.html" property="og:url"/>
-        <link href="https://www.l-oeil-critique.com/l_oeil_critique/extras.html" rel="canonical"/>
-        
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Extras – L'Œil Critique</title>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
-<meta content="jeux cinéma, devine le film, spideytrack, tracker marveldle, L'Œil Critique" name="keywords"/>
+    <title>Extras – L'Œil Critique</title>
 
-<link href="assets/img/logo_chef_doeuvre_processed_copy.jpg" rel="icon" type="image/jpeg"/>
+    <meta name="description" content="Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.">
+    <meta name="keywords" content="jeux cinéma, devine le film, spideytrack, tracker marveldle, L'Œil Critique">
 
+    <meta property="og:title" content="Extras – L'Œil Critique">
+    <meta property="og:description" content="Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.">
+    <meta property="og:image" content="https://www.l-oeil-critique.com/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:url" content="https://www.l-oeil-critique.com/l_oeil_critique/extras.html">
+    <meta name="twitter:card" content="summary_large_image">
 
+    <link rel="canonical" href="https://www.l-oeil-critique.com/l_oeil_critique/extras.html">
+    <link rel="icon" href="assets/img/logo_chef_doeuvre_processed_copy.jpg" type="image/jpeg"/>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 
+    <link rel="stylesheet" href="css/chef_d_oeuvre.css"/>
+    <link rel="stylesheet" href="/l_oeil_critique/css/ads.css">
 
+    <script defer src="/l_oeil_critique/assets/js/ads.js"></script>
 
+    <style>
+        /* Carte temporairement indisponible */
+        .hub-nav__card--maintenance {
+            position: relative;
+            cursor: not-allowed;
+            opacity: 0.65;
+            filter: saturate(0.35);
+            border-style: dashed;
+        }
 
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
-<link href="css/chef_d_oeuvre.css" rel="stylesheet"/>
+        .hub-nav__card--maintenance:hover {
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
 
+        .maintenance-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            width: fit-content;
+            margin-bottom: 12px;
+            padding: 5px 9px;
+            border: 1px solid var(--line-on-ink-strong);
+            border-radius: 4px;
+            color: var(--brass-light);
+            background: var(--ink-2);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
 
+        .maintenance-badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--brass);
+        }
 
-<link rel="stylesheet" href="/l_oeil_critique/css/ads.css">
-<script defer src="/l_oeil_critique/assets/js/ads.js"></script>
-<meta name="description" content="Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.">
+        .maintenance-description {
+            color: var(--paper-soft);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+    </style>
 </head>
+
 <body>
+
 <main id="contenu">
-<section class="hub-nav container" style="padding-top: calc(var(--header-h) + 3rem);">
-<div class="hub-nav__intro">
-<h1 class="hub-nav__title">Extras</h1>
-<p class="hub-nav__subtitle">Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.</p>
-</div>
-<div class="hub-nav__grid">
-<a class="hub-nav__card hub-nav__card--films" href="devine-le-film.html">
-<div>
-<span class="hub-nav__eyebrow">Jeu</span>
-<h3 class="hub-nav__card-title">Devine Le Film</h3>
-</div>
-<span class="hub-nav__cta">Identifier le film depuis son affiche floue <span class="arrow">→</span></span>
-</a>
-<a class="hub-nav__card hub-nav__card--series" href="https://spideytrack-oc.netlify.app/marveldle.html">
-<div>
-<span class="hub-nav__eyebrow">Tracker</span>
-<h3 class="hub-nav__card-title">SpideyTrack</h3>
-</div>
-<span class="hub-nav__cta">Suivi quotidien des 3 Spider-Men sur Marveldle <span class="arrow">→</span></span>
-</a>
-<a class="hub-nav__card hub-nav__card--tierlist" href="pages/calendrier.html">
-<div>
-<span class="hub-nav__eyebrow">Agenda</span>
-<h3 class="hub-nav__card-title">Calendrier</h3>
-</div>
-<span class="hub-nav__cta">Retrouver les prochaines sorties cinéma et séries <span class="arrow">→</span></span>
-</a>
-</div>
-</section>
+
+    <section class="hub-nav container"
+             style="padding-top: calc(var(--header-h) + 3rem);">
+
+        <div class="hub-nav__intro">
+            <h1 class="hub-nav__title">Extras</h1>
+            <p class="hub-nav__subtitle">
+                Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.
+            </p>
+        </div>
+
+        <div class="hub-nav__grid">
+
+            <!-- DEVINE LE FILM — MAINTENANCE -->
+            <div class="hub-nav__card hub-nav__card--films hub-nav__card--maintenance"
+                 aria-disabled="true">
+
+                <div>
+                    <span class="maintenance-badge">
+                        En maintenance
+                    </span>
+
+                    <span class="hub-nav__eyebrow">Jeu</span>
+
+                    <h3 class="hub-nav__card-title">
+                        Devine Le Film
+                    </h3>
+
+                    <p class="maintenance-description">
+                        Le jeu est temporairement indisponible.
+                        Des améliorations techniques sont en cours.
+                    </p>
+                </div>
+
+                <span class="hub-nav__cta">
+                    Indisponible actuellement
+                </span>
+
+            </div>
+
+            <!-- SPIDEYTRACK -->
+            <a class="hub-nav__card hub-nav__card--series"
+               href="https://spideytrack-oc.netlify.app/marveldle.html">
+
+                <div>
+                    <span class="hub-nav__eyebrow">Tracker</span>
+                    <h3 class="hub-nav__card-title">SpideyTrack</h3>
+                </div>
+
+                <span class="hub-nav__cta">
+                    Suivi quotidien des 3 Spider-Men sur Marveldle
+                    <span class="arrow">→</span>
+                </span>
+
+            </a>
+
+            <!-- CALENDRIER -->
+            <a class="hub-nav__card hub-nav__card--tierlist"
+               href="pages/calendrier.html">
+
+                <div>
+                    <span class="hub-nav__eyebrow">Agenda</span>
+                    <h3 class="hub-nav__card-title">Calendrier</h3>
+                </div>
+
+                <span class="hub-nav__cta">
+                    Retrouver les prochaines sorties cinéma et séries
+                    <span class="arrow">→</span>
+                </span>
+
+            </a>
+
+        </div>
+
+    </section>
+
 </main>
+
 <script src="assets/js/main.js"></script>
 <script src="assets/js/header.js"></script>
+
 </body>
 </html>

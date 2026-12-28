@@ -548,3 +548,33 @@ a.notif-page__item.is-unread .notif-page__dot { opacity: 1; }
 .tierlist-card { border-radius: 14px; overflow: hidden; }
 .tier-row { border-radius: 10px; overflow: hidden; }
 .lp-modal__content { border-radius: 14px; }
+
+
+/* PLAN-SÉQUENCE 2027 — catalogue et classements */
+body.lp-page { background-image: none; }
+.list-page-header { max-width: 1440px; margin-inline: auto; padding: clamp(2rem,5vw,4.5rem) clamp(1rem,4vw,3rem) 2rem; text-align:left; border-bottom:1px solid var(--line-on-ink); }
+.list-page-header__title { font-size:clamp(2.2rem,5vw,4rem); color:var(--lp-text); text-shadow:none; font-weight:700; line-height:1.05; }
+.list-page-header__subtitle { margin-inline:0; line-height:1.65; }
+.tierlist-grid { max-width:1440px; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:1rem; padding:2rem clamp(1rem,4vw,3rem); }
+.tierlist-card { aspect-ratio:4/5; border-color:var(--line-on-ink); border-radius:12px; }
+.tierlist-card__image { filter:none; }
+.tierlist-card:hover { transform:none; box-shadow:none; }
+.tierlist-card:hover .tierlist-card__image { filter:none; transform:scale(1.025); }
+.tierlist-card__content { padding:2.5rem 1rem 1rem; background:linear-gradient(transparent,rgba(8,12,18,.96) 65%); }
+.tierlist-card__title { font-size:clamp(1.15rem,2vw,1.5rem); letter-spacing:-.025em; text-transform:none; }
+.tierlist-card__meta { letter-spacing:.03em; }
+.tierlist-card__badge { border-radius:6px; border-color:rgba(255,255,255,.25); }
+.tierlist-page { max-width:1440px; padding:2rem clamp(.75rem,3vw,2.5rem); }
+.tierlist-page__intro { margin-inline:0; text-align:left; }
+.tier-row { min-height:130px; border-color:var(--line-on-ink); background:var(--lp-bg-card); }
+.tier-row__label { width:clamp(52px,8vw,100px); font-weight:700; text-shadow:none; }
+.tier-row__items { min-width:0; gap:.55rem; padding:.7rem; background:transparent; }
+.tier-item, .tier-item-slot { border-radius:6px; }
+.tier-row--2 .tier-row__label { color:#10121a; }
+.lp-modal__close { min-width:44px; min-height:44px; }
+.changelog { max-width:900px; padding-inline:clamp(1rem,4vw,3rem); }
+.version-entry { background:var(--lp-bg-card); border:1px solid var(--line-on-ink); border-radius:12px; padding:1.25rem; }
+.notif-page { padding-inline:clamp(1rem,4vw,3rem); }
+.tierlist-card:focus-visible,.lp-modal__close:focus-visible { outline:2px solid var(--lp-gold); outline-offset:3px; }
+@media(max-width:600px){ .tierlist-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; } .tierlist-card__content { padding:1.8rem .65rem .65rem; } .tierlist-card__title { font-size:1rem; } .tierlist-card__badge { top:.5rem; right:.5rem; font-size:.6rem; } .tier-row__items { padding:.4rem; gap:.35rem; } }
+@media(prefers-reduced-motion:reduce){ .tierlist-card,.tierlist-card__image,.tier-item img { transition:none; } .tierlist-card:hover .tierlist-card__image,.tier-item:hover img { transform:none; } }
