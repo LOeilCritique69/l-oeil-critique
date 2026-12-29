@@ -3,13 +3,16 @@
  * Incrémenter CACHE_VERSION après une modification de la stratégie de cache.
  */
 'use strict';
-const CACHE_VERSION = 'v2-repo';
+const CACHE_VERSION = 'v3-catalogue';
 const CACHE_PREFIX = 'loeil-calendar-pwa-static-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const PAGE = new URL('./calendrier.html', self.location.href).href;
 const PAGE_PATH = new URL(PAGE).pathname;
 const ORIGIN = self.location.origin;
 const ASSET_PATHS = new Set([
+  '/l_oeil_critique/css/calendrier-v3.css',
+  '/l_oeil_critique/assets/js/calendrier-v3.js',
+  '/l_oeil_critique/assets/js/transfert-v3.js',
   '/l_oeil_critique/css/chef_d_oeuvre.css',
   '/l_oeil_critique/assets/js/main.js',
   '/l_oeil_critique/assets/js/header.js',

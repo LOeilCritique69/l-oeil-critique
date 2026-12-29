@@ -158,7 +158,7 @@
 
 #rv-sync{font:12px/1.5 system-ui;color:var(--fog);margin:8px 0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#rv-sync button{color:var(--gold);border:1px solid var(--hair);border-radius:5px;padding:6px 12px;cursor:pointer}.rv-skeleton{min-height:180px;border-radius:8px;background:linear-gradient(100deg,#202024 20%,#303035 50%,#202024 80%);background-size:200% 100%;animation:rvpulse 1.6s infinite}.rv-skeleton:first-child{min-height:300px;grid-column:1/-1}@keyframes rvpulse{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.rv-skeleton{animation:none}}.rv-grid{gap:26px 22px}.rv-grid .rv-copy{padding-top:15px}#rv-filters button{min-height:48px}
 </style>
-</head>
+<style>.rv-lead,.rv-short{scroll-margin-top:155px}.rv-short:target,.rv-lead:target{outline:2px solid #e4bd70;outline-offset:4px}.rv-copy .oc-correction{border-left:2px solid #e4bd70;padding-left:12px}</style></head>
 <body>
 <main id="revue">
  <div class="rv-top">
@@ -193,6 +193,8 @@
 </main>
 <script src="../assets/js/header.js"></script>
 <script src="../assets/js/main.js"></script>
+<style>.oc-timeline{margin-top:16px;border-top:1px solid #8885;padding-top:12px;font-size:14px}.oc-timeline summary,.oc-timeline button,.oc-timeline a{cursor:pointer;color:var(--brass,#e4bd70)}.oc-timeline button,.oc-timeline a{display:block;width:fit-content;margin-top:12px;line-height:1.55;text-align:left}.oc-timeline button[hidden]{display:none}</style>
+<script src="/magazine/moteur.js"></script><script src="/magazine/suivi.js"></script><script src="/magazine/historique.js"></script>
 <script>
 /* Le flux public ne contient que les brèves validées. */
 (()=>{
@@ -385,14 +387,22 @@ function enrich(id,week,count){
 }
 function card(parent,x,i,lead){
  const art=add(parent,'article',lead?'rv-lead':'rv-short'),fig=add(art,'figure','rv-visual');
+ art.id=window.OC.briefId(x);
  visual(fig,x,i);if(lead)add(fig,'span','rv-mark','À la une');
  const body=add(art,'div','rv-copy'),meta=add(body,'div','rv-meta');
  add(meta,'span','',x.categorie);
  if(date(x.datePub)){const t=add(meta,'time','','Source du '+date(x.datePub));t.dateTime=x.datePub}
- if(x.info==='Rumeur')add(meta,'em','','Rumeur');
+ add(meta,'em','',x.info==='Rumeur'?'Rumeur':x.info==='Plusieurs médias'&&x.sources.length>1?'Plusieurs médias':'Information rapportée');
+ const extra=editorial[x.url]||x;
+ if(window.OC.iso(extra.dateFait))add(meta,'span','','Événement du '+date(extra.dateFait));
  add(body,lead?'h2':'h3','',x.titre);add(body,'p','',x.resume);
+ if(typeof extra.correction==='string'&&extra.correction.trim())add(body,'p','oc-correction','Rectificatif · '+extra.correction);
  const refs=add(body,'div','rv-refs');add(refs,'small','',x.sources.length>1?'Sources':'Source');
  for(const s of x.sources){const link=add(refs,'a','',s.nom+' ↗');link.href=s.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',s.nom+' (nouvel onglet)')}
+ const permalink=add(refs,'a','','Lien permanent');permalink.href=window.OC.briefURL(x);
+ window.ocHistorique?.(body,x,extra,editorial);
+ if(extra.serie&&/^[a-z0-9-]+$/.test(extra.serie))add(refs,'a','','Suivre la série →').href='/series/?serie='+extra.serie;
+ else if(/série/i.test(x.categorie))add(refs,'a','','Observatoire des séries →').href='/series/';
 }
 function draw(){
  const q=normal(query.value);
@@ -439,7 +449,7 @@ function saveCache(key,v){memory.set(key,v);try{localStorage.setItem(CACHE+key,J
 function sync(text){$('#rv-sync').hidden=false;$('#rv-sync-text').textContent=text}
 function stamp(t){return new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}
 function display(v,reset){
- const ids=new Set();list=v.items.map(x=>parse(x,v.current)).filter(x=>{if(!x)return false;const k=normal(x.titre);if(ids.has(k))return false;ids.add(k);return true});
+ const ids=new Set();list=v.items.map(x=>parse(x,v.current)).filter(x=>{if(!x)return false;const k=normal(x.titre),id=window.OC.briefId(x);if(ids.has(k)||ids.has(id))return false;ids.add(k);ids.add(id);return true});
  weeks=v.dates;edition=v.current;select.replaceChildren(...weeks.map(s=>new Option(date(s),s)));controls();
  $('#rv-period').hidden=!edition||!list.length;
  if(edition&&list.length){const start=new Date(edition+'T12:00Z');start.setUTCDate(start.getUTCDate()-7);$('#rv-period').textContent='Du '+french.format(start)+' au '+date(edition)+' à 0 h · '+list.length+' brève(s)';}
@@ -450,8 +460,10 @@ function display(v,reset){
  if(!cats.includes(category))category='';
  for(const name of ['',...cats]){const n=name?list.filter(x=>x.categorie===name).length:list.length;const b=add(filters,'button','',(name||'Tout')+' · '+n);b.value=name;b.onclick=()=>choose(name)}
  choose(category);
+ if(location.hash.startsWith('#breve-'))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'}));
 }
 async function load(week='',force=false){
+ if(edition&&week!==edition&&!force)history.replaceState(null,'',location.pathname+(week?'?semaine='+encodeURIComponent(week):''));
  const id=++request;if(controller)controller.abort();const task=new AbortController();controller=task;
  const timer=setTimeout(()=>task.abort(),25000),key=week||'latest',cached=readCache(key);let shown=false,partial=false;
  stories.setAttribute('aria-busy','true');
@@ -473,7 +485,10 @@ async function load(week='',force=false){
 $('#rv-refresh').onclick=()=>load(edition&&edition!==weeks[0]?edition:'',true);
 previous.onclick=()=>load(weeks[weeks.indexOf(edition)+1]);next.onclick=()=>load(weeks[weeks.indexOf(edition)-1]);
 select.onchange=()=>load(select.value);let searchTimer;query.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(draw,150)};
-load();
+let editorial={};
+const wanted=new URLSearchParams(location.search).get('semaine');
+load(wanted&&valid(wanted)?wanted:'');
+fetch('/magazine/redaction.json').then(r=>r.json()).then(cfg=>{if(cfg.breves&&Object.keys(cfg.breves).length){editorial=cfg.breves;if(list.length)draw()}}).catch(()=>{});
 })();
 
 </script>

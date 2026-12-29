@@ -79,11 +79,11 @@ document.addEventListener("DOMContentLoaded", () => {
           <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
             <a href="${BASE}news/Accueil.html" data-index="01">Actualités</a>
             <a href="${BASE}reviews.html" data-index="02">Critiques</a>
-            <a href="${BASE}bande-annonces.html" data-index="03">Bandes-Annonces</a>
-            <a href="${BASE}pages/theories.html" data-index="04">Théories</a>
-            <a href="${BASE}extras.html" data-index="05">Extras</a>
-            <a href="${BASE}A_propos.html" data-index="06">À Propos</a>
-            <a href="${BASE}pages/calendrier.html" data-index="07" id="calendarNavLink">Calendrier</a>
+            <a href="${BASE}pages/calendrier.html" data-index="03" id="calendarNavLink">Calendrier</a>
+            <a href="/series/" data-index="04">Séries</a>
+            <a href="${BASE}bande-annonces.html" data-index="05">Bandes-annonces</a>
+            <a href="/index.html#dossiers" data-index="06">Dossiers</a>
+            <a href="${BASE}extras.html" data-index="07">Extras</a>
           </nav>
 
           <div class="header-actions">
@@ -128,6 +128,10 @@ document.addEventListener("DOMContentLoaded", () => {
           <label>Catégorie
             <select id="searchCategory">
               <option value="">Tout le site</option>
+              <optgroup label="Explorer">
+                <option value="SeriesV3">Suivi des séries</option><option value="SortiesV3">Sorties</option>
+                <option value="VideoV3">Bandes-annonces</option><option value="NewsV3">Brèves</option>
+              </optgroup>
               <optgroup label="Critiques">
                 <option value="Review">Toutes les critiques</option>
                 <option value="filmReview">Critiques films</option>
@@ -204,6 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <nav class="footer-col" aria-label="Informations">
             <span class="footer-col__title">Informations</span>
             <a href="${BASE}A_propos.html">À propos</a>
+            <a href="/series/">Observatoire des séries</a>
             <a href="${BASE}pages/mises-a-jour.html">Mises à jour</a>
             <a href="${BASE}mentions_légales.html">Mentions légales</a>
             <a href="${BASE}politique-de-confidentialité.html">Confidentialité</a>
@@ -497,7 +502,34 @@ document.addEventListener("DOMContentLoaded", () => {
     return { ...article, category, categoryName, ratingValue: rating, terms };
   }
 
-  let indexStatus = "idle";
+  let indexStatus = "idle", union = [], cap = 40, batch = "", loading;
+  const script3 = src => new Promise((ok,fail)=>{
+    const el = document.createElement('script');
+    el.src = '/magazine/'+src+'.js'; el.onload = ok; el.onerror = fail; document.head.append(el);
+  });
+  function open3(){
+    if(loading)return;
+    loading=(async()=>{
+      if(!window.OC)await script3('moteur');
+      if(!window.Suivi)await script3('suivi');
+      const C=window.OC,S=window.Suivi,groups={};
+      const make=(title,type,categoryName,url,image,aliases=[])=>C.searchable({title,type,category:type,categoryName,url,image:C.safe(image),aliases,ratingValue:null});
+      function display(k,entries){
+        groups[k]=entries;union=Object.values(groups).flat();
+        if(searchOverlayOpen)renderSearchResults(searchInput.value.trim());
+      }
+      const series=rows=>display('series',S.assemble(rows).map(x=>make(x.titre,'SeriesV3',S.labels[x.statut]+' · '+x.plateforme,S.address(x),'',[x.plateforme,S.labels[x.statut],...(x.alias||[])])));
+      const seed=await S.base();series(seed);
+      const tasks=[
+       S.live().then(d=>series(seed.concat(d.data))),
+       S.request(C.base+'bande_annonces.json').then(d=>display('videos',d.items.map(x=>make(x.title,'VideoV3','Bande-annonce',C.base+'bande-annonces.html?q='+encodeURIComponent(x.title),x.thumb,x.aliases||[])))),
+       (window.ocProgramme?Promise.resolve({items:window.ocProgramme}):S.request(C.api+'?format=json')).then(d=>display('dates',C.attachCalendar([],d.items).map(w=>make(w.title,'SortiesV3','Calendrier',C.base+'pages/calendrier.html?view=agenda&period=TOUS&q='+encodeURIComponent(w.title),w.image,w.dates.map(a=>a.platform))))),
+       S.request(C.api+'?type=actus&semaine=derniere&page=1').then(d=>display('news',d.items.filter(C.validNews).map(x=>make(x.titre,'NewsV3','Brève · '+C.stamp(x.semaine),C.briefURL(x),x.affiche))))
+      ];
+      const last=await Promise.allSettled(tasks);
+      if(last.some(x=>x.status==='rejected'))loading=null;
+    })().catch(()=>{loading=null});
+  }
   async function loadSearchIndex() {
     indexStatus = "loading";
     try {
@@ -585,7 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
     resultsContainer.scrollTop = 0;
     searchCount.parentElement.hidden = true;
 
-    if (indexStatus !== "ready") {
+    if (indexStatus !== "ready" && !union.length) {
       const status = document.createElement("div");
       status.className = "search-empty";
       status.setAttribute("role", "status");
@@ -603,18 +635,21 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const term = normalizeText(query).replace(/\s+/g, "");
-    const filtered = articlesIndex.filter(article => {
-      if (category && article.category !== category && article.type !== category) return false;
-      if (minScore !== null && (article.ratingValue === null || article.ratingValue < minScore)) return false;
-      return !term || article.terms.some(text => text.includes(term));
-    });
-    if (term === "tierlist") {
-      filtered.sort((a, b) => Number(b.type === "Tier list") - Number(a.type === "Tier list"));
-    }
+    const term=normalizeText(query).replace(/\s+/g,"");
+    const k=JSON.stringify([query,category,minScore]);
+    if(batch!==k){batch=k;cap=40}
+    const C=window.OC;
+    const scores=[];
+    for(const a of articlesIndex.concat(union)){
+      if(category&&a.category!==category&&a.type!==category)continue;
+      if(minScore!==null&&(a.ratingValue===null||a.ratingValue<minScore))continue;
 
+      const score=!term?1:C?C.score(query,a._terms?a:C.searchable({...a,aliases:[a.categoryName]})):a.terms?.some(t=>t.includes(term))?1:0;
+      if(score)scores.push([term==='tierlist'&&a.type==='Tier list'?120:score,a]);
+    }
+    const filtered=scores.sort((a,b)=>b[0]-a[0]).slice(0,cap).map(x=>x[1]);
     searchCount.parentElement.hidden = false;
-    searchCount.textContent = `${filtered.length} résultat${filtered.length > 1 ? "s" : ""}`;
+    searchCount.textContent = scores.length+' résultat'+(scores.length>1?'s':'');
     if (!filtered.length) {
       resultsContainer.innerHTML = '<div class="search-empty">Aucun résultat. Essaie un autre titre ou modifie les filtres.</div>';
       return;
@@ -649,12 +684,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     handleBrokenImages(resultsContainer);
+    if(scores.length>cap){
+      const more=document.createElement('button');more.type='button';more.textContent='Afficher la suite';
+      more.style.cssText="margin:12px;padding:12px;color:var(--brass)";
+      more.onclick=()=>{const old=cap;cap+=40;renderSearchResults(query);resultsContainer.querySelectorAll('.search-link')[old]?.focus()};
+      resultsContainer.append(more);
+    }
   }
 
   function openSearch() {
     if (!searchOverlay) return;
     if (notifPanelOpen) closePanel();
     searchOverlayOpen = true;
+    open3();
     if (indexStatus === "error") loadSearchIndex();
     searchOverlay.classList.add("open");
     searchOverlay.showModal();
@@ -849,6 +891,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentPath = normalizePath(window.location.pathname);
 
   const NAV_GROUPS = [
+    {keyword:"series",patterns:["/series/"]},
     {
       keyword: "actual",
       patterns: [
@@ -880,7 +923,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ]
     },
     {
-      keyword: "theories",
+      keyword: "dossiers",
       patterns: [
         "/pages/theories.html",
         "/articles/theories/"
@@ -914,7 +957,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const hrefPath = normalizePath(a.getAttribute("href"));
     const linkText = normalizeText(a.textContent);
 
-    let isActive = hrefPath === currentPath;
+    let isActive = hrefPath === currentPath && (!a.hash || a.hash === location.hash);
 
     if (!isActive) {
       const group = NAV_GROUPS.find((g) => linkText.includes(g.keyword));
