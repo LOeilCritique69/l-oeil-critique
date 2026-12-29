@@ -1,0 +1,302 @@
+{
+  "avengers-doomsday-critique": {
+    "id": 1003596,
+    "name": "Avengers: Doomsday",
+    "year": 2026,
+    "minutes": 165,
+    "director": "Joe Russo, Anthony Russo",
+    "actors": "Robert Downey Jr., Chris Evans, Chris Hemsworth, Pedro Pascal",
+    "genres": [
+      "Science-Fiction",
+      "Action",
+      "Aventure"
+    ]
+  },
+  "spiderman-brand-new-day-critique": {
+    "id": 969681,
+    "name": "Spider-Man: Brand New Day",
+    "year": 2026,
+    "minutes": 150,
+    "director": "Destin Daniel Cretton",
+    "actors": "Tom Holland, Sadie Sink, Tramell Tillman, Zendaya",
+    "genres": [
+      "Science-Fiction",
+      "Action",
+      "Aventure"
+    ]
+  },
+  "odyssey-critique": {
+    "id": 1368337,
+    "name": "The Odyssey",
+    "alias": "L’Odyssée",
+    "year": 2026,
+    "minutes": 172,
+    "director": "Christopher Nolan",
+    "actors": "Matt Damon, Tom Holland, Anne Hathaway, Robert Pattinson",
+    "genres": [
+      "Aventure",
+      "Action",
+      "Fantastique"
+    ]
+  },
+  "Evil-Dead-Burn-critique": {
+    "id": 1212763,
+    "name": "Evil Dead Burn",
+    "year": 2026,
+    "minutes": 110,
+    "director": "Sébastien Vaniček",
+    "actors": "Souheila Yacoub, Tandi Wright, Hunter Doohan, Luciane Buchanan",
+    "genres": [
+      "Horreur"
+    ]
+  },
+  "Disclosure-Day-critique": {
+    "id": 1275779,
+    "name": "Disclosure Day",
+    "year": 2026,
+    "minutes": 145,
+    "director": "Steven Spielberg",
+    "actors": "Emily Blunt, Josh O'Connor, Colin Firth, Eve Hewson",
+    "genres": [
+      "Science-Fiction",
+      "Thriller"
+    ]
+  },
+  "supergirl-critique": {
+    "id": 1081003,
+    "name": "Supergirl",
+    "year": 2026,
+    "minutes": 140,
+    "director": "Craig Gillespie",
+    "actors": "Milly Alcock, Eve Ridley, Matthias Schoenaerts, Jason Momoa",
+    "genres": [
+      "Action",
+      "Aventure",
+      "Science-Fiction"
+    ]
+  },
+  "de-gaulle-resistance-critique": {
+    "id": 1165366,
+    "name": "De Gaulle: Résistance",
+    "year": 2026,
+    "minutes": 160,
+    "director": "Antonin Baudry",
+    "actors": "Simon Abkarian, Simon Russell Beale, Florian Lesieur, Benoît Magimel",
+    "genres": [
+      "Histoire",
+      "Drame",
+      "Guerre"
+    ]
+  },
+  "obsession-critique": {
+    "id": 1339713,
+    "name": "Obsession",
+    "year": 2025,
+    "minutes": 108,
+    "director": "Curry Barker",
+    "actors": "Michael Johnston, Inde Navarrette, Cooper Tomlinson, Megan Lawless",
+    "genres": [
+      "Horreur",
+      "Thriller"
+    ]
+  },
+  "michael-critique": {
+    "id": 936075,
+    "name": "Michael",
+    "year": 2026,
+    "minutes": 127,
+    "director": "Antoine Fuqua",
+    "actors": "Jaafar Jackson, Colman Domingo, Nia Long, Juliano Krue Valdi",
+    "genres": [
+      "Musique",
+      "Drame"
+    ]
+  },
+  "spirited_away-critique": {
+    "id": 129,
+    "name": "Spirited Away",
+    "alias": "Le Voyage de Chihiro",
+    "year": 2001,
+    "minutes": 126,
+    "director": "Hayao Miyazaki",
+    "actors": "Rumi Hiiragi, Miyu Irino, Mari Natsuki, Takashi Naito",
+    "genres": [
+      "Animation",
+      "Familial",
+      "Fantastique",
+      "Aventure"
+    ]
+  },
+  "Daredevil_born_again-critique": {
+    "alias": "Daredevil: Born Again (saison 2)"
+  },
+  "invinciblesaison4-critique": {
+    "alias": "Invincible (saison 4)"
+  },
+  "Agent-Of-Shield-critique": {
+    "alias": "Agents of S.H.I.E.L.D."
+  },
+  "man-of-steel-critique": {
+    "id": 49521,
+    "name": "Man of Steel",
+    "year": 2013,
+    "minutes": 143,
+    "director": "Zack Snyder",
+    "actors": "Henry Cavill, Amy Adams, Michael Shannon, Diane Lane",
+    "genres": [
+      "Action",
+      "Aventure",
+      "Science-Fiction"
+    ]
+  },
+  "good-will-hunting": {
+    "id": 489,
+    "name": "Good Will Hunting",
+    "year": 1997,
+    "minutes": 126,
+    "director": "Gus Van Sant",
+    "actors": "Matt Damon, Robin Williams, Ben Affleck, Stellan Skarsgård",
+    "genres": [
+      "Drame"
+    ]
+  },
+  "Wuthering-Heights-critique": {
+    "id": 1316092,
+    "name": "Wuthering Heights",
+    "year": 2026,
+    "minutes": 136,
+    "director": "Emerald Fennell",
+    "actors": "Margot Robbie, Jacob Elordi, Hong Chau, Shazad Latif",
+    "genres": [
+      "Romance",
+      "Drame"
+    ]
+  },
+  "challengers-critique": {
+    "id": 937287,
+    "name": "Challengers",
+    "year": 2024,
+    "minutes": 132,
+    "director": "Luca Guadagnino",
+    "actors": "Zendaya, Mike Faist, Josh O'Connor, Darnell Appling",
+    "genres": [
+      "Drame",
+      "Romance"
+    ]
+  },
+  "le_tombeau_des_lucioles": {
+    "id": 12477,
+    "name": "Grave of the Fireflies",
+    "alias": "Le Tombeau des lucioles",
+    "year": 1988,
+    "minutes": 88,
+    "director": "Isao Takahata",
+    "actors": "Tsutomu Tatsumi, Ayano Shiraishi, Yoshiko Shinohara, Akemi Yamaguchi",
+    "genres": [
+      "Animation",
+      "Drame",
+      "Guerre"
+    ]
+  },
+  "Whiplash-critique": {
+    "id": 244786,
+    "name": "Whiplash",
+    "year": 2014,
+    "minutes": 106,
+    "director": "Damien Chazelle",
+    "actors": "Miles Teller, J.K. Simmons, Paul Reiser, Melissa Benoist",
+    "genres": [
+      "Drame",
+      "Musique",
+      "Thriller"
+    ]
+  },
+  "Thunderbolts-critique": {
+    "id": 986056,
+    "name": "Thunderbolts*",
+    "year": 2025,
+    "minutes": 127,
+    "director": "Jake Schreier",
+    "actors": "Florence Pugh, Sebastian Stan, Julia Louis-Dreyfus, Lewis Pullman",
+    "genres": [
+      "Action",
+      "Science-Fiction",
+      "Aventure"
+    ]
+  },
+  "sinners-critique": {
+    "id": 1233413,
+    "name": "Sinners",
+    "year": 2025,
+    "minutes": 138,
+    "director": "Ryan Coogler",
+    "actors": "Michael B. Jordan, Hailee Steinfeld, Miles Caton, Jack O'Connell",
+    "genres": [
+      "Horreur",
+      "Action",
+      "Thriller"
+    ]
+  },
+  "critique-robot-sauvage": {
+    "id": 1184918,
+    "name": "The Wild Robot",
+    "alias": "Le Robot sauvage",
+    "year": 2024,
+    "minutes": 102,
+    "director": "Chris Sanders",
+    "actors": "Lupita Nyong'o, Pedro Pascal, Kit Connor, Bill Nighy",
+    "genres": [
+      "Familial",
+      "Animation",
+      "Science-Fiction",
+      "Aventure"
+    ]
+  },
+  "critique-flow": {
+    "id": 823219,
+    "name": "Flow",
+    "year": 2024,
+    "minutes": 85,
+    "director": "Gints Zilbalodis",
+    "genres": [
+      "Aventure",
+      "Animation",
+      "Familial",
+      "Fantastique"
+    ]
+  },
+  "daredevil-born-again-les-deux-premiers-episodes": {
+    "alias": "Daredevil: Born Again (saison 1)"
+  },
+  "Captain-America-Brave-New-World-un-bon-film-mais-inutile-pour-l-univers-de-Marvel": {
+    "id": 822119,
+    "name": "Captain America: Brave New World",
+    "year": 2025,
+    "minutes": 119,
+    "director": "Julius Onah",
+    "actors": "Anthony Mackie, Harrison Ford, Danny Ramirez, שירה האס",
+    "genres": [
+      "Action",
+      "Thriller",
+      "Science-Fiction"
+    ]
+  },
+  "Critique-Friendly-neighorhood-spider-man": {
+    "alias": "Votre fidèle serviteur Spider-Man (saison 1)"
+  },
+  "Sonic-3-le-meilleur-de-sa-trilogie": {
+    "id": 939243,
+    "name": "Sonic the Hedgehog 3",
+    "alias": "Sonic 3",
+    "year": 2024,
+    "minutes": 100,
+    "director": "Jeff Fowler",
+    "actors": "Ben Schwartz, Jim Carrey, Keanu Reeves, Idris Elba",
+    "genres": [
+      "Action",
+      "Science-Fiction",
+      "Comédie",
+      "Familial"
+    ]
+  }
+}

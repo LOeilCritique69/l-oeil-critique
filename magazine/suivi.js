@@ -62,11 +62,11 @@ function live(){
  let cache;
  try{cache=JSON.parse(localStorage.getItem(cacheKey))}catch{}
  const cached=Array.isArray(cache?.data)?cache.data.filter(ok):[];
- if(cached.length&&Date.now()-cache.ts<300000)return Promise.resolve({data:cached});
+ if(Array.isArray(cache?.data)&&Date.now()>=cache.ts&&Date.now()-cache.ts<300000)return Promise.resolve({data:cached});
  livePromise=update().then(data=>{
    try{localStorage.setItem(cacheKey,JSON.stringify({ts:Date.now(),data}))}catch{}
    return {data};
- }).catch(()=>({data:cached,offline:true}));
+ }).catch(()=>({data:cached,offline:true})).finally(()=>{livePromise=null});
  return livePromise;
 }
 host.Suivi={labels,labelsPL,states,id,address,ok,assemble,fromBrief,request,base,live,normalize};

@@ -19,91 +19,86 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="css/chef_d_oeuvre.css" rel="stylesheet"/>
-<link href="css/reviews-hub.css" rel="stylesheet"/>
+<link href="/magazine/critiques.css" rel="stylesheet"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Critiques – L'Œil Critique", "description": "Critiques de films et de séries, avis sans complaisance et classements.", "url": "https://www.l-oeil-critique.com/l_oeil_critique/reviews.html", "isPartOf": {"@type": "WebSite", "name": "L'Œil Critique", "url": "https://www.l-oeil-critique.com/"}}</script>
 
 
 <link rel="stylesheet" href="/l_oeil_critique/css/ads.css">
 <script defer src="/l_oeil_critique/assets/js/ads.js"></script>
+<script defer src="/magazine/moteur.js"></script>
+<script defer src="/magazine/suivi.js"></script>
+<script defer src="/magazine/critiques.js"></script>
 </head>
 <body>
-<main>
-<h1 class="visually-hidden">Critiques</h1>
-<!-- HERO DUO : 1 film + 1 série en avant -->
-<section class="hero-duo">
-<div class="hero-duo__panel hero-duo__panel--film" style="background-image: url('assets/img/reviews/avengers-doomsday-2026.webp');">
-<div class="hero-duo__content">
-<span class="hero-duo__badge">Film</span>
-<h2 class="hero-duo__title">Avengers: Doomsday</h2>
-<p class="hero-duo__summary"><strong>Un bon moment malgré des défauts majeurs sur l'histoire, les personnages et la réalisation.</strong> Un film au cahier des charges énorme qui fait le ménage pour <em>Secret Wars</em>.</p>
-<a class="btn" href="articles/reviews/films/avengers-doomsday-critique.html">Lire la critique</a>
-</div>
-</div>
-<div class="hero-duo__panel hero-duo__panel--series" style="background-image: url('/l_oeil_critique/assets/img/optimized/daredevil-born-again-1741150309-1440.webp');">
-<div class="hero-duo__content">
-<span class="hero-duo__badge">Série</span>
-<h2 class="hero-duo__title">Daredevil: Born Again</h2>
-<p class="hero-duo__summary"><strong>Une montée en tension irréversible.</strong> Entre Bullseye, White Tiger et la chute de Fisk, la série atteint un niveau de noirceur rarement vu dans le MCU.</p>
-<a class="btn" href="articles/reviews/SERIES/Daredevil_born_again-critique.html">Lire la critique</a>
-</div>
-</div>
-</section>
-<!-- HUB NAVIGATION : Films / Séries / Tier Lists -->
-<section class="hub-nav container">
-<div class="hub-nav__intro">
-<h2 class="hub-nav__title">Explorer les critiques</h2>
-<p class="hub-nav__subtitle">Films, séries et classements par univers, tout est trié par catégorie.</p>
-</div>
-<div class="hub-nav__grid">
-<a class="hub-nav__card hub-nav__card--films" href="pages/critique-films.html">
-<div>
-<span class="hub-nav__eyebrow">Cinéma</span>
-<h3 class="hub-nav__card-title">Critiques Films</h3>
-</div>
-<span class="hub-nav__cta">Voir toutes les critiques <span class="arrow">→</span></span>
-</a>
-<a class="hub-nav__card hub-nav__card--series" href="pages/critique-series.html">
-<div>
-<span class="hub-nav__eyebrow">Séries</span>
-<h3 class="hub-nav__card-title">Critiques Séries</h3>
-</div>
-<span class="hub-nav__cta">Voir toutes les critiques <span class="arrow">→</span></span>
-</a>
-<a class="hub-nav__card hub-nav__card--games" href="pages/jeux-video.html">
-  <div>
-    <span class="hub-nav__eyebrow">Gaming</span>
-    <h3 class="hub-nav__card-title">Jeux Vidéo</h3>
+<main id="critiques-page">
+  <div class="rev-top">
+    <div><p class="rev-label">Cinéma &amp; séries</p><h1>Les critiques<span>.</span></h1></div>
+    <div class="rev-links"><a href="/l_oeil_critique/pages/jeux-video.html">Jeux vidéo</a><a href="/l_oeil_critique/pages/tier-lists.html">Tier lists</a><a href="/l_oeil_critique/movies/movies.html">Letterboxd ↗</a></div>
   </div>
-  <span class="hub-nav__cta">Voir mes avis et notes <span class="arrow">→</span></span>
-</a>
-<a class="hub-nav__card hub-nav__card--tierlist" href="pages/tier-lists.html">
-<div>
-<span class="hub-nav__eyebrow">Classements</span>
-<h3 class="hub-nav__card-title">Tier Lists</h3>
-</div>
-<span class="hub-nav__cta">Voir les tier lists <span class="arrow">→</span></span>
-</a>
-</div>
-</section>
-<section class="reviews-list" id="reviews">
-<div class="reviews-unified-block container">
-<div class="reviews-unified-content">
-<h2 class="reviews-unified-title">Reviews &amp; suivi de visionnage</h2>
-<div class="reviews-unified-text">
-<p>Ici, pas de format imposé ni de contrainte éditoriale stricte. J'écris uniquement quand une œuvre me marque vraiment, qu'elle soit récente ou ancienne.</p>
-<p>Certaines critiques sont courtes, presque brutes : elles reflètent un ressenti immédiat, sans chercher à sur-analyser.</p>
-<p>En parallèle, une page dédiée rassemble tous les films que je regarde, avec leurs notes issues de Letterboxd. Aucun avis détaillé, uniquement le suivi de visionnage.</p>
-<p>Le tout évolue dans le temps : mes avis comme mon regard changent, et les pages sont régulièrement mises à jour.</p>
-</div>
-<a aria-label="Accéder à la page des films Letterboxd" class="reviews-unified-cta" href="/l_oeil_critique/movies/movies.html">
-<img alt="Accès films Letterboxd" class="reviews-unified-icon" src="assets/img/reviews/letterboxd-mac-icon.png"/>
-</a>
-<div class="reviews-unified-brand">L'ŒIL CRITIQUE</div>
-</div>
-</div>
-</section>
+  <div id="revTools" hidden>
+    <div class="rev-row">
+      <div class="rev-types" role="group" aria-label="Type de critique">
+        <button type="button" data-type="" aria-pressed="true">Tout</button>
+        <button type="button" data-type="film" aria-pressed="false">Films</button>
+        <button type="button" data-type="serie" aria-pressed="false">Séries</button>
+      </div>
+      <label class="rev-hide"><input id="revHide" type="checkbox"> Masquer les notes</label>
+    </div>
+    <div class="rev-fields">
+      <div class="rev-search">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="revQ" type="search" maxlength="90" autocomplete="off" aria-label="Rechercher par titre, réalisation ou distribution" placeholder="Titre, réalisateur, acteur…">
+      </div>
+      <select id="revGenre" aria-label="Genre du film"><option value="">Tous les genres</option></select>
+      <select id="revLength" aria-label="Durée du film"><option value="">Toutes les durées</option><option value="90">1 h 30 maximum</option><option value="120">2 h maximum</option><option value="long">Plus de 2 h</option></select>
+      <select id="revOrder" aria-label="Trier les critiques"><option value="">Plus récentes</option><option value="note">Meilleures notes</option><option value="titre">Titre de A à Z</option><option value="court">Films les plus courts</option></select>
+    </div>
+    <div class="rev-row rev-status">
+      <div><span id="revCount" role="status"></span> <button type="button" id="revClear" hidden>Effacer les filtres</button></div>
+      <button type="button" id="revShare">Copier le lien ↗</button>
+    </div>
+    <div id="revFeedback" role="status"></div>
+  </div>
+  <section id="revGrid" aria-label="Critiques publiées" aria-busy="true">
+    <p>Retrouvez les critiques par rubrique ou en liste simple.</p>
+  </section>
+  <button id="revMore" type="button" hidden>Afficher la suite</button>
+  <nav class="rev-bottom" aria-label="Rubriques des critiques"><a href="/l_oeil_critique/pages/critique-films.html">Critiques de films →</a><a href="/l_oeil_critique/pages/critique-series.html">Critiques de séries →</a><a href="/series/">Suivi des séries →</a></nav>
+  <details id="revFallback"><summary>Accéder aux critiques en liste simple</summary><ul>
+    <li><a href="/l_oeil_critique/articles/reviews/films/avengers-doomsday-critique.html">Avengers: Doomsday – Un cahier des charges trop énorme</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/spiderman-brand-new-day-critique.html">Spider-Man: Brand New Day – Le film du peuple</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/odyssey-critique.html">L&#x27;Odyssée – Nolan livre son épopée la plus grande, freinée par une fin trop pressée</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/Evil-Dead-Burn-critique.html">Evil Dead Burn – Le meilleur des trois, mais toujours prisonnier du moule</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/Disclosure-Day-critique.html">Disclosure Day – Spielberg dépassé par son propre sujet</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/supergirl-critique.html">Supergirl – Une bonne base héroïque, mais une normalité</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/de-gaulle-resistance-critique.html">De Gaulle : Résistance – Une fresque plus qu’un biopic</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/obsession-critique.html">Obsession – Simple, efficace, et ça marque</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/michael-critique.html">Michael – Le roi sans ses ombres</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/spirited_away-critique.html">Le Voyage de Chihiro – Mea culpa envers Ghibli</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/SERIES/Daredevil_born_again-critique.html">Daredevil: Born Again Saison 2 – Le Diable face au Maire</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/SERIES/invinciblesaison4-critique.html">Invincible Saison 4</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/SERIES/Agent-Of-Shield-critique.html">Agents of S.H.I.E.L.D. – Plus que des héros, une famille</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/man-of-steel-critique.html">Man of Steel – L&#x27;aura et l&#x27;acier</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/good-will-hunting.html">Good Will Hunting – La libération par l&#x27;émotion</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/Wuthering-Heights-critique.html">&quot;Wuthering Heights&quot; – La fureur des sentiments</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/challengers-critique.html">Challengers – Le match se joue hors du court</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/le_tombeau_des_lucioles.html">Grave of the Fireflies – Une lettre d&#x27;excuse au Studio Ghibli</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/Whiplash-critique.html">Whiplash ,  L’obsession comme art du sacrifice</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/Thunderbolts-critique.html">Thunderbolts</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/sinners-critique.html">Sinners, un thriller surnaturel qui captive et surprend</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/critique-robot-sauvage.html">Robot Sauvage, l&#x27;âme d&#x27;une machine</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/critique-flow.html">Flow (2024)</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/SERIES/daredevil-born-again-les-deux-premiers-episodes.html">Daredevil: Born Again - Épisodes 1 et 2</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/Captain-America-Brave-New-World-un-bon-film-mais-inutile-pour-l-univers-de-Marvel.html">Captain America: Brave New World, un pas vers Secret Wars, mais un faux départ ?</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/SERIES/Critique-Friendly-neighorhood-spider-man.html">Friendly Neighborhood Spider-Man</a></li>
+    <li><a href="/l_oeil_critique/articles/reviews/films/Sonic-3-le-meilleur-de-sa-trilogie.html">Sonic 3</a></li>
+  </ul></details>
+  <dialog id="revDialog" aria-labelledby="revFilm">
+    <div><strong id="revFilm"></strong><button type="button" aria-label="Fermer la bande-annonce">✕</button></div>
+    <iframe title="Bande-annonce" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <a target="_blank" rel="noopener noreferrer">Ouvrir la vidéo ↗</a>
+  </dialog>
 </main>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/header.js"></script>
-</body>
-</html>
+</body></html>

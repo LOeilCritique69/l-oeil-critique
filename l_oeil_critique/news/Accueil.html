@@ -158,7 +158,38 @@
 
 #rv-sync{font:12px/1.5 system-ui;color:var(--fog);margin:8px 0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#rv-sync button{color:var(--gold);border:1px solid var(--hair);border-radius:5px;padding:6px 12px;cursor:pointer}.rv-skeleton{min-height:180px;border-radius:8px;background:linear-gradient(100deg,#202024 20%,#303035 50%,#202024 80%);background-size:200% 100%;animation:rvpulse 1.6s infinite}.rv-skeleton:first-child{min-height:300px;grid-column:1/-1}@keyframes rvpulse{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.rv-skeleton{animation:none}}.rv-grid{gap:26px 22px}.rv-grid .rv-copy{padding-top:15px}#rv-filters button{min-height:48px}
 </style>
-<style>.rv-lead,.rv-short{scroll-margin-top:155px}.rv-short:target,.rv-lead:target{outline:2px solid #e4bd70;outline-offset:4px}.rv-copy .oc-correction{border-left:2px solid #e4bd70;padding-left:12px}</style></head>
+<style>.rv-lead,.rv-short{scroll-margin-top:155px}.rv-short:target,.rv-lead:target{outline:2px solid #e4bd70;outline-offset:4px}.rv-copy .oc-correction{border-left:2px solid #e4bd70;padding-left:12px}</style>
+<style>
+#rv-reading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+#rv-reading[hidden]{display:none}
+#revue .rv-tools{margin-bottom:14px}
+#rv-reading div{display:flex;background:#1a1a1d;border:1px solid var(--hair);border-radius:7px;padding:3px}
+#rv-reading button{font:500 14px var(--font-body);padding:9px 14px;min-height:38px;color:var(--fog);border-radius:4px}
+#rv-reading button[aria-pressed=true]{background:var(--gold);color:#171510}
+#rv-reading label{font:14px/1.5 var(--font-body);color:var(--fog);cursor:pointer}
+#rv-reading input{accent-color:var(--gold);vertical-align:middle;width:16px;height:16px;margin-right:5px}
+.rv-quick{border-top:1px solid var(--hair)}
+.rv-quick details{padding:0;border-bottom:1px solid var(--hair)}
+.rv-quick summary{list-style:none;display:grid;grid-template-columns:155px 1fr 30px;align-items:center;gap:16px;cursor:pointer;padding:20px 0}
+.rv-quick summary::-webkit-details-marker{display:none}
+.rv-quick summary>span{display:block;font:500 11px/1.5 var(--font-mono);color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.rv-quick summary time{display:block;color:var(--fog);font-size:11px;text-transform:none;letter-spacing:0}
+.rv-quick summary strong{font:500 clamp(20px,2vw,26px)/1.22 var(--serif);letter-spacing:-.02em}
+.rv-quick summary:after{content:'+';color:var(--gold);font:23px var(--font-body);text-align:center}
+.rv-quick summary:hover strong,.rv-quick details[open] summary strong{color:var(--gold)}
+.rv-quick details[open] summary:after{content:'−'}
+.rv-quick .rv-copy{margin:0 34px 22px 171px;max-width:76ch}
+.rv-quick .rv-copy p{font-size:16px;line-height:1.65}
+#revue .rv-copy button.rv-copylink{font:500 13px var(--font-body);padding:6px 0;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.rv-refs input{min-width:0;width:100%;background:#1b1b1d;color:white;padding:8px;border:1px solid var(--hair)}
+@media(max-width:650px){.rv-quick summary{grid-template-columns:1fr 28px;gap:6px}.rv-quick summary>span{grid-column:1/-1}.rv-quick summary time{display:inline;margin-left:10px}.rv-quick .rv-copy{margin:0 0 22px}#rv-reading label{margin:8px 0}#rv-reading{gap:5px}}
+
+#revue #rv-filters{flex-wrap:wrap;overflow:visible;gap:0;min-width:0}
+#revue #rv-filters button{margin:0 20px 0 0;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#revue #rv-filters button:last-child{margin-right:0}
+#rv-sync button{margin-left:8px}
+@media(max-width:650px){#revue #rv-filters{padding:5px 0}#revue #rv-filters button{min-height:40px;margin-right:13px;font-size:13px}}
+</style></head>
 <body>
 <main id="revue">
  <div class="rv-top">
@@ -175,7 +206,11 @@
   <label class="rv-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
    <input type="search" id="rv-q" placeholder="Rechercher dans l’édition" aria-label="Rechercher dans l’édition"></label>
  </div>
- <div class="rv-notice" id="rv-message">
+ <div id="rv-reading" hidden>
+  <div role="group" aria-label="Affichage des actualités"><button type="button" id="rv-normal" aria-pressed="true">Magazine</button><button type="button" id="rv-fast" aria-pressed="false">Lecture rapide</button></div>
+  <label><input id="rv-confirm" type="checkbox"> Au moins deux sites sources</label>
+ </div>
+ <div class="rv-notice"  id="rv-message">
   <div><p role="status" id="rv-status">Chargement de la sélection…</p>
   <button id="rv-retry" hidden>Réessayer</button></div>
  </div>
@@ -385,31 +420,63 @@ function enrich(id,week,count){
   }).catch(()=>{});
  }
 }
+const reading=$('#rv-reading'),multi=$('#rv-confirm');
+let fast=false;
+try{fast=localStorage.getItem('oc-reading')==='compact'&&!location.hash.includes('breve-')}catch{}
+function mode(value){
+ fast=value;
+ try{localStorage.setItem('oc-reading',fast?'compact':'magazine')}catch{}
+ draw();
+}
+$('#rv-normal').onclick=()=>mode(false);
+$('#rv-fast').onclick=()=>mode(true);
+multi.onchange=draw;
+const sites=x=>new Set(x.sources.map(s=>new URL(s.url).hostname.replace(/^www\./,''))).size;
 function card(parent,x,i,lead){
+ if(fast){
+  const el=add(parent,'details','');el.id=OC.briefId(x);
+  const summary=add(el,'summary',''),rub=add(summary,'span','',x.categorie);
+  if(date(x.datePub))add(rub,'time','',date(x.datePub)).dateTime=x.datePub;
+  add(summary,'strong','',x.titre);
+  copy(el,x,lead);return;
+ }
  const art=add(parent,'article',lead?'rv-lead':'rv-short'),fig=add(art,'figure','rv-visual');
  art.id=window.OC.briefId(x);
  visual(fig,x,i);if(lead)add(fig,'span','rv-mark','À la une');
+ copy(art,x,lead);
+}
+function copy(art,x,lead){
  const body=add(art,'div','rv-copy'),meta=add(body,'div','rv-meta');
  add(meta,'span','',x.categorie);
  if(date(x.datePub)){const t=add(meta,'time','','Source du '+date(x.datePub));t.dateTime=x.datePub}
- add(meta,'em','',x.info==='Rumeur'?'Rumeur':x.info==='Plusieurs médias'&&x.sources.length>1?'Plusieurs médias':'Information rapportée');
+ add(meta,'em','',x.info==='Rumeur'?'Rumeur':x.info==='Plusieurs médias'&&sites(x)>1?'Plusieurs médias':'Information rapportée');
  const extra=editorial[x.url]||x;
  if(window.OC.iso(extra.dateFait))add(meta,'span','','Événement du '+date(extra.dateFait));
- add(body,lead?'h2':'h3','',x.titre);add(body,'p','',x.resume);
+ if(!fast)add(body,lead?'h2':'h3','',x.titre);add(body,'p','',x.resume);
  if(typeof extra.correction==='string'&&extra.correction.trim())add(body,'p','oc-correction','Rectificatif · '+extra.correction);
  const refs=add(body,'div','rv-refs');add(refs,'small','',x.sources.length>1?'Sources':'Source');
  for(const s of x.sources){const link=add(refs,'a','',s.nom+' ↗');link.href=s.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',s.nom+' (nouvel onglet)')}
- const permalink=add(refs,'a','','Lien permanent');permalink.href=window.OC.briefURL(x);
+ const permalink=add(refs,'button','rv-copylink','Copier le lien');permalink.type='button';
+ permalink.onclick=async()=>{
+  const link=new URL(OC.briefURL(x),location.origin).href;
+  try{await navigator.clipboard.writeText(link);permalink.textContent='Lien copié';setTimeout(()=>permalink.textContent='Copier le lien',3000)}
+  catch{let input=refs.querySelector('input');if(!input){input=add(refs,'input','');input.readOnly=true;input.setAttribute('aria-label','Lien de la brève à copier')}input.value=link;input.select()}
+ };
  window.ocHistorique?.(body,x,extra,editorial);
  if(extra.serie&&/^[a-z0-9-]+$/.test(extra.serie))add(refs,'a','','Suivre la série →').href='/series/?serie='+extra.serie;
  else if(/série/i.test(x.categorie))add(refs,'a','','Observatoire des séries →').href='/series/';
 }
 function draw(){
  const q=normal(query.value);
- const found=list.filter(x=>(!category||x.categorie===category)&&normal([x.titre,x.resume,x.categorie,...x.sources.map(s=>s.nom)].join(' ')).includes(q));
+ $('#rv-normal').setAttribute('aria-pressed',String(!fast));$('#rv-fast').setAttribute('aria-pressed',String(fast));
+ const found=list.filter(x=>(!multi.checked||sites(x)>1)&&(!category||x.categorie===category)&&normal([x.titre,x.resume,x.categorie,...x.sources.map(s=>s.nom)].join(' ')).includes(q));
  clearStories();
- if(!found.length){notice('Aucune brève ne correspond à ces critères.','Effacer les filtres',()=>{query.value='';choose('');query.focus()});return}
+ if(!found.length){notice('Aucune brève ne correspond à ces critères.','Effacer les filtres',()=>{query.value='';multi.checked=false;choose('');query.focus()});return}
  notice('');
+ if(fast){
+  const container=add(stories,'div','rv-quick');
+  found.forEach((x,i)=>card(container,x,i,false));return;
+ }
  const lead=!category&&!q;
  if(lead)card(stories,found[0],0,true);
  const rest=found.slice(lead?1:0);
@@ -424,8 +491,8 @@ function choose(c){
 }
 function parse(x,week){
  if(!x||x.semaine!==week||typeof x.titre!=='string'||typeof x.resume!=='string'||!x.titre.trim()||!x.resume.trim()||(x.statut&&x.statut!=='Publié'))return null;
- const links=Array.isArray(x.sources)?x.sources:[{nom:x.source,url:x.url}];
- const sources=links.filter(s=>s&&typeof s.nom==='string'&&s.nom.trim()&&safe(s.url)).slice(0,4);
+ const links=[{nom:x.source,url:x.url},...(Array.isArray(x.sources)?x.sources:[])],seen=new Set();
+ const sources=links.filter(s=>s&&typeof s.nom==='string'&&s.nom.trim()&&safe(s.url)&&!seen.has(safe(s.url))&&seen.add(safe(s.url))).slice(0,4);
  if(!sources.length)return null;
  return {...x,categorie:String(x.categorie||'Cinéma'),sources};
 }
@@ -447,15 +514,15 @@ const CACHE='oc-news-v3:', memory=new Map(), TTL=5*60*1000, MAXAGE=24*60*60*1000
 function readCache(key){try{const v=memory.get(key)||JSON.parse(localStorage.getItem(CACHE+key)||'null');return v&&Date.now()-v.time<MAXAGE&&Array.isArray(v.items)&&Array.isArray(v.dates)?v:null}catch{return null}}
 function saveCache(key,v){memory.set(key,v);try{localStorage.setItem(CACHE+key,JSON.stringify(v));const keys=Object.keys(localStorage).filter(k=>k.startsWith(CACHE));if(keys.length>16){keys.sort((a,b)=>(JSON.parse(localStorage.getItem(a))?.time||0)-(JSON.parse(localStorage.getItem(b))?.time||0));keys.slice(0,keys.length-16).forEach(k=>localStorage.removeItem(k))}}catch{}}
 function sync(text){$('#rv-sync').hidden=false;$('#rv-sync-text').textContent=text}
-function stamp(t){return new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}
+function stamp(t){return new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'})}
 function display(v,reset){
  const ids=new Set();list=v.items.map(x=>parse(x,v.current)).filter(x=>{if(!x)return false;const k=normal(x.titre),id=window.OC.briefId(x);if(ids.has(k)||ids.has(id))return false;ids.add(k);ids.add(id);return true});
  weeks=v.dates;edition=v.current;select.replaceChildren(...weeks.map(s=>new Option(date(s),s)));controls();
  $('#rv-period').hidden=!edition||!list.length;
- if(edition&&list.length){const start=new Date(edition+'T12:00Z');start.setUTCDate(start.getUTCDate()-7);$('#rv-period').textContent='Du '+french.format(start)+' au '+date(edition)+' à 0 h · '+list.length+' brève(s)';}
- tools.hidden=!list.length;
+ if(edition&&list.length){const start=new Date(edition+'T12:00Z');start.setUTCDate(start.getUTCDate()-7);$('#rv-period').textContent='Du '+french.format(start)+' au '+date(edition)+' à 0 h · '+list.length+' brève'+(list.length>1?'s':'');}
+ reading.hidden=tools.hidden=!list.length;
  if(!list.length){clearStories();notice('La prochaine sélection est en préparation.','Voir les archives',()=>$('.rv-archives').scrollIntoView({block:'center'}));return}
- if(reset){query.value='';category=''}
+ if(reset){query.value='';category='';multi.checked=false}
  filters.replaceChildren();const cats=[...new Set(list.map(x=>x.categorie))].sort((a,b)=>a.localeCompare(b,'fr'));
  if(!cats.includes(category))category='';
  for(const name of ['',...cats]){const n=name?list.filter(x=>x.categorie===name).length:list.length;const b=add(filters,'button','',(name||'Tout')+' · '+n);b.value=name;b.onclick=()=>choose(name)}
@@ -469,7 +536,7 @@ async function load(week='',force=false){
  stories.setAttribute('aria-busy','true');
  try{
  if(cached){display(cached,edition!==cached.current);shown=true;sync('Dernière vérification : '+stamp(cached.time));enrich(id,cached.current,cached.items.length);if(!force&&Date.now()-cached.time<TTL)return;}
- else{clearStories();tools.hidden=true;notice('');const grid=add(stories,'div','rv-grid');for(let i=0;i<4;i++)add(grid,'div','rv-skeleton').setAttribute('aria-hidden','true');}
+ else{clearStories();reading.hidden=tools.hidden=true;notice('');const grid=add(stories,'div','rv-grid');for(let i=0;i<4;i++)add(grid,'div','rv-skeleton').setAttribute('aria-hidden','true');}
  sync(shown?'Actualisation en arrière-plan…':'Chargement de l’édition…');
  const data=await get(week,1,task.signal);if(id!==request)return;
  const dates=[...new Set(data.semaines.filter(valid))].sort().reverse();if(week&&!dates.includes(week)&&dates.length)return load('',true);

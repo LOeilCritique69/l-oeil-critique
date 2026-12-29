@@ -114,14 +114,14 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     </header>
 
-    <dialog class="search-overlay" id="searchOverlay" aria-label="Recherche">
+    <dialog class="search-overlay" id="searchOverlay" aria-label="Recherche sur le magazine">
       <div class="search-overlay__backdrop" id="searchBackdrop"></div>
       <div class="search-overlay__panel">
         <div class="search-overlay__field">
           <span class="search-overlay__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </span>
-          <input type="text" id="search-input" placeholder="Rechercher un titre…" role="combobox" aria-label="Rechercher sur le site" aria-expanded="false" autocomplete="off" aria-autocomplete="list" aria-controls="search-results-container">
+          <input type="text" id="search-input" maxlength="100" placeholder="Titre, acteur, réalisateur…" role="combobox" aria-label="Rechercher sur le site" aria-expanded="false" autocomplete="off" aria-autocomplete="list" aria-controls="search-results-container">
           <button type="button" class="search-overlay__close" id="searchCloseBtn" aria-label="Fermer la recherche">✕</button>
         </div>
         <div class="search-filters">
@@ -165,6 +165,15 @@ document.addEventListener("DOMContentLoaded", () => {
   `;
 
   document.body.insertAdjacentHTML("afterbegin", headerHTML);
+  const design=document.createElement('link');
+  design.rel='stylesheet';design.href='/magazine/navigation.css';document.head.append(design);
+  const main=document.querySelector('main:not([hidden])');
+  if(main){
+    const jump=document.createElement('button');jump.className='oc-skip';jump.type='button';
+    jump.textContent='Aller au contenu';
+    jump.onclick=()=>{main.setAttribute('tabindex','-1');main.focus({preventScroll:true});main.scrollIntoView({block:'start'})};
+    document.body.prepend(jump);
+  }
 
   // =========================
   // FOOTER — refonte "obturateur final"
@@ -272,12 +281,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateClock() {
     if (!headerClock) return;
     const now = new Date();
-    const formatted = now.toLocaleDateString("fr-FR", {
+    const formatted = now.toLocaleDateString("fr-FR", {timeZone:"Europe/Paris",
       weekday: "long",
       day: "numeric",
       month: "long",
     });
-    const time = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const time = now.toLocaleTimeString("fr-FR", { timeZone:"Europe/Paris",hour: "2-digit", minute: "2-digit" });
     headerClock.textContent = `${formatted} — ${time}`;
   }
 
@@ -502,6 +511,36 @@ document.addEventListener("DOMContentLoaded", () => {
     return { ...article, category, categoryName, ratingValue: rating, terms };
   }
 
+  let credits={},pendingGroups=false,partialGroups=false;
+  function withCredits(a){
+    const details=a.type==='Review'?credits[a.url.split('/').pop().replace(/\.html$/,'')]:null;
+    const title=OC.articleTitle(a.title);
+    const record=OC.searchable({...a,title,aliases:[a.categoryName,details?.director,details?.actors,details?.name,details?.alias,...(details?.genres||[])]});
+    record._name=OC.norm(title.split(/ [–—] /)[0]);
+    return record;
+  }
+  function guides(){
+    const items=[
+      ['Les critiques',BASE+'reviews.html','Films et séries'],
+      ['Le calendrier',BASE+'pages/calendrier.html','Dates de sortie'],
+      ['La sélection du samedi',BASE+'news/Accueil.html','Actualités'],
+      ['L’observatoire des séries','/series/','Renouvellements et annulations']
+    ];
+    searchInput.setAttribute('aria-expanded','true');
+    resultsContainer.innerHTML=items.map(([t,url,d],i)=>'<a class="search-link oc-shortcut" role="option" aria-selected="false" tabindex="-1" id="search-option-'+i+'" href="'+escapeHTML(url)+'"><div class="search-item"><span class="oc-order">0'+(i+1)+'</span><div class="search-text"><span class="search-title">'+t+'</span><span class="search-meta">'+d+'</span></div><span class="oc-go" aria-hidden="true">↗</span></div></a>').join('');
+  }
+  function refreshGroups(){
+    if(!searchOverlayOpen)return;
+    if(!searchInput.value.trim()&&!categoryFilter.value&&!ratingFilter.value&&resultsContainer.querySelector('.oc-shortcut'))return;
+    const prior=resultsContainer.querySelector('.is-selected')?.getAttribute('href');
+    const y=resultsContainer.scrollTop;
+    renderSearchResults(searchInput.value.trim());
+    resultsContainer.scrollTop=y;
+    if(prior){
+      activeSearchIndex=Array.from(resultsContainer.querySelectorAll('.search-link')).findIndex(a=>a.getAttribute('href')===prior);
+      if(activeSearchIndex>=0)updateActiveSearchResult();
+    }
+  }
   let indexStatus = "idle", union = [], cap = 40, batch = "", loading;
   const script3 = src => new Promise((ok,fail)=>{
     const el = document.createElement('script');
@@ -509,6 +548,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   function open3(){
     if(loading)return;
+    pendingGroups=true;partialGroups=false;
     loading=(async()=>{
       if(!window.OC)await script3('moteur');
       if(!window.Suivi)await script3('suivi');
@@ -516,31 +556,36 @@ document.addEventListener("DOMContentLoaded", () => {
       const make=(title,type,categoryName,url,image,aliases=[])=>C.searchable({title,type,category:type,categoryName,url,image:C.safe(image),aliases,ratingValue:null});
       function display(k,entries){
         groups[k]=entries;union=Object.values(groups).flat();
-        if(searchOverlayOpen)renderSearchResults(searchInput.value.trim());
+        refreshGroups();
       }
       const series=rows=>display('series',S.assemble(rows).map(x=>make(x.titre,'SeriesV3',S.labels[x.statut]+' · '+x.plateforme,S.address(x),'',[x.plateforme,S.labels[x.statut],...(x.alias||[])])));
-      const seed=await S.base();series(seed);
+      articlesIndex=articlesIndex.map(withCredits);
+      const seed=S.base(),today=C.today();
       const tasks=[
-       S.live().then(d=>series(seed.concat(d.data))),
+       seed.then(async rows=>{series(rows);const d=await S.live();series(rows.concat(d.data));if(d.offline)partialGroups=true}),
+       S.request('/magazine/films-critiques.json').then(data=>{credits=data;articlesIndex=articlesIndex.map(withCredits);refreshGroups()}),
        S.request(C.base+'bande_annonces.json').then(d=>display('videos',d.items.map(x=>make(x.title,'VideoV3','Bande-annonce',C.base+'bande-annonces.html?q='+encodeURIComponent(x.title),x.thumb,x.aliases||[])))),
-       (window.ocProgramme?Promise.resolve({items:window.ocProgramme}):S.request(C.api+'?format=json')).then(d=>display('dates',C.attachCalendar([],d.items).map(w=>make(w.title,'SortiesV3','Calendrier',C.base+'pages/calendrier.html?view=agenda&period=TOUS&q='+encodeURIComponent(w.title),w.image,w.dates.map(a=>a.platform))))),
-       S.request(C.api+'?type=actus&semaine=derniere&page=1').then(d=>display('news',d.items.filter(C.validNews).map(x=>make(x.titre,'NewsV3','Brève · '+C.stamp(x.semaine),C.briefURL(x),x.affiche))))
+       (window.ocProgramme?Promise.resolve({items:window.ocProgramme}):S.request(C.api+'?format=json')).then(d=>display('dates',C.attachCalendar([],d.items.filter(x=>C.dateValide(x)&&!x.date_conflict)).map(w=>{
+        const dates=w.dates.map(a=>a.date).sort(),next=dates.find(d=>d>=today)||dates[dates.length-1];
+        return make(w.title,'SortiesV3','Sortie · '+C.stamp(next),C.base+'pages/calendrier.html?view=agenda&period=TOUS&q='+encodeURIComponent(w.title),w.image,w.dates.map(a=>a.platform))}))),
+       S.request(C.api+'?type=actus&semaine=derniere&page=1').then(d=>display('news',d.items.filter(C.validNews).map(x=>make(x.titre,'NewsV3','Brève · '+C.stamp(x.datePub||x.semaine),C.briefURL(x),x.image||x.affiche,[x.source,x.categorie]))))
       ];
       const last=await Promise.allSettled(tasks);
-      if(last.some(x=>x.status==='rejected'))loading=null;
-    })().catch(()=>{loading=null});
+      if(last.some(x=>x.status==='rejected'))partialGroups=true;
+    })().catch(()=>{partialGroups=true}).finally(()=>{pendingGroups=false;if(partialGroups)loading=null;refreshGroups()});
   }
   async function loadSearchIndex() {
     indexStatus = "loading";
     try {
-      const response = await fetch(`${BASE}assets/data/articles_index.json`, {
+      const response = window.ocArticles?null:await fetch(`${BASE}assets/data/articles_index.json`, {
         cache: "no-cache",
         signal: AbortSignal.timeout?.(10000),
       });
-      if (!response.ok) throw new Error("Index indisponible");
-      const data = await response.json();
+      if (response&&!response.ok) throw new Error("Index indisponible");
+      const data = response ? await response.json() : await window.ocArticles;
       if (!Array.isArray(data) || !data.length) throw new Error("Index invalide");
-      articlesIndex = data.map(searchEntry);
+      articlesIndex = data.filter(x=>x&&typeof x.title==='string'&&typeof x.url==='string'&&/^(?:\/(?!\/)|https:\/\/|\.\.?\/)/.test(x.url)).map(searchEntry);
+      if(window.OC)articlesIndex=articlesIndex.map(withCredits);
       const scores = new Set(articlesIndex.map(a => a.ratingValue).filter(n => n !== null));
       ratingFilter.length = 1;
       for (const n of [...scores].sort((a, b) => a - b)) {
@@ -551,9 +596,8 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {
       indexStatus = "error";
     }
-    if (searchOverlayOpen) renderSearchResults(searchInput.value.trim());
+    refreshGroups();
   }
-  loadSearchIndex();
 
   function getImageSrc(img) {
     if (!img) return null;
@@ -617,6 +661,7 @@ document.addEventListener("DOMContentLoaded", () => {
     resultsContainer.scrollTop = 0;
     searchCount.parentElement.hidden = true;
 
+    if(!query&&!categoryFilter.value&&!ratingFilter.value){batch='';guides();return}
     if (indexStatus !== "ready" && !union.length) {
       const status = document.createElement("div");
       status.className = "search-empty";
@@ -630,11 +675,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const category = categoryFilter.value;
     const minScore = ratingFilter.value === "" ? null : Number(ratingFilter.value);
-    if (!query && !category && minScore === null) {
-      resultsContainer.innerHTML = '<div class="search-empty">Saisis un titre ou choisis un filtre.</div>';
-      return;
-    }
-
     const term=normalizeText(query).replace(/\s+/g,"");
     const k=JSON.stringify([query,category,minScore]);
     if(batch!==k){batch=k;cap=40}
@@ -647,10 +687,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const score=!term?1:C?C.score(query,a._terms?a:C.searchable({...a,aliases:[a.categoryName]})):a.terms?.some(t=>t.includes(term))?1:0;
       if(score)scores.push([term==='tierlist'&&a.type==='Tier list'?120:score,a]);
     }
-    const filtered=scores.sort((a,b)=>b[0]-a[0]).slice(0,cap).map(x=>x[1]);
+    const seen=new Set();
+    const ranked=scores.sort((a,b)=>b[0]-a[0]||Number(b[1].type==='Review')-Number(a[1].type==='Review'))
+      .map(x=>x[1]).filter(x=>{if(seen.has(x.url))return false;seen.add(x.url);return true});
+    const filtered=ranked.slice(0,cap);
+    const waiting=pendingGroups||indexStatus==='loading';
+    let masked=false;try{masked=localStorage.getItem('oc-critiques-notes')==='non'}catch{}
     searchCount.parentElement.hidden = false;
-    searchCount.textContent = scores.length+' résultat'+(scores.length>1?'s':'');
+    searchCount.textContent = ranked.length+' résultat'+(ranked.length>1?'s':'')+(waiting?' · recherche en cours…':partialGroups||indexStatus==='error'?' · résultats partiels':'');
     if (!filtered.length) {
+      if(waiting){resultsContainer.innerHTML='<div class="search-empty">Consultation des rubriques…</div>';return}
       resultsContainer.innerHTML = '<div class="search-empty">Aucun résultat. Essaie un autre titre ou modifie les filtres.</div>';
       return;
     }
@@ -666,7 +712,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="search-thumb">${imgSrc ? `<img loading="lazy" decoding="async" src="${escapeHTML(imgSrc)}" alt=""${a.type === "Tier list" && a.posterTitle ? ` data-tier-poster="${idx}"` : ""}>` : ""}</div>
               <div class="search-text">
                 <div class="search-title">${escapeHTML(a.title || "Sans titre")}</div>
-                <div class="search-meta">${escapeHTML(a.categoryName || "")}${a.rating ? ` · ${escapeHTML(a.rating)}` : ""}</div>
+                <div class="search-meta">${escapeHTML(a.categoryName || "")}${a.rating&&!masked ? ` · ${escapeHTML(a.rating)}` : ""}</div>
               </div>
             </div>
           </a>
@@ -684,7 +730,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     handleBrokenImages(resultsContainer);
-    if(scores.length>cap){
+    if(ranked.length>cap){
       const more=document.createElement('button');more.type='button';more.textContent='Afficher la suite';
       more.style.cssText="margin:12px;padding:12px;color:var(--brass)";
       more.onclick=()=>{const old=cap;cap+=40;renderSearchResults(query);resultsContainer.querySelectorAll('.search-link')[old]?.focus()};
@@ -694,10 +740,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function openSearch() {
     if (!searchOverlay) return;
+    if(nav?.classList.contains('mobile-open'))headerActions.querySelector('.burger-menu')?.click();
     if (notifPanelOpen) closePanel();
     searchOverlayOpen = true;
     open3();
-    if (indexStatus === "error") loadSearchIndex();
+    if (indexStatus === "error"||indexStatus==="idle") loadSearchIndex();
     searchOverlay.classList.add("open");
     searchOverlay.showModal();
     searchOpenBtn?.setAttribute("aria-expanded", "true");
@@ -722,6 +769,7 @@ document.addEventListener("DOMContentLoaded", () => {
       searchOverlayOpen ? closeSearch() : openSearch();
     });
 
+    resultsContainer.addEventListener('click',ev=>{if(ev.target.closest('.search-link'))closeSearch()});
     searchCloseBtn?.addEventListener("click", closeSearch);
     searchBackdrop?.addEventListener("click", closeSearch);
     searchOverlay.addEventListener("cancel", (event) => {
@@ -759,9 +807,9 @@ document.addEventListener("DOMContentLoaded", () => {
           ? items.length - 1
           : (activeSearchIndex - 1 + items.length) % items.length;
         updateActiveSearchResult();
-      } else if (e.key === "Enter" && activeSearchIndex >= 0 && items[activeSearchIndex]) {
+      } else if (e.key === "Enter" && !e.isComposing && (activeSearchIndex>=0||searchInput.value.trim())) {
         e.preventDefault();
-        items[activeSearchIndex].click();
+        items[Math.max(activeSearchIndex,0)].click();
       }
     });
 
@@ -828,6 +876,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.style.paddingRight = `${sbWidth}px`;
       headerEl.style.paddingRight = `${sbWidth}px`;
       headerEl.classList.add("menu-open");
+      requestAnimationFrame(()=>{if(nav.classList.contains('mobile-open'))(nav.querySelector('a.active')||nav.querySelector('a'))?.focus()});
     }
 
     function closeMobileNav() {
@@ -840,6 +889,8 @@ document.addEventListener("DOMContentLoaded", () => {
       headerEl.classList.remove("menu-open");
     }
 
+    const mobileSize=window.matchMedia('(max-width:992px)');
+    mobileSize.addEventListener?.('change',()=>{if(!mobileSize.matches&&nav.classList.contains('mobile-open'))closeMobileNav()});
     burgerBtn.addEventListener("click", () => {
       nav.classList.contains("mobile-open") ? closeMobileNav() : openMobileNav();
     });
@@ -853,6 +904,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.addEventListener("keydown", (e) => {
+      if(e.key==='Tab'&&nav.classList.contains('mobile-open')){
+        const links=Array.from(nav.querySelectorAll('a')).concat(burgerBtn);
+        const here=links.indexOf(document.activeElement);
+        e.preventDefault();links[(here+(e.shiftKey?-1:1)+links.length)%links.length].focus();
+      }
       if (e.key === "Escape" && nav.classList.contains("mobile-open")) {
         closeMobileNav();
         burgerBtn.focus();
@@ -966,7 +1022,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    if(linkText==='series')isActive=currentPath.startsWith('/series/');
     a.classList.toggle("active", isActive);
+    if(isActive)a.setAttribute('aria-current',hrefPath===currentPath?'page':'location');
   });
 
   const calendarBtn = document.getElementById("calendarBtn");
