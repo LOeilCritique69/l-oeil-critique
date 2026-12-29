@@ -103,10 +103,10 @@ body.oc-home .oc-front { padding-top: 32px; }
 
 </style>
 <link rel="stylesheet" href="/magazine/edition.css">
-<script src="/magazine/moteur.js"></script><script src="/magazine/suivi.js"></script><script src="/magazine/semaine.js" defer></script><script src="/magazine/accueil.js" defer></script></head>
+<script src="/magazine/moteur.js"></script><script src="/magazine/seances.js"></script><script src="/magazine/suivi.js"></script><script src="/magazine/semaine.js" defer></script><script src="/magazine/accueil.js" defer></script></head>
 <body class="oc-home">
   <main class="hp-wrap oc-front">
-<div class="oc-mast"><div><span class="oc-kicker">LE MAGAZINE · CINÉMA &amp; SÉRIES</span><p class="oc-mast-title">Le cinéma, sans complaisance.</p></div><div class="today-nav"><a class="more" href="/series/">Suivi des séries →</a><a class="more" href="#ceSoir">Que regarder ce soir ?</a></div></div>
+<div class="oc-mast"><div><span class="oc-kicker">LE MAGAZINE · CINÉMA &amp; SÉRIES</span><p class="oc-mast-title">Le cinéma, sans complaisance.</p></div><div class="today-nav"><a class="more" href="/l_oeil_critique/bande-annonces.html?seance=semaine">En salles →</a><a class="more" href="/series/">Suivi des séries →</a><a class="more" href="#ceSoir">Que regarder ce soir ?</a></div></div>
 <div class="oc-top"><section class="hp-hero" aria-labelledby="hp-hero-title">
       <img class="hp-hero__bg" width="1000" height="560" src="/l_oeil_critique/assets/img/reviews/avengers-doomsday-2026.webp" alt="" fetchpriority="high">
 <div class="oc-pages" role="group" aria-label="À la une" hidden>
@@ -138,10 +138,18 @@ body.oc-home .oc-front { padding-top: 32px; }
         </section>
 <section id="critiques"><div class="edition-head"><h2>Dernières critiques</h2><a href="/l_oeil_critique/reviews.html">Toutes les critiques →</a></div></section>
 <section id="obsTeaser"><div class="edition-head"><h2>Quelles séries auront une suite ?</h2><a href="/series/">Voir l’observatoire →</a></div></section>
-<section aria-labelledby="hp-title-trailers">
+<section id="videos" aria-labelledby="hp-title-trailers">
           <div class="hp-head">
             <h2 id="hp-title-trailers">Bandes-annonces</h2>
             <a class="hp-head__link" href="l_oeil_critique/bande-annonces.html">Tout voir ↗</a>
+          </div>
+          <div class="hp-screen" hidden>
+            <div role="group" aria-label="Choisir les bandes-annonces">
+              <button type="button" data-screen="" aria-pressed="true">Dernières vidéos</button>
+              <button type="button" data-screen="semaine" aria-pressed="false">En salles cette semaine</button>
+              <button type="button" data-screen="prochaine" aria-pressed="false">Semaine prochaine</button>
+            </div>
+            <a href="/l_oeil_critique/bande-annonces.html?seance=semaine"></a>
           </div>
           <div class="hp-trailers" id="hp-trailers-box" aria-busy="true">
             <div class="skeleton hp-skel-trailer"></div>
@@ -224,11 +232,11 @@ body.oc-home .oc-front { padding-top: 32px; }
         playerLastFocus = trigger || document.activeElement;
         const title = cleanTrailerTitle(item.title);
         playerTitle.textContent = title;
-        playerKind.textContent = item.kind === "serie" ? "Série" : item.kind === "film" ? "Film" : "Bande-annonce";
+        playerKind.textContent = Seances.label(item);
         const platform = String(item.platform || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
         playerPlatform.textContent = platform;
         playerPlatform.hidden = !platform;
-        playerRelease.textContent = item.release_label && item.release_label !== "Date inconnue" ? item.release_label : "";
+        playerRelease.textContent = Seances.dateText(item);
         playerSynopsis.textContent = item.synopsis && item.synopsis !== "Pas de synopsis" ? item.synopsis : "";
         playerExternal.href = video.external;
         playerIframe.title = `Bande-annonce : ${title}`;
@@ -275,82 +283,107 @@ body.oc-home .oc-front { padding-top: 32px; }
             if (!Array.isArray(data.items)) throw new Error("Format du flux bandes-annonces invalide.");
             document.dispatchEvent(new CustomEvent('oc:videos',{detail:{items:data.items,play:openTrailerPlayer}}));
             const ids=new Set();
-            const items = [...data.items].sort((a, b) => String(b.added_iso || "").localeCompare(String(a.added_iso || ""))).filter(x=>{
+            const videos = [...data.items].sort((a, b) => String(b.added_iso || "").localeCompare(String(a.added_iso || ""))).filter(x=>{
               const video=resolveTrailerVideo(x?.video);
               if(!video||ids.has(video.external))return false;
               ids.add(video.external);return true;
-            }).slice(0, CONFIG.TRAILERS_COUNT);
-            if(!items.length)throw Error('Aucune vidéo disponible');
-            box.replaceChildren();
-
-            items.forEach(item => {
-              const title = cleanTrailerTitle(item.title);
-              const article = document.createElement("article");
-              article.className = "hp-trailer-card";
-              const heading = document.createElement("h3");
-              heading.textContent = title;
-              article.appendChild(heading);
-
-              const media = document.createElement("div");
-              media.className = "hp-yt";
-              const button = document.createElement("button");
-              button.type = "button";
-              button.className = "hp-yt__btn";
-              button.setAttribute("aria-label", `Lire la bande-annonce : ${title}`);
-              const video = resolveTrailerVideo(item.video);
-              let thumb = "";
-              const fallback = document.createElement("span");
-              fallback.className = "hp-trailer-fallback";fallback.setAttribute("aria-hidden","true");
-              fallback.textContent = video ? "Aperçu indisponible" : "Vidéo indisponible";
-              button.appendChild(fallback);
-              try { if (item.thumb) { const u = new URL(item.thumb, window.location.href); if (/^https?:$/.test(u.protocol)) thumb = u.href; } } catch (_) {}
-              const yt = video && video.embed.match(/youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})/);
-              const backup = yt ? `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` : "";
-              if (!thumb) thumb = backup;
-              if (thumb) {
-                const image = document.createElement("img");
-                image.className = "hp-yt__thumb";image.onload=()=>fallback.remove();
-                image.addEventListener("error", () => { if (backup && image.src !== backup) image.src = backup; else image.remove(); });
-                image.src = thumb;
-                image.alt = "";
-                image.loading = "lazy";
-                image.decoding = "async";
-                button.appendChild(image);
-              }
-              const play = document.createElement("span");
-              play.className = "hp-yt__play";
-              play.setAttribute("aria-hidden", "true");
-              button.appendChild(play);
-              button.disabled = !video;
-              if (video) button.addEventListener("click", () => openTrailerPlayer(item, button));
-              media.appendChild(button);
-              article.appendChild(media);
-
-              const meta = document.createElement("p");
-              const kind = item.kind === "serie" ? "Série" : item.kind === "film" ? "Film" : "Bande-annonce";
-              const release = item.release_label && item.release_label !== "Date inconnue" ? item.release_label : "";
-              const platform = String(item.platform || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
-              meta.className = "hp-trailer-meta";
-              meta.textContent = [...new Set([kind, platform, release].filter(Boolean))].join(" · ");
-              if (meta.textContent) article.appendChild(meta);
-              if (item.synopsis && item.synopsis !== "Pas de synopsis") {
-                const description = document.createElement("p");
-                description.className = "hp-trailer-desc";
-                description.textContent = item.synopsis;
-                article.appendChild(description);
-              }
-              box.appendChild(article);
-              if(item.kind==='film'&&Number(item.tmdb_id)>0){
-                Promise.all([reviewExtras(),publishedReviews()]).then(([meta,articles])=>{
-                  const entry=articles.find(a=>a.type==='Review'&&a.url?.startsWith(OC.base+'articles/reviews/films/')&&
-                    OC.iso(a.date)&&a.date<=OC.today()&&meta[a.url.split('/').pop().replace(/\.html$/,'')]?.id===Number(item.tmdb_id));
-                  if(!entry||!article.isConnected)return;
-                  const link=document.createElement('a');link.href=entry.url;link.className='hp-review-read';
-                  link.textContent='Lire la critique →';article.append(link);
-                }).catch(()=>{});
-              }
             });
-            if (!box.children.length) throw new Error("Aucune bande-annonce disponible dans le flux.");
+            if (!videos.length) throw Error('Aucune vidéo disponible');
+            const screen = document.querySelector('#videos .hp-screen');
+            const buttons = [...screen.querySelectorAll('button')];
+            const go = screen.querySelector('a');
+            function show(mode) {
+              const week = Seances.period(OC.today(),mode === 'prochaine' ? 1 : 0);
+              const cinema = videos.filter(x => Seances.inPeriod(x,week));
+              const items = (mode ? cinema : videos).slice(0, CONFIG.TRAILERS_COUNT);
+              buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.screen===mode)));
+              go.href = OC.base+'bande-annonces.html?seance='+(mode||'semaine');
+              go.textContent = cinema.length
+                ? cinema.length + (cinema.length>1?' films':' film') + ' · ' + week.range + ' →'
+                : 'Toutes les sorties →';
+              if (!cinema.length) go.href = OC.base+'pages/calendrier.html?view=agenda&period=avenir';
+              box.replaceChildren();
+              if (!items.length) {
+                const empty = document.createElement('p');
+                empty.className = 'hp-empty';
+                empty.textContent = 'Aucune bande-annonce avec une date de sortie française sourcée pour la période '+week.range+'.';
+                box.append(empty);
+                return;
+              }
+              items.forEach(item => {
+                const title = cleanTrailerTitle(item.title);
+                const article = document.createElement("article");
+                article.className = "hp-trailer-card";
+                const heading = document.createElement("h3");
+                heading.textContent = title;
+                article.appendChild(heading);
+
+                const media = document.createElement("div");
+                media.className = "hp-yt";
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "hp-yt__btn";
+                button.setAttribute("aria-label", `Lire la bande-annonce : ${title}`);
+                const video = resolveTrailerVideo(item.video);
+                let thumb = "";
+                const fallback = document.createElement("span");
+                fallback.className = "hp-trailer-fallback";fallback.setAttribute("aria-hidden","true");
+                fallback.textContent = video ? "Aperçu indisponible" : "Vidéo indisponible";
+                button.appendChild(fallback);
+                try { if (item.thumb) { const u = new URL(item.thumb, window.location.href); if (/^https?:$/.test(u.protocol)) thumb = u.href; } } catch (_) {}
+                const yt = video && video.embed.match(/youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})/);
+                const backup = yt ? `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` : "";
+                if (!thumb) thumb = backup;
+                if (thumb) {
+                  const image = document.createElement("img");
+                  image.className = "hp-yt__thumb";image.onload=()=>{
+                    fallback.remove();
+                    if(image.naturalHeight>image.naturalWidth)image.classList.add('oc-portrait');
+                  };
+                  image.addEventListener("error", () => { if (backup && image.src !== backup) image.src = backup; else image.remove(); });
+                  image.src = thumb;
+                  image.alt = "";
+                  image.loading = "lazy";
+                  image.decoding = "async";
+                  button.appendChild(image);
+                }
+                const play = document.createElement("span");
+                play.className = "hp-yt__play";
+                play.setAttribute("aria-hidden", "true");
+                button.appendChild(play);
+                button.disabled = !video;
+                if (video) button.addEventListener("click", () => openTrailerPlayer(item, button));
+                media.appendChild(button);
+                article.appendChild(media);
+
+                const meta = document.createElement("p");
+                const kind = Seances.label(item);
+                const release = Seances.dateText(item);
+                const platform = String(item.platform || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+                meta.className = "hp-trailer-meta";
+                meta.textContent = [...new Set([kind, platform, release].filter(Boolean))].join(" · ");
+                if (meta.textContent) article.appendChild(meta);
+                if (item.synopsis && item.synopsis !== "Pas de synopsis") {
+                  const description = document.createElement("p");
+                  description.className = "hp-trailer-desc";
+                  description.textContent = item.synopsis;
+                  article.appendChild(description);
+                }
+                box.appendChild(article);
+                if(item.kind==='film'&&Number(item.tmdb_id)>0){
+                  Promise.all([reviewExtras(),publishedReviews()]).then(([meta,articles])=>{
+                    const entry=articles.find(a=>a.type==='Review'&&a.url?.startsWith(OC.base+'articles/reviews/films/')&&
+                      OC.iso(a.date)&&a.date<=OC.today()&&meta[a.url.split('/').pop().replace(/\.html$/,'')]?.id===Number(item.tmdb_id));
+                    if(!entry||!article.isConnected)return;
+                    const link=document.createElement('a');link.href=entry.url;link.className='hp-review-read';
+                    link.textContent='Lire la critique →';article.append(link);
+                  }).catch(()=>{});
+                }
+              });
+            }
+            buttons.forEach(b => b.addEventListener('click',() => show(b.dataset.screen)));
+            show('');
+            screen.hidden = false;
             box.setAttribute("aria-busy", "false");
           } catch (err) {
             console.error("Chargement des bandes-annonces :", err);

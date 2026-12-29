@@ -1,0 +1,87 @@
+/* Lecture sur les pages d'articles. */
+.oc-reading {overflow-x:visible}
+@supports(overflow:clip){.oc-reading{overflow-x:clip}}
+.oc-article{--read-top:var(--header-total-h,114px);overflow-wrap:anywhere}
+.header-scrolled .oc-article{--read-top:var(--header-h-scrolled,64px)}
+.oc-article :is(.oc-reader,.oc-protected,.note h3)[hidden],.oc-reader [hidden]{display:none!important}
+.oc-article :is(h2,.note,.spoiler-warning,.article-toc,.oc-unlock){scroll-margin-top:calc(var(--header-total-h,114px) + 72px)}
+.oc-review-back,.oc-duration{font:500 .84rem/1.45 var(--font-body);letter-spacing:normal;color:var(--brass-light)}
+.oc-review-back{display:inline-flex;align-items:center;margin-bottom:12px;min-height:36px;text-decoration:none}
+.oc-review-back:hover{text-decoration:underline;text-underline-offset:5px}
+.oc-article .article-meta{padding-bottom:0;border-bottom:none;margin-bottom:14px;display:flex;gap:8px 20px;align-items:center}
+.oc-duration{display:inline-flex;align-items:center}
+.oc-reader{
+  position:sticky;top:var(--read-top);z-index:32;margin:0 0 22px;background:var(--ink,#101114);
+  border-block:1px solid var(--line-on-ink);color:var(--paper);transition:top .3s
+}
+.oc-reader-row,.oc-sizes{display:flex;align-items:center;gap:4px}
+.oc-reader-row{padding:4px 0}
+.oc-reader-row button,.oc-article .oc-unlock,.oc-article .oc-see-note{
+  cursor:pointer;font:550 .88rem/1.3 var(--font-body);padding:10px 13px;
+  min-height:42px;border-radius:7px;letter-spacing:normal;text-transform:none;
+  color:var(--paper);margin:0;border:1px solid transparent;background:none
+}
+.oc-reader .oc-chapter-toggle,.oc-article .oc-see-note{color:var(--brass-light);background:var(--ink-2)}
+.oc-reader .oc-chapter-toggle[aria-expanded]::after{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 0 3px 12px}
+.oc-reader .oc-chapter-toggle[aria-expanded="true"]::after{transform:rotate(225deg);margin-bottom:0}
+.oc-article .oc-see-note{border-color:var(--line-on-ink-strong);margin-bottom:15px}
+.oc-sizes{margin-left:auto;border-right:1px solid var(--line-on-ink);padding-right:7px}
+.oc-reader .oc-sizes button{font:600 1rem/1 var(--font-body);min-width:42px;padding:8px}
+.oc-reader button:hover:not(:disabled),.oc-reader [aria-expanded="true"],.oc-article .oc-see-note:hover{background:var(--ink-3);color:var(--brass-light)}
+.oc-reader button:disabled{opacity:.42;cursor:default}
+.oc-reader .oc-progress{position:absolute;bottom:-1px;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left center;background:var(--brass);pointer-events:none}
+.oc-chapters{
+  position:absolute;top:100%;left:0;width:min(100%,520px);overflow:auto;
+  max-height:56vh;overscroll-behavior:contain;background:var(--ink-2);
+  box-shadow:0 20px 36px #0006;border:1px solid var(--line-on-ink-strong);border-radius:0 0 12px 12px
+}
+.oc-chapters ol{margin:0;padding:10px 14px 10px 48px;display:block;list-style:decimal-leading-zero}
+.oc-chapters li{margin:0;display:list-item;padding:0 0 0 4px;color:var(--brass);font:500 .81rem/1.4 var(--font-mono)}
+.oc-chapters li+li{border-top:1px solid var(--line-on-ink)}
+.oc-chapters a{display:block;color:var(--paper);text-decoration:none;padding:13px 4px;font:500 .94rem/1.42 var(--font-body)}
+.oc-chapters a[aria-current],.oc-chapters a:hover{color:var(--brass-light)}
+.oc-article .spoiler-warning{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;border-radius:9px}
+.oc-article .spoiler-warning p{flex:1 1 350px;line-height:1.55}
+.oc-article .oc-unlock{background:var(--brass);color:var(--ink);font-weight:650}
+.oc-article .oc-unlock:hover{background:var(--brass-light)}
+.oc-article .oc-unlock[aria-expanded="true"]{background:transparent;color:var(--paper);border-color:var(--line-on-ink-strong)}
+.oc-article :is(.oc-reader button,.oc-continue a,.oc-reader a,.oc-unlock,.oc-see-note,.oc-review-back):focus-visible{outline:2px solid var(--brass-light);outline-offset:2px}
+.oc-article .article-content.oc-resized :is(p,li):not(.article-infos p,.last-review-link p,.spoiler-warning p,.oc-global-ad p,.article-toc li){
+  font-size:var(--reading-size);line-height:1.8;overflow-wrap:anywhere
+}
+.oc-continue{margin:40px 0 10px;padding-top:24px;border-top:1px solid var(--line-on-ink-strong)}
+.oc-continue h2{color:var(--paper);font:500 clamp(1.45rem,3vw,2rem)/1.2 var(--font-display);margin:0 0 20px;letter-spacing:-.02em;text-transform:none}
+.oc-related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.oc-related a{display:flex;align-items:center;color:var(--paper);font:550 1rem/1.4 var(--font-body);border:1px solid var(--line-on-ink);border-radius:10px;overflow:hidden;text-decoration:none;background:var(--ink-2)}
+.oc-related a:hover{border-color:var(--brass)}
+.oc-related img{width:30%;align-self:stretch;min-height:108px;object-fit:cover;flex-shrink:0;margin:0}
+.oc-related span{display:block;padding:14px}
+.oc-related small{display:block;font:500 .77rem/1.4 var(--font-body);color:var(--brass-light);margin-bottom:5px}
+@media(max-width:680px){
+  .oc-article .article-title{font-size:clamp(1.92rem,7.8vw,2.55rem);letter-spacing:-.04em}
+  .oc-article .article-meta,.oc-duration{font-size:.77rem;gap:5px 12px}
+  .oc-related{grid-template-columns:minmax(0,1fr)}
+  .oc-article .oc-unlock{width:100%}
+  .oc-reader-row button{font-size:.8rem;padding:8px 9px}
+  .oc-reader-row,.oc-sizes{gap:0}
+  .oc-reader .oc-chapter-toggle[aria-expanded]::after{margin-left:8px}
+  .oc-sizes{padding-right:2px}
+  .oc-reader{margin-bottom:16px}
+}
+@media(max-width:370px){
+  .oc-reader-row button{font-size:.76rem;padding-inline:5px}
+  .oc-reader .oc-sizes button{min-width:35px;padding:5px}
+}
+@media(max-height:450px){.oc-reader{position:relative;top:0}}
+@media(prefers-reduced-motion:reduce){.oc-reader{transition:none}}
+@media print{.oc-reader,.oc-unlock,.oc-continue,.oc-see-note,.oc-review-back{display:none!important}}
+body.oc-reading:not(.article-page) > .container{width:calc(100% - 32px);max-width:1200px;margin:0 auto}
+body.oc-reading:not(.article-page) > .container > .oc-article{margin:0 auto}
+.oc-article .oc-protected[hidden],.oc-article .note h3[hidden]{display:none!important}
+.oc-article .article-meta .oc-duration{margin-left:10px}
+.oc-article .article-meta{column-gap:6px}
+@media(max-width:460px){
+  .oc-article .article-meta .oc-duration{margin-left:0}
+  .oc-article .article-meta{column-gap:12px}
+  .oc-article .last-review-link img{margin-bottom:12px}
+}

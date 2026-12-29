@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bandes-annonces - L'Œil Critique</title>
-<meta name="description" content="Les dernières bandes-annonces de films et de séries, mises à jour automatiquement.">
+<meta name="description" content="Les sorties cinéma de la semaine en France et les bandes-annonces de films, séries, animés et jeux vidéo, en VF, VO et VOSTFR.">
 <link rel="icon" type="image/jpeg" href="assets/img/logo_chef_doeuvre_processed_copy.jpg">
 <link href="https://www.l-oeil-critique.com/l_oeil_critique/bande-annonces.html" rel="canonical"/>
 
 <meta property="og:title" content="Bandes-annonces - L'Œil Critique">
-<meta property="og:description" content="Les dernières bandes-annonces de films et de séries, mises à jour automatiquement.">
+<meta property="og:description" content="Les sorties cinéma de la semaine en France et les bandes-annonces de films, séries, animés et jeux vidéo, en VF, VO et VOSTFR.">
 <meta content="https://www.l-oeil-critique.com/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg" property="og:image"/>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -29,11 +29,26 @@
     <div class="ba-head__main">
       <div class="ba-kicker">L’Œil Critique · Vidéos</div>
       <h1>Bandes-annonces</h1>
-      <p>Films, séries et animés. Retrouvez les teasers et les dernières bandes-annonces par œuvre.</p>
+      <p>Découvrez les sorties en salles en France et choisissez la version de chaque vidéo.</p>
     </div>
     <a class="ba-agenda" href="pages/calendrier.html?period=avenir&view=agenda">Calendrier des sorties <span aria-hidden="true">↗</span></a>
   </div>
 
+  <section class="cine" aria-label="Sélection de vidéos">
+    <div class="cine-tabs" role="group" aria-label="Période de sortie en salles">
+      <button type="button" data-week="" aria-pressed="true">Toutes les vidéos</button>
+      <button type="button" data-week="semaine" aria-pressed="false">En salles cette semaine</button>
+      <button type="button" data-week="prochaine" aria-pressed="false">Semaine prochaine</button>
+    </div>
+    <div class="cine-info" hidden>
+      <div>
+        <span class="cine-caption">Sorties cinéma en France</span>
+        <h2 id="cine-week"></h2>
+        <p>Films avec une bande-annonce et une date française sourcée. Les dates peuvent évoluer.</p>
+      </div>
+      <button type="button" id="cine-share" aria-live="polite">Copier la sélection</button>
+    </div>
+  </section>
   <section aria-label="Recherche et filtres">
     <div class="ba-tools">
       <div class="ba-search">
@@ -43,6 +58,8 @@
         <button class="ba-chip" type="button" data-kind="all" aria-pressed="true">Tout</button>
         <button class="ba-chip" type="button" data-kind="film" aria-pressed="false">Films</button>
         <button class="ba-chip" type="button" data-kind="serie" aria-pressed="false">Séries</button>
+        <button class="ba-chip" type="button" data-kind="anime" aria-pressed="false">Animés</button>
+        <button class="ba-chip" type="button" data-kind="jeu" aria-pressed="false">Jeux</button>
       </div>
       <select id="ba-platform" class="ba-select" aria-label="Filtrer par plateforme" hidden>
         <option value="all">Plateformes</option>
@@ -56,10 +73,10 @@
       </select>
       <label class="ba-upcoming" for="ba-upcoming">
         <input id="ba-upcoming" type="checkbox">
-        <span>À venir</span>
+        <span>Dès aujourd’hui</span>
       </label>
       <select id="ba-sort" class="ba-select" aria-label="Trier par">
-        <option value="added">Vidéos récentes</option>
+        <option value="added">Plus récentes</option>
         <option value="release">Sorties proches</option>
         <option value="title">Titre A–Z</option>
       </select>
@@ -131,6 +148,9 @@
 
 <script src="assets/js/header.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="/magazine/moteur.js"></script>
+<script src="/magazine/seances.js"></script>
+<script src="/magazine/semaine.js"></script>
 <script src="assets/js/bandes-annonces.js"></script>
 </body>
 </html>

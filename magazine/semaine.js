@@ -61,6 +61,7 @@ function download(x){
  a.download='sortie-'+x.date+'-'+(C.norm(x.title).replace(/ /g,'-').slice(0,60)||'agenda')+'.ics';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
+C.downloadRelease=download;
 const box=document.getElementById('hp-upcoming-box');
 if(!box)return;
 let base=C.today(), start=base, chosen='', kind='', page=0, items=[], visible=[], note='', pending=false;

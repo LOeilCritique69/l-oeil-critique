@@ -51,6 +51,16 @@
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Charger les outils de lecture uniquement sur les articles complets.
+  if (location.pathname.includes('/articles/') && document.querySelector('.main-content .article-content')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/magazine/lecture.css';
+    const reader = document.createElement('script');
+    reader.src = '/magazine/lecture.js';
+    document.head.append(css,reader);
+  }
+
   // Résolution dynamique de la racine du site via <body data-base="../">
   const rawBase = document.body.dataset.base;
   const BASE = rawBase !== undefined ? rawBase : "/l_oeil_critique/";
@@ -523,6 +533,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const items=[
       ['Les critiques',BASE+'reviews.html','Films et séries'],
       ['Le calendrier',BASE+'pages/calendrier.html','Dates de sortie'],
+      ['En salles cette semaine',BASE+'bande-annonces.html?seance=semaine','Sorties françaises en vidéo'],
       ['La sélection du samedi',BASE+'news/Accueil.html','Actualités'],
       ['L’observatoire des séries','/series/','Renouvellements et annulations']
     ];

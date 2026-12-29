@@ -2,10 +2,11 @@
   const PAGE_SIZE = 12;
   const CALENDAR_ADD_URL = 'https://script.google.com/macros/s/AKfycbwQe6wGGkeOKyNqnrSPbn4ybjaP9ktf-LkMqTTQYNDPGfGAUx6j0wAH4ELj5eH8AHVoyA/exec';
 
-  const MONTHS_FR = {
-    janvier: 1, fevrier: 2, février: 2, mars: 3, avril: 4, mai: 5, juin: 6,
-    juillet: 7, aout: 8, août: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12, décembre: 12
-  };
+  const S = window.Seances;
+  const weekButtons = [...document.querySelectorAll('.cine-tabs button')];
+  const info = document.querySelector('.cine-info');
+  const share = document.getElementById('cine-share');
+  const kindGroup = document.querySelector('.ba-filters');
 
   const grid = document.getElementById('ba-grid');
   const moreBtn = document.getElementById('ba-more');
@@ -38,6 +39,7 @@
     view: [],
     shown: 0,
     kind: 'all',
+    week: '',
     platform: 'all',
     query: '',
     sort: 'added',
@@ -46,7 +48,12 @@
     currentIndex: -1
   };
 
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date());
+  let today = OC.today();
+  const weeks = () => ({semaine:S.period(today),prochaine:S.period(today,1)});
+  function selectedWeek() {
+    if (!state.week) return null;
+    return weeks()[state.week] || S.period(state.week);
+  }
   const versionEl = document.getElementById('ba-version');
   const versionsEl = document.getElementById('ba-versions');
   const suggestEl = document.getElementById('ba-suggest');
@@ -56,6 +63,7 @@
   const matchVersion = v => versionEl.value === 'all' || v.clip === versionEl.value ||
     (versionEl.value === 'VOST' ? /^VOST/.test(v.audio) : v.audio === versionEl.value);
   const stamp = i => i.published_iso || i.added_iso || '';
+  const selectedVideo = item => videos(item).find(matchVersion) || item;
   const shortDate = iso => new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',{day:'numeric', month:'short',year:'numeric'});
   const fold = s => norm(s).replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
     .replace(/\b(?:saison|season|s)\s*0*(\d+)\b/g,'s$1');
@@ -79,8 +87,6 @@
   let copyTimer = null;
 
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const pad2 = n => String(n).padStart(2, '0');
-
   function cleanDisplayTitle(rawTitle) {
     const cleaned = (rawTitle || '')
       .replace(/\s*[\|–—-]\s*(?:nouvelle|nouveau|bande[- ]?annonce(?:\s+officielle)?|teaser(?:\s+officiel)?|trailer)\s*$/i, '')
@@ -130,7 +136,7 @@
     if (/\bcrunchyroll\b/i.test(text)) return 'Crunchyroll';
     if (/\badn\b/i.test(text)) return 'ADN';
     if (/\bparamount\s*\+/i.test(text)) return 'Paramount+';
-    return item.kind === 'film' ? 'Cinéma' : '';
+    return '';
   }
 
   function populatePlatformFilter(items) {
@@ -164,43 +170,56 @@
     }
   }
 
-  function getReleaseIso(item) {
-    if (item.date_conflict) return '';
-    const iso = (item.release_iso || '').trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const getReleaseIso = S.exact;
 
-    const label = norm(item.release_label || '');
-    if (!label || label === 'date inconnue') return '';
-
-    let m = label.match(/(\d{1,2})(?:er)?\s+([a-z]+)\s+(20\d{2})/);
-    if (m && MONTHS_FR[m[2]]) {
-      return `${m[3]}-${pad2(MONTHS_FR[m[2]])}-${pad2(m[1])}`;
+  function updateWeek() {
+    const week = selectedWeek();
+    const weekly = !!week;
+    info.hidden = !weekly;
+    kindGroup.hidden = weekly;
+    platformEl.hidden = weekly || platformEl.options.length < 3;
+    upcomingEl.closest('label').hidden = weekly;
+    if (weekly) {
+      state.platform = platformEl.value = 'all';
+      state.kind = 'all';
+      state.upcoming = upcomingEl.checked = false;
+      document.getElementById('cine-week').textContent = week.range;
     }
-
-    m = label.match(/(\d{1,2})[./-](\d{1,2})[./-](20\d{2})/);
-    if (m) {
-      return `${m[3]}-${pad2(m[2])}-${pad2(m[1])}`;
-    }
-
-    m = label.match(/([a-z]+)\s+(20\d{2})/);
-    if (m && MONTHS_FR[m[1]]) {
-      const year = Number(m[2]);
-      const month = MONTHS_FR[m[1]];
-      const lastDay = new Date(year, month, 0).getDate();
-      return `${year}-${pad2(month)}-${pad2(lastDay)}`;
-    }
-
-    m = label.match(/\b(20\d{2})\b/);
-    if (m) {
-      return `${m[1]}-12-31`;
-    }
-
-    return '';
+    chips.forEach(c => c.setAttribute('aria-pressed',String(c.dataset.kind === state.kind)));
+    weekButtons.forEach(btn => {
+      const key = btn.dataset.week;
+      const isOn = key ? weeks()[key].from === week?.from : !weekly;
+      btn.setAttribute('aria-pressed',String(isOn));
+    });
+    grid.classList.toggle('cine-list', weekly);
+    kindGroup.closest('.ba-tools').classList.toggle('cine-tools',weekly);
+    share.textContent = 'Copier la sélection';
+    return week;
   }
+
+  weekButtons.forEach(btn => btn.addEventListener('click', () => {
+    state.week = btn.dataset.week;
+    clearTimeout(timer);
+    state.query = searchEl.value;
+    applyFilters();
+  }));
+  share.addEventListener('click', async () => {
+    const week = selectedWeek();
+    if (!week) return;
+    if (searchEl.value !== state.query) { clearTimeout(timer); state.query=searchEl.value; applyFilters(); }
+    const url = new URL(location.href);
+    // Figer la semaine partagée même après le prochain mercredi.
+    url.searchParams.set('seance',week.from);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      share.textContent = 'Lien copié ✓';
+      setTimeout(()=>{share.textContent='Copier la sélection';},2000);
+    } catch { window.prompt('Copier le lien de la sélection',url.href); }
+  });
 
   function isUpcomingItem(item) {
     const iso = getReleaseIso(item);
-    return Boolean(iso && iso > today && !item.date_conflict);
+    return Boolean(iso && iso >= today && !item.date_conflict);
   }
 
   function hasActiveFilters() {
@@ -234,7 +253,9 @@
     const params = new URLSearchParams(window.location.search);
     const q = (params.get('q') || '').slice(0,120);
     versionEl.value = [...versionEl.options].some(o=>o.value===params.get('version')) ? params.get('version') : 'all';
-    const kind = ['all', 'film', 'serie'].includes(params.get('kind')) ? params.get('kind') : 'all';
+    const week = params.get('seance');
+    state.week = ['semaine','prochaine'].includes(week) || (OC.iso(week) && /^20/.test(week) && S.period(week).from === week) ? week : '';
+    const kind = ['all', 'film', 'serie', 'anime', 'jeu'].includes(params.get('kind')) ? params.get('kind') : 'all';
     const platform = params.get('platform') || 'all';
     const sort = ['added', 'release', 'title'].includes(params.get('sort')) ? params.get('sort') : 'added';
     const upcoming = params.get('upcoming') === '1';
@@ -253,6 +274,7 @@
 
   function syncFiltersToUrl() {
     const params = new URLSearchParams();
+    if (state.week) params.set('seance',state.week);
     if (state.query.trim()) params.set('q', state.query.trim());
     if (state.kind !== 'all') params.set('kind', state.kind);
     if (state.platform !== 'all') params.set('platform', state.platform);
@@ -264,6 +286,7 @@
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
     resetBtn.hidden = !hasActiveFilters();
+    resetBtn.closest('.ba-tools').classList.toggle('has-reset', !resetBtn.hidden);
   }
 
   function parseVideoUrl(rawUrl) {
@@ -309,49 +332,8 @@
       .trim();
   }
 
-  function getCalendarDate(item) {
-    const label = (item.release_label || '').trim();
-    const iso = (item.release_iso || '').trim();
-
-    if (!label || /^date inconnue$/i.test(label)) {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-        const [y, m, d] = iso.split('-');
-        return `${d}/${m}/${y}`;
-      }
-      return '';
-    }
-
-    const yearOnly = label.match(/^(?:(?:s[ée]rie(?:\s+tv)?|film|sortie)\s*:?\s*)?(20\d{2}|19\d{2})$/i);
-    if (yearOnly) return yearOnly[1];
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    return label;
-  }
-
   function detectCalendarCategory(item) {
-    const title = cleanDisplayTitle(item.title);
-    const text = `${title} ${item.synopsis || ''}`;
-
-    if (/\b(ps5|ps4|playstation|xbox|nintendo switch|switch 2|steam|gameplay|jeu vid[ée]o|jeux vid[ée]o|dlc|ubisoft)\b/i.test(text)) {
-      return '🎮 Jeux';
-    }
-    if (/\b(anim[ée]|crunchyroll|adn|wakanim|manga|shonen|seinen|isekai|studio ghibli|mappa|ufotable|toei animation)\b/i.test(text)) {
-      return '🍿 Animés';
-    }
-    if (/\b(clip officiel|album|single|feat\.|concert|festival|exposition|spectacle|tournoi|esport|e-sport)\b/i.test(text)) {
-      return /\b(clip officiel|album|single|feat\.)\b/i.test(text) ? '🎵 Music' : '🎪 Événements';
-    }
-    if (item.kind === 'serie' || /\b(saison\s*\d+|season\s*\d+|mini-s[ée]rie|s[ée]rie)\b/i.test(title)) {
-      return '📺 Séries';
-    }
-    if (item.kind === 'film') {
-      return '🎬 Films';
-    }
-    return '📦 Autre';
+    return ({film:'🎬 Films',serie:'📺 Séries',jeu:'🎮 Jeux',anime:'🍿 Animés'})[item.kind] || '📦 Autre';
   }
 
   function detectCalendarPlatform(item, category) {
@@ -368,8 +350,8 @@
       'Paramount+': '⭐ Paramount+',
       Cinéma: '🎥 Cinéma'
     };
-    if (map[label]) return map[label];
-    return category === '🎬 Films' ? '🎥 Cinéma' : '';
+    if (Object.prototype.hasOwnProperty.call(map,label)) return map[label];
+    return '';
   }
 
   function updateModalNav() {
@@ -422,7 +404,7 @@
 
     const displayTitle = cleanDisplayTitle(item.title) || 'Bande-annonce';
     titleEl.textContent = displayTitle;
-    badgeEl.textContent = item.kind === 'serie' ? 'Série' : 'Film';
+    badgeEl.textContent = S.label(item);
 
     const platformLabel = resolvePlatformLabel(item);
     if (platformLabel) {
@@ -432,23 +414,18 @@
       modalPlatformEl.hidden = true;
     }
 
-    releaseEl.textContent = item.date_conflict ? 'Date à confirmer' :
-      item.release_label && item.release_label !== 'Date inconnue'
-        ? (item.kind === 'serie' ? item.release_label : `Sortie : ${item.release_label}`)
-        : '';
+    releaseEl.textContent = S.dateText(item);
     synopsisEl.textContent = summary(item);
-    const category = item.anime ? '🍿 Animés' : detectCalendarCategory(item);
+    const category = detectCalendarCategory(item);
     const calParams = new URLSearchParams({
       vue: 'ajouter',
       titre: cleanCalendarTitle(item.title),
-      date: getCalendarDate(item),
       categorie: category,
       plateforme: detectCalendarPlatform(item, category),
       url: external
     });
     calendarEl.href = 'pages/calendrier.html?' + new URLSearchParams({q: cleanCalendarTitle(item.title).replace(/\s*[-–(]?\s*(?:saison|s)\s*\d+\)?$/i,''),period:'TOUS',view:'agenda'});
-    suggestEl.hidden = Boolean(item.verified_fr && !item.date_conflict) || (item.release_iso && item.release_iso <= today);
-    if (item.date_conflict || !item.verified_fr) calParams.delete('date');
+    suggestEl.hidden = !!S.evidence(item) || !!(S.exact(item) && S.exact(item) <= today);
     suggestEl.href = CALENDAR_ADD_URL + '?' + calParams;
     play(selected);
     dialogEl.scrollTop = 0;
@@ -545,29 +522,33 @@
     btn.type = 'button';
     btn.setAttribute('aria-label', `Lire la bande-annonce de ${displayTitle}`);
 
-    const thumb = thumbFor(item);
+    const selected = selectedVideo(item);
+    const thumb = thumbFor(selected) || thumbFor(item);
     const fallback = () => {
       btn.querySelector('img')?.remove();
-      btn.prepend(el('div', 'ba-media__fallback', [publisher(item),item.clip || 'Bande-annonce'].join(' · ')));
+      btn.prepend(el('div', 'ba-media__fallback', [publisher(selected),selected.clip || 'Bande-annonce'].join(' · ')));
     };
 
     if (thumb) {
       const img = new Image();
       img.alt = '';
-      img.loading = 'lazy';
+      img.loading = index === 0 ? 'eager' : 'lazy';
       img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
-      const yt = parseVideoUrl(item.video).ytId;
+      const yt = parseVideoUrl(selected.video).ytId;
       img.addEventListener('error', () => {
         if (yt && !img.src.includes('/vi/'+yt+'/')) {
           img.addEventListener('error', fallback, { once:true });
           img.src='https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg';
         } else fallback();
       }, {once:true});
+      img.addEventListener('load',() => {
+        if (img.naturalHeight > img.naturalWidth) img.classList.add('oc-portrait');
+      },{once:true});
       img.src = thumb;
       btn.append(img);
     } else {
-      btn.append(el('div', 'ba-media__fallback', [publisher(item),item.clip || 'Bande-annonce'].join(' · ')));
+      btn.append(el('div', 'ba-media__fallback', [publisher(selected),selected.clip || 'Bande-annonce'].join(' · ')));
     }
 
     btn.append(el('span', 'ba-play'));
@@ -588,41 +569,63 @@
 
     const body = el('div', 'ba-body');
     const meta = el('div', 'ba-meta');
-    meta.append(el('span', `ba-tag ba-tag--${item.kind}`, item.kind === 'serie' ? 'Série' : 'Film'));
+    meta.append(el('span', `ba-tag ba-tag--${item.kind}`, S.label(item)));
 
     const platformLabel = resolvePlatformLabel(item);
     if (platformLabel) {
       meta.append(el('span', 'ba-tag ba-tag--platform', platformLabel));
     }
 
-    const age = (Date.parse(today) - Date.parse(stamp(item))) / 86400000;
+    const age = (Date.parse(today) - Date.parse(stamp(selectedVideo(item)))) / 86400000;
     if (age >= 0 && age <= 2) meta.append(el('span', 'ba-tag ba-tag--new', 'Nouveau'));
 
     const heading = el('h2');
     appendHighlightedText(heading, displayTitle, state.query);
     body.append(meta, heading);
 
-    if (item.date_conflict) body.append(el('p','ba-date','Date à confirmer'));
-    else if (item.release_label && item.release_label !== 'Date inconnue') {
-      body.append(el('p', 'ba-date', item.kind === 'serie' ? item.release_label : `Sortie : ${item.release_label}`));
-    }
+    const when = S.dateText(item);
+    if (when) body.append(el('p','ba-date',when));
     if (summary(item)) {
       body.append(el('p', 'ba-syn', summary(item)));
     }
-    const options = videos(item);
-    const lead = options.find(matchVersion) || item;
+    const options = videos(item).filter(matchVersion);
+    const lead = options[0] || item;
     const line = [publisher(lead), lead.audio, options.length>1 ? options.length+' vidéos' : lead.clip].filter(Boolean).join(' · ');
     body.append(el('p','ba-source',line));
+    const source = S.evidence(item);
+    if (source) {
+      const actions = el('div','cine-actions');
+      const domain = new URL(source).hostname.replace(/^www[.]/,'');
+      const link = el('a','cine-proof','Date FR · '+domain+' ↗');
+      link.href = source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label','Source de la date de sortie de '+displayTitle+' sur '+domain);
+      const add = el('button','cine-add','+ Agenda');
+      add.type = 'button';
+      add.setAttribute('aria-label','Ajouter '+displayTitle+' à mon agenda (.ics)');
+      add.title = 'Télécharger la date de sortie (.ics)';
+      add.addEventListener('click',() => {
+        const date = S.exact(item);
+        const label = S.label(item), platform = item.platform || resolvePlatformLabel(item);
+        const id = [date,item.kind,OC.plain(label),OC.plain(displayTitle),OC.plain(platform)].join('|');
+        OC.downloadRelease({id,date,title:displayTitle,label,platform});
+      });
+      actions.append(link,add);
+      body.append(actions);
+    }
     card.append(body);
     return card;
   }
 
   function applyFilters() {
+    const week = updateWeek();
     syncFiltersToUrl();
 
     const q = fold(state.query);
     const scores = new Map(state.all.map(i=>[i,score(i,q)]));
     let list = state.all.filter(i =>
+      (!week || S.inPeriod(i,week)) &&
       (state.kind === 'all' || i.kind === state.kind) &&
       (state.platform === 'all' || resolvePlatformLabel(i) === state.platform) &&
       (!state.upcoming || isUpcomingItem(i)) &&
@@ -643,7 +646,10 @@
       });
     }
 
-    if (state.sort === 'added') list.sort((a,b)=>scores.get(b)-scores.get(a) || stamp(b).localeCompare(stamp(a)));
+    if (state.sort === 'added') {
+      const dates = new Map(list.map(i=>[i,stamp(selectedVideo(i))]));
+      list.sort((a,b)=>scores.get(b)-scores.get(a) || dates.get(b).localeCompare(dates.get(a)));
+    }
     state.view = list;
     state.shown = 0;
     grid.replaceChildren();
@@ -662,7 +668,9 @@
       const emptyBox = el('div', 'ba-empty');
       const msg = state.query
         ? `Aucun résultat pour «\u00A0${state.query}\u00A0». Essayez un autre titre ou retirez les filtres.`
-        : 'Aucune bande-annonce ne correspond aux filtres sélectionnés.';
+        : state.week && versionEl.value === 'all'
+          ? 'Aucune vidéo avec une date de sortie française sourcée pour cette semaine.'
+          : 'Aucune bande-annonce ne correspond aux filtres sélectionnés.';
       emptyBox.append(el('p', null, msg));
       if (hasActiveFilters()) {
         const inlineReset = el('button', 'ba-empty__reset', 'Réinitialiser les filtres');
@@ -734,5 +742,12 @@
       countEl.textContent = '';
     }
   }
+  document.addEventListener('visibilitychange', () => {
+    const day = OC.today();
+    if (!document.hidden && day !== today && !modal.classList.contains('is-open')) {
+      today = day;
+      applyFilters();
+    }
+  });
   init();
 })();
