@@ -1,0 +1,168 @@
+
+name: "CinéGuess — Actualisation automatique"
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: "Actualiser entièrement le catalogue TMDB"
+        required: false
+        type: boolean
+        default: false
+
+      enrich:
+        description: "Nombre d'œuvres à enrichir"
+        required: false
+        type: number
+        default: 100
+
+      days:
+        description: "Nombre de jours à programmer"
+        required: false
+        type: number
+        default: 30
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cineguess-update
+  cancel-in-progress: false
+
+jobs:
+  update-cineguess:
+    name: "Générer la base CinéGuess"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Vérifier les fichiers
+        run: |
+          test -f scripts/generate_cineguess.py
+          python -m py_compile scripts/generate_cineguess.py
+
+      - name: Générer la base de données
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          REFRESH: ${{ inputs.refresh || 'false' }}
+          ENRICH: ${{ inputs.enrich || 100 }}
+          DAYS: ${{ inputs.days || 30 }}
+        run: |
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "::error::Le secret TMDB_API_KEY est absent."
+            exit 1
+          fi
+
+          ARGS=(--enrich "$ENRICH" --days "$DAYS")
+
+          if [ "$REFRESH" = "true" ] || [ "$(date -u +%u)" = "1" ]; then
+            ARGS+=(--refresh)
+          fi
+
+          python scripts/generate_cineguess.py "${ARGS[@]}"
+
+      - name: Vérifier la base générée
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          path = Path("l_oeil_critique/assets/data/cineguess.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+
+          assert data["items"], "La base est vide."
+
+          categories = ["movie", "tv", "anime"]
+          today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
+
+          for category in categories:
+              count = sum(
+                  item["category"] == category
+                  for item in data["items"]
+              )
+
+              assert count > 0, f"Catégorie vide : {category}"
+              assert category in data["daily"].get(today, {}), \
+                  f"Défi quotidien manquant : {category}"
+
+              print(f"{category} : {count} œuvres")
+
+          print(f"Total : {len(data['items'])} œuvres")
+          print(f"Jours programmés : {len(data['daily'])}")
+          print("Validation réussie.")
+          PY
+
+      - name: Enregistrer les modifications
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add l_oeil_critique/assets/data/cineguess.json
+
+          if git diff --cached --quiet; then
+            echo "Aucune modification."
+            exit 0
+          fi
+
+          git commit -m "chore(cineguess): actualisation automatique"
+
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+
+            if git push origin main; then
+              echo "Base CinéGuess publiée."
+              exit 0
+            fi
+
+            sleep 10
+          done
+
+          echo "::error::Impossible de publier la base."
+          exit 1
+
+      - name: Résumé de la génération
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          with open(
+              "l_oeil_critique/assets/data/cineguess.json",
+              encoding="utf-8"
+          ) as file:
+              data = json.load(file)
+
+          stats = data["statistics"]
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as summary:
+              summary.write("# CinéGuess — Actualisation\n\n")
+              summary.write("| Catégorie | Nombre |\n")
+              summary.write("|---|---:|\n")
+              summary.write(f"| Films | {stats['movie']} |\n")
+              summary.write(f"| Séries | {stats['tv']} |\n")
+              summary.write(f"| Animés | {stats['anime']} |\n")
+              summary.write(f"| Total | {stats['total']} |\n")
+              summary.write(
+                  f"\nJours programmés : {len(data['daily'])}\n"
+              )
+          PY

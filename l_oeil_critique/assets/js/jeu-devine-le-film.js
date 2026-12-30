@@ -1,737 +1,1708 @@
-// ============================================================
-// CONFIG
-// ============================================================
-const IMG = 'https://image.tmdb.org/t/p/w500';
-const tmdbUrl = (path, params = {}) => {
-  const query = new URLSearchParams({ path });
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== "") query.set(key, value);
-  });
-  return `/.netlify/functions/tmdb?${query}`;
-};
 
-const MAX_ROUNDS = 10;
-const START_TIME = 20;
+(() => {
+    "use strict";
 
-// Cache local de la liste de films : évite de refaire ~144 requêtes TMDB
-// à CHAQUE visite. Durée de vie du cache : 12h.
-const CACHE_KEY = 'cinaguess_movies_cache_v2';
-const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+    const CONFIG = {
+        database: "assets/data/cineguess.json",
+        storage: "cineguess_v2",
+        imageBase: "https://image.tmdb.org/t/p/w780",
+        timezone: "Europe/Paris",
+        attempts: 6,
+        rounds: 10,
+        duration: 60
+    };
 
-// Debounce de l'autocomplete (ms) : évite de refiltrer sur chaque frappe.
-const AUTOCOMPLETE_DEBOUNCE_MS = 150;
+    const CATEGORIES = {
+        movie: "Film",
+        tv: "Série",
+        anime: "Anime",
+        mixed: "Toutes les catégories"
+    };
 
-const GENRES = {
-  28:'Action',12:'Aventure',16:'Animation',35:'Comédie',80:'Crime',
-  99:'Documentaire',18:'Drame',10751:'Familial',14:'Fantastique',
-  36:'Histoire',27:'Horreur',10402:'Musique',9648:'Mystère',
-  10749:'Romance',878:'Science-Fiction',53:'Thriller',10752:'Guerre',37:'Western'
-};
+    const MODES = {
+        daily: "Défi quotidien",
+        classic: "Classique",
+        survival: "Survie",
+        timed: "Contre-la-montre",
+        marathon: "Marathon"
+    };
 
-const DIFFICULTIES = {
-  facile:  { blur:14, lives:3, multiplier:1,   label:'Facile' },
-  normal:  { blur:22, lives:3, multiplier:1.2, label:'Normal' },
-  difficile:{ blur:28, lives:2, multiplier:1.5, label:'Difficile' },
-  expert:  { blur:36, lives:1, multiplier:2,   label:'Expert' }
-};
+    const CHALLENGES = {
+        poster: "Affiche mystère",
+        backdrop: "Arrêt sur image",
+        synopsis: "Synopsis mystère",
+        cast: "Casting mystère",
+        pixel: "Image pixelisée",
+        year: "Année mystère",
+        chronology: "Chronologie"
+    };
 
-// ============================================================
-// STATE
-// ============================================================
-let allMovies = [];
-let usedIds = new Set();
-let score = 0;
-let lives = 3;
-let combo = 0;
-let round = 0;
-let timeLeft = START_TIME;
-let timer = null;
-let roundActive = false;
-let currentMovie = null;
-let currentGenre = '';
-let hintsUsed = [];
-let penaltyAcc = 0;
-let diff = 'facile';
-let initialBlur = 14;
-let multiplier = 1;
-let inputMode = 'text'; // 'text' or 'choice'
-let acItems = [];
-let acIndex = -1;
-let loadedCount = 0;
-let totalToLoad = 0;
-let autocompleteDebounceTimer = null;
+    const DIFFICULTIES = {
+        easy: { blur: 12, attempts: 6, multiplier: 1 },
+        normal: { blur: 22, attempts: 5, multiplier: 1.25 },
+        hard: { blur: 32, attempts: 4, multiplier: 1.5 },
+        expert: { blur: 45, attempts: 3, multiplier: 2 }
+    };
 
-// ============================================================
-// DOM
-// ============================================================
-const $ = id => document.getElementById(id);
-const posterImg = $('posterImg');
-const hintContent = $('hintContent');
-const feedbackLine = $('feedbackLine');
-const timerBar = $('timerBar');
-const timerVal = $('timerVal');
-const blurFill = $('blurFill');
-const scoreVal = $('scoreVal');
-const livesDisplay = $('livesDisplay');
-const roundBadge = $('roundBadge');
-const comboBadge = $('comboBadge');
-const comboVal = $('comboVal');
-const movieInput = $('movieInput');
-const acList = $('acList');
-const nextBtn = $('nextBtn');
-const suggestionsGrid = $('suggestionsGrid');
-const streakBanner = $('streakBanner');
+    const $ = id => document.getElementById(id);
 
-// ============================================================
-// LOADING (avec cache localStorage)
-// ============================================================
-function isPlayableMovie(movie) {
-  return movie && Number.isInteger(movie.id) && movie.poster_path &&
-    typeof movie.title === 'string' && movie.title.trim() &&
-    typeof movie.overview === 'string' && movie.overview.trim();
-}
+    let database = [];
+    let dailySchedule = {};
+    let game = null;
+    let timer = null;
+    let pendingMode = "classic";
+    let lastSettings = null;
+    let loading = false;
 
-function readMovieCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.movies) || !parsed.savedAt) return null;
-    if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null; // expiré
-    return parsed.movies.filter(isPlayableMovie);
-  } catch {
-    return null;
-  }
-}
-
-function writeMovieCache(movies) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ movies, savedAt: Date.now() }));
-  } catch {
-    // localStorage plein ou indisponible : on continue sans cache, pas bloquant
-  }
-}
-
-async function loadMovies() {
-  $('loadingBox').style.display = 'block';
-  $('startBtn').disabled = true;
-  $('startBtn').style.opacity = '0.4';
-  $('loadText').textContent = 'Chargement de la cinémathèque…';
-  $('loadBar').style.width = '0%';
-
-  const cached = readMovieCache();
-  if (cached && cached.length > 0) {
-    allMovies = cached;
-    $('loadText').textContent = `${allMovies.length} films chargés (cache) !`;
-    $('loadBar').style.width = '100%';
-    $('startBtn').disabled = false;
-    $('startBtn').style.opacity = '1';
-    $('startBtn').textContent = '🎬 Lancer la partie !';
-    console.log(`✅ ${allMovies.length} films chargés depuis le cache local`);
-    return;
-  }
-
-  await fetchMoviesFromTMDB();
-}
-
-async function fetchMoviesFromTMDB() {
-  const genreIds = Object.keys(GENRES);
-  const pages = 8; // 8 pages × 20 films × 18 genres ≈ 2880 films
-  totalToLoad = genreIds.length * pages + 1;
-  loadedCount = 0;
-
-  const seen = new Set();
-  const results = [];
-
-  const tasks = [];
-  for (const gId of genreIds) {
-    for (let p = 1; p <= pages; p++) {
-      tasks.push({ path: "discover/movie", params: {
-        sort_by: "popularity.desc", with_genres: gId, page: p, "vote_count.gte": 50,
-      }});
-    }
-  }
-
-  tasks.push({ path: "trending/movie/week", params: {} });
-  const BATCH = 6;
-  let failed = false;
-  let unavailable = false;
-  for (let i = 0; i < tasks.length && !unavailable; i += BATCH) {
-    await Promise.all(tasks.slice(i, i + BATCH).map(async ({ path, params }) => {
-      try {
-        const response = await fetch(tmdbUrl(path, { language: "fr-FR", ...params }), {
-          signal: AbortSignal.timeout?.(10000),
-        });
-        if (!response.ok) {
-          failed = true;
-          if ([401, 403, 404, 429].includes(response.status) || response.status >= 500) unavailable = true;
-          return;
+    const defaultStorage = () => ({
+        daily: {},
+        records: {},
+        wins: 0,
+        played: 0,
+        perfect: 0,
+        categories: {
+            movie: { wins: 0, played: 0 },
+            tv: { wins: 0, played: 0 },
+            anime: { wins: 0, played: 0 }
         }
-        const data = await response.json();
-        if (!Array.isArray(data?.results)) throw new Error('Réponse TMDB invalide');
-        for (const m of data.results) {
-          if (!isPlayableMovie(m) || seen.has(m.id)) continue;
-          seen.add(m.id);
-          results.push({ ...m, genre_main: params.with_genres ?? m.genre_ids?.[0] ?? 28 });
-        }
-      } catch {
-        failed = true;
-        unavailable = true;
-      } finally {
-        loadedCount++;
-        updateLoadBar();
-      }
-    }));
-  }
-
-  if (!results.length) {
-    $('loadText').textContent = 'Impossible de charger les films. Réessaie dans un instant.';
-    $('loadBar').style.width = '0%';
-    $('startBtn').disabled = false;
-    $('startBtn').style.opacity = '1';
-    $('startBtn').textContent = 'Réessayer';
-    return;
-  }
-
-  allMovies = results;
-  if (!failed) writeMovieCache(results);
-  $('loadText').textContent = failed
-    ? `${results.length} films disponibles (chargement partiel).`
-    : `${results.length} films chargés !`;
-  $('loadBar').style.width = '100%';
-  $('startBtn').disabled = false;
-  $('startBtn').style.opacity = '1';
-  $('startBtn').textContent = '🎬 Lancer la partie !';
-}
-
-function updateLoadBar() {
-  const pct = Math.round((loadedCount / totalToLoad) * 100);
-  $('loadBar').style.width = pct + '%';
-  $('loadText').textContent = `Chargement… ${pct}%`;
-}
-
-// ============================================================
-// DIFFICULTY
-// ============================================================
-function selectDiff(card) {
-  document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
-  card.classList.add('selected');
-  diff = card.dataset.diff;
-}
-
-// ============================================================
-// GAME FLOW
-// ============================================================
-function startGame() {
-  if (!allMovies.length) return loadMovies();
-  const cfg = DIFFICULTIES[diff];
-  initialBlur = cfg.blur;
-  lives = cfg.lives;
-  multiplier = cfg.multiplier;
-  score = 0;
-  combo = 0;
-  round = 0;
-  usedIds.clear();
-
-  updateScoreDisplay();
-  updateLivesDisplay();
-
-  $('introModal').style.display = 'none';
-  $('gameArea').style.display = 'grid';
-  nextMovie();
-}
-
-function nextMovie() {
-  if (round >= MAX_ROUNDS) return showEnd();
-
-  clearInterval(timer);
-  round++;
-  hintsUsed = [];
-  penaltyAcc = 0;
-  roundActive = true;
-  timeLeft = START_TIME;
-
-  // Reset UI
-  feedbackLine.textContent = '';
-  feedbackLine.className = 'feedback-line';
-  nextBtn.disabled = true;
-  hintContent.textContent = 'Aucun indice révélé';
-  hintContent.className = 'hint-content';
-  $('hint1Btn').disabled = false;
-  $('hint2Btn').disabled = false;
-  $('hint3Btn').disabled = false;
-  $('posterOverlay').classList.remove('show');
-  $('posterLabel').classList.remove('show');
-  movieInput.value = '';
-  acList.classList.remove('show');
-  acItems = [];
-
-  roundBadge.textContent = `Manche ${round} / ${MAX_ROUNDS}`;
-
-  if (combo >= 2) {
-    comboBadge.classList.add('show');
-    comboVal.textContent = `×${combo}`;
-  } else {
-    comboBadge.classList.remove('show');
-  }
-
-  // Pick movie
-  const pool = allMovies.filter(m => !usedIds.has(m.id));
-  if (pool.length === 0) { usedIds.clear(); }
-  const available = allMovies.filter(m => !usedIds.has(m.id));
-  currentMovie = available[Math.floor(Math.random() * available.length)];
-  usedIds.add(currentMovie.id);
-  currentGenre = GENRES[currentMovie.genre_main] || GENRES[currentMovie.genre_ids?.[0]] || '?';
-
-  // Poster with instant blur
-  posterImg.style.transition = 'none';
-  posterImg.style.filter = `blur(${initialBlur}px)`;
-  posterImg.style.transform = 'scale(1.04)';
-  void posterImg.offsetWidth;
-  posterImg.src = IMG + currentMovie.poster_path;
-  posterImg.style.transition = 'filter 0.8s ease, transform 0.5s ease';
-
-  blurFill.style.width = '100%';
-
-  // Generate choices if needed
-  if (inputMode === 'choice') generateChoices();
-
-  startTimer();
-}
-
-function startTimer() {
-  clearInterval(timer);
-  timerBar.style.transition = 'none';
-  timerBar.style.width = '100%';
-  timerBar.className = 'timer-bar';
-  void timerBar.offsetWidth;
-  timerBar.style.transition = 'width 1s linear';
-
-  timer = setInterval(() => {
-    if (!roundActive) return;
-    timeLeft--;
-    timerVal.textContent = timeLeft;
-
-    const pct = (timeLeft / START_TIME) * 100;
-    timerBar.style.width = pct + '%';
-    if (timeLeft <= 5) timerBar.className = 'timer-bar urgent';
-
-    // Progressive unblur
-    const blurNow = initialBlur * (timeLeft / START_TIME);
-    posterImg.style.filter = `blur(${Math.max(blurNow, 0)}px)`;
-    blurFill.style.width = pct + '%';
-
-    if (timeLeft <= 0) {
-      clearInterval(timer);
-      loseLife();
-      endRound(false, '⏱ Temps écoulé ! C\'était : ' + currentMovie.title);
-    }
-  }, 1000);
-}
-
-function submitGuess() {
-  const val = movieInput.value.trim();
-  if (!val || !roundActive) return;
-  checkGuess(val);
-}
-
-function checkGuess(title) {
-  if (!roundActive) return;
-  roundActive = false;
-  clearInterval(timer);
-
-  disableInputs();
-
-  const correct = normalize(title) === normalize(currentMovie.title);
-
-  if (correct) {
-    handleCorrect();
-  } else {
-    // Highlight correct in choice mode
-    if (inputMode === 'choice') {
-      document.querySelectorAll('.sug-btn').forEach(b => {
-        if (normalize(b.dataset.title) === normalize(currentMovie.title)) b.classList.add('correct');
-        else if (normalize(b.dataset.title) === normalize(title)) b.classList.add('wrong');
-      });
-    }
-    handleWrong('❌ Faux ! C\'était : ' + currentMovie.title);
-  }
-
-  revealPoster();
-  nextBtn.disabled = false;
-}
-
-function handleCorrect() {
-  combo++;
-  const timePts = Math.max(5, Math.floor(20 * (timeLeft / START_TIME)));
-  const comboPts = combo > 1 ? (combo - 1) * 5 : 0;
-  const penaltyFinal = penaltyAcc;
-  const rawPts = Math.max(2, timePts - penaltyFinal + comboPts);
-  const finalPts = Math.round(rawPts * multiplier);
-
-  score += finalPts;
-  updateScoreDisplay();
-
-  floatScore(finalPts, true);
-
-  let msg = `✅ Correct ! +${finalPts} pts`;
-  if (penaltyFinal > 0) msg += ` (−${penaltyFinal} indices)`;
-  if (combo > 1) msg += ` 🔥 Combo ×${combo}`;
-  setFeedback(msg, 'correct');
-
-  if (combo >= 3) showStreak(`🔥 COMBO ×${combo} !`);
-
-  triggerConfetti();
-}
-
-function handleWrong(msg) {
-  combo = 0;
-  loseLife();
-  setFeedback(msg, 'wrong');
-  floatScore(0, false);
-}
-
-function loseLife() {
-  if (lives > 0) lives--;
-  updateLivesDisplay();
-  if (lives <= 0) {
-    setTimeout(showEnd, 800);
-  }
-}
-
-function endRound(correct, msg) {
-  if (!correct) {
-    loseLife();
-    setFeedback(msg, 'wrong');
-  }
-  revealPoster();
-  nextBtn.disabled = false;
-  disableInputs();
-}
-
-function revealPoster() {
-  posterImg.style.filter = 'blur(0px)';
-  posterImg.style.transform = 'scale(1)';
-  blurFill.style.width = '0%';
-  $('posterOverlay').classList.add('show');
-  $('posterLabel').textContent = currentMovie.title;
-  $('posterLabel').classList.add('show');
-}
-
-function disableInputs() {
-  $('submitBtn') && ($('submitBtn').disabled = true);
-  movieInput.disabled = true;
-  $('hint1Btn').disabled = true;
-  $('hint2Btn').disabled = true;
-  $('hint3Btn').disabled = true;
-  document.querySelectorAll('.sug-btn').forEach(b => b.disabled = true);
-  acList.classList.remove('show');
-}
-
-function restartGame() {
-  $('endModal').style.display = 'none';
-  $('gameArea').style.display = 'none';
-  // Reset and show intro
-  score = 0; combo = 0; round = 0; lives = 3;
-  updateScoreDisplay();
-  $('introModal').style.display = 'flex';
-}
-
-function showEnd() {
-  clearInterval(timer);
-  $('gameArea').style.display = 'none';
-
-  saveScore();
-  renderLeaderboard();
-
-  $('finalScore').textContent = score;
-  const msgs = [
-    [150, '🏆 Maître Critique — score légendaire !'],
-    [100, '🎬 Expert de la pellicule !'],
-    [60,  '👏 Très bonne performance !'],
-    [0,   '🎥 Réessaie pour affûter ton œil !']
-  ];
-  $('endMsg').textContent = msgs.find(([min]) => score >= min)[1];
-  $('endModal').style.display = 'flex';
-}
-
-// ============================================================
-// HINTS
-// ============================================================
-function revealHint(n) {
-  if (!roundActive || hintsUsed.includes(n)) return;
-  hintsUsed.push(n);
-
-  const penalties = { 1: 5, 2: 8, 3: 15 };
-  const penalty = penalties[n];
-  penaltyAcc += penalty;
-  score = Math.max(0, score - penalty);
-  updateScoreDisplay();
-  floatScore(penalty, false);
-
-  let hintLines = [];
-  if (hintsUsed.includes(1)) hintLines.push(`Genre : ${currentGenre}`);
-  if (hintsUsed.includes(2)) hintLines.push(`Année : ${(currentMovie.release_date || '????').substring(0,4)}`);
-  if (hintsUsed.includes(3)) {
-    const syn = currentMovie.overview.split('.')[0] + '.';
-    hintLines.push(`Synopsis : ${syn}`);
-  }
-
-  hintContent.replaceChildren();
-  hintLines.forEach((line, i) => {
-    if (i) hintContent.append(document.createElement('br'));
-    hintContent.append(line);
-  });
-  hintContent.className = 'hint-content revealed';
-
-  $(`hint${n}Btn`).disabled = true;
-  setFeedback(`⚠️ Indice révélé — ${penalty} pts déduits`, 'info');
-}
-
-// ============================================================
-// MODE (text / choice)
-// ============================================================
-function setMode(mode) {
-  inputMode = mode;
-  $('modeText').classList.toggle('active', mode === 'text');
-  $('modeChoice').classList.toggle('active', mode === 'choice');
-  $('inputSection').style.display = mode === 'text' ? 'block' : 'none';
-  $('choiceSection').style.display = mode === 'choice' ? 'block' : 'none';
-
-  if (mode === 'choice' && roundActive) generateChoices();
-}
-
-function generateChoices() {
-  const pool = allMovies.filter(m => m.id !== currentMovie.id && m.title !== currentMovie.title);
-  const shuffled = shuffle([...pool]).slice(0, 3).map(m => m.title);
-  const opts = shuffle([currentMovie.title, ...shuffled]);
-
-  suggestionsGrid.innerHTML = '';
-  opts.forEach(title => {
-    const btn = document.createElement('button');
-    btn.className = 'sug-btn';
-    btn.textContent = title;
-    btn.dataset.title = title;
-    btn.onclick = () => { if (roundActive) checkGuess(title); };
-    suggestionsGrid.appendChild(btn);
-  });
-}
-
-// ============================================================
-// AUTOCOMPLETE (avec debounce)
-// ============================================================
-function onInputChange() {
-  clearTimeout(autocompleteDebounceTimer);
-  autocompleteDebounceTimer = setTimeout(runAutocomplete, AUTOCOMPLETE_DEBOUNCE_MS);
-}
-
-function runAutocomplete() {
-  const val = movieInput.value.trim().toLowerCase();
-  acIndex = -1;
-  acItems = [];
-  acList.replaceChildren();
-  if (val.length < 2) { acList.classList.remove('show'); return; }
-
-  const matches = allMovies
-    .filter(m => m.title.toLowerCase().includes(val))
-    .slice(0, 7);
-
-  acItems = matches.map(m => m.title);
-
-  if (matches.length === 0) { acList.classList.remove('show'); return; }
-
-  const highlight = new RegExp(`(${escapeRe(val)})`, 'gi');
-  acItems.forEach((title, i) => {
-    const item = document.createElement('div');
-    item.className = 'ac-item';
-    item.dataset.i = i;
-    item.addEventListener('click', () => selectAc(i));
-    title.split(highlight).forEach((part, index) => {
-      if (index % 2 === 0) return item.append(part);
-      const mark = document.createElement('em');
-      mark.textContent = part;
-      item.append(mark);
     });
-    acList.append(item);
-  });
 
-  acList.classList.add('show');
-}
+    function readStorage() {
+        try {
+            const saved = JSON.parse(
+                localStorage.getItem(CONFIG.storage) || "{}"
+            );
 
-function onInputKey(e) {
-  const items = acList.querySelectorAll('.ac-item');
-  if (e.key === 'ArrowDown') {
-    acIndex = Math.min(acIndex + 1, items.length - 1);
-    items.forEach((it, i) => it.classList.toggle('active', i === acIndex));
-    e.preventDefault();
-  } else if (e.key === 'ArrowUp') {
-    acIndex = Math.max(acIndex - 1, -1);
-    items.forEach((it, i) => it.classList.toggle('active', i === acIndex));
-    e.preventDefault();
-  } else if (e.key === 'Enter') {
-    if (acIndex >= 0 && acItems[acIndex]) {
-      selectAc(acIndex);
+            const defaults = defaultStorage();
+
+            return {
+                ...defaults,
+                ...saved,
+                daily: saved.daily || {},
+                records: saved.records || {},
+                categories: {
+                    ...defaults.categories,
+                    ...(saved.categories || {})
+                }
+            };
+        } catch {
+            return defaultStorage();
+        }
+    }
+
+    let stats = readStorage();
+
+    function saveStorage() {
+        try {
+            localStorage.setItem(
+                CONFIG.storage,
+                JSON.stringify(stats)
+            );
+        } catch (error) {
+            console.warn("Sauvegarde locale indisponible.", error);
+        }
+    }
+
+    function normalize(value) {
+        return String(value || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/œ/g, "oe")
+            .replace(/æ/g, "ae")
+            .replace(/&/g, " et ")
+            .replace(/\b(viii|vii|vi|iv|iii|ii|ix|v|x|i)\b/g, match => ({
+                i: "1",
+                ii: "2",
+                iii: "3",
+                iv: "4",
+                v: "5",
+                vi: "6",
+                vii: "7",
+                viii: "8",
+                ix: "9",
+                x: "10"
+            })[match])
+            .replace(/[^a-z0-9]/g, "");
+    }
+
+    function aliases(item) {
+        return [
+            item.title,
+            item.original_title,
+            ...(Array.isArray(item.aliases) ? item.aliases : [])
+        ].filter(Boolean);
+    }
+
+    function matchesTitle(value, item) {
+        const normalized = normalize(value);
+
+        return normalized.length > 0 &&
+            aliases(item).some(title =>
+                normalize(title) === normalized
+            );
+    }
+
+    function shuffle(items) {
+        const result = [...items];
+
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+
+        return result;
+    }
+
+    function random(items) {
+        return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function dateKey(date = new Date()) {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: CONFIG.timezone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(date);
+
+        const values = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    function previousDay(key) {
+        const date = new Date(`${key}T12:00:00Z`);
+        date.setUTCDate(date.getUTCDate() - 1);
+        return date.toISOString().slice(0, 10);
+    }
+
+    function dailyKey(category, date = dateKey()) {
+        return `${date}:${category}`;
+    }
+
+    function imageUrl(path) {
+        if (!path) return "";
+
+        if (path.startsWith("https://")) {
+            return path;
+        }
+
+        return CONFIG.imageBase + path;
+    }
+
+    function text(id, value) {
+        $(id).textContent = String(value ?? "");
+    }
+
+    function showScreen(screen) {
+        [
+            "cg-home",
+            "cg-game",
+            "cg-results",
+            "cg-loading",
+            "cg-error"
+        ].forEach(id => {
+            $(id).hidden = id !== screen;
+        });
+    }
+
+    function createElement(tag, content, className = "") {
+        const element = document.createElement(tag);
+
+        element.textContent = content;
+
+        if (className) {
+            element.className = className;
+        }
+
+        return element;
+    }
+
+    function validItem(item) {
+        return item &&
+            item.id !== undefined &&
+            typeof item.title === "string" &&
+            ["movie", "tv", "anime"].includes(item.category);
+    }
+
+    async function loadDatabase() {
+        if (loading) return;
+
+        loading = true;
+        showScreen("cg-loading");
+
+        try {
+            const response = await fetch(CONFIG.database, {
+                cache: "no-cache"
+            });
+
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            database = (
+                Array.isArray(data) ? data : data.items || []
+            ).filter(validItem);
+
+            dailySchedule = data.daily || {};
+
+            if (!database.length) {
+                throw new Error("La base ne contient aucune œuvre.");
+            }
+
+            renderHome();
+            showScreen("cg-home");
+
+        } catch (error) {
+            console.error(error);
+
+            text(
+                "error-message",
+                "La cinémathèque est temporairement indisponible."
+            );
+
+            showScreen("cg-error");
+
+        } finally {
+            loading = false;
+        }
+    }
+
+    function getPool(category) {
+        return database.filter(item =>
+            category === "mixed" || item.category === category
+        );
+    }
+
+    function getDailyItem(category, date) {
+        const scheduled = dailySchedule[date]?.[category];
+
+        if (scheduled === undefined || scheduled === null) {
+            return null;
+        }
+
+        return database.find(item =>
+            item.category === category &&
+            String(item.id) === String(scheduled)
+        ) || null;
+    }
+
+    function getStreak() {
+        const completedDates = new Set(
+            Object.entries(stats.daily)
+                .filter(([, result]) => result.completed)
+                .map(([key]) => key.slice(0, 10))
+        );
+
+        let date = dateKey();
+        let streak = 0;
+
+        if (!completedDates.has(date)) {
+            date = previousDay(date);
+        }
+
+        while (completedDates.has(date)) {
+            streak++;
+            date = previousDay(date);
+        }
+
+        return streak;
+    }
+
+    function renderHome() {
+        const today = dateKey();
+        let completed = 0;
+
+        ["movie", "tv", "anime"].forEach(category => {
+            const result = stats.daily[dailyKey(category)];
+            const status = $(`daily-${category}-status`);
+
+            const card = document.querySelector(
+                `[data-action="daily"][data-category="${category}"]`
+            );
+
+            const available = Boolean(
+                getDailyItem(category, today)
+            );
+
+            card.classList.toggle(
+                "is-completed",
+                Boolean(result?.completed)
+            );
+
+            card.disabled = !available && !result?.completed;
+
+            if (result?.completed) {
+                completed++;
+
+                status.textContent = result.won
+                    ? `Réussi · ${result.attempts}/6`
+                    : "Terminé";
+
+            } else if (result) {
+                status.textContent = "Reprendre";
+
+            } else {
+                status.textContent = available
+                    ? "Jouer"
+                    : "Bientôt disponible";
+            }
+        });
+
+        text("daily-date", today);
+        text("daily-completed", `${completed} / 3 défis terminés`);
+
+        $("daily-progress").value = completed;
+
+        text("home-streak", getStreak());
+        text("home-wins", stats.wins);
+
+        text(
+            "home-record",
+            Math.max(0, ...Object.values(stats.records))
+        );
+    }
+
+    function updateCountdown() {
+        const now = new Date();
+
+        const parts = new Intl.DateTimeFormat("fr-FR", {
+            timeZone: CONFIG.timezone,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        }).formatToParts(now);
+
+        const values = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        const elapsed =
+            Number(values.hour) * 3600 +
+            Number(values.minute) * 60 +
+            Number(values.second);
+
+        const remaining = 86400 - elapsed;
+
+        const hours = Math.floor(remaining / 3600);
+        const minutes = Math.floor((remaining % 3600) / 60);
+        const seconds = remaining % 60;
+
+        text(
+            "daily-countdown",
+            [hours, minutes, seconds]
+                .map(value => String(value).padStart(2, "0"))
+                .join(":")
+        );
+    }
+
+    function availableChallenges(item) {
+        const modes = [];
+
+        if (item.poster_path) {
+            modes.push("poster", "pixel");
+        }
+
+        if (item.backdrop_path) {
+            modes.push("backdrop");
+        }
+
+        if (item.overview) {
+            modes.push("synopsis");
+        }
+
+        if (item.cast?.length) {
+            modes.push("cast");
+        }
+
+        if (Number(item.year)) {
+            modes.push("year");
+        }
+
+        return modes;
+    }
+
+    function pickChallenge(item, requested) {
+        const available = availableChallenges(item);
+
+        if (requested === "chronology") {
+            return "chronology";
+        }
+
+        if (available.includes(requested)) {
+            return requested;
+        }
+
+        return random(available) || "poster";
+    }
+
+    function startDaily(category) {
+        const date = dateKey();
+        const key = dailyKey(category, date);
+        const saved = stats.daily[key];
+
+        const item = getDailyItem(category, date);
+
+        if (!item) {
+            if (saved?.completed) {
+                displayDailyResult(saved);
+            }
+
+            return;
+        }
+
+        if (saved?.completed) {
+            displayDailyResult(saved);
+            return;
+        }
+
+        stopTimer();
+
+        game = {
+            mode: "daily",
+            category,
+            difficulty: "normal",
+            challenge: "poster",
+            answerMode: "text",
+            date,
+            key,
+            item,
+            round: 1,
+            score: 0,
+            combo: 0,
+            lives: 3,
+            maxAttempts: CONFIG.attempts,
+            history: saved?.history || [],
+            hints: saved?.hints || 0,
+            results: [],
+            finished: false,
+            active: true
+        };
+
+        game.challenge = pickChallenge(item, "poster");
+
+        showScreen("cg-game");
+        renderRound();
+        saveDailyProgress();
+    }
+
+    function startFree(settings) {
+        stopTimer();
+
+        const pool = getPool(settings.category).filter(item =>
+            availableChallenges(item).length > 0
+        );
+
+        if (!pool.length) {
+            text("error-message", "Aucune œuvre disponible.");
+            showScreen("cg-error");
+            return;
+        }
+
+        lastSettings = { ...settings };
+
+        game = {
+            ...settings,
+            pool: shuffle(pool),
+            used: new Set(),
+            round: 0,
+            score: 0,
+            combo: 0,
+            lives: 3,
+            maxAttempts:
+                DIFFICULTIES[settings.difficulty].attempts,
+            results: [],
+            deadline: Date.now() + CONFIG.duration * 1000,
+            finished: false,
+            active: false
+        };
+
+        showScreen("cg-game");
+        nextRound();
+
+        if (settings.mode === "timed") {
+            timer = setInterval(updateTimer, 200);
+            updateTimer();
+        }
+    }
+
+    function nextRound() {
+        if (!game || game.finished) return;
+
+        if (
+            game.mode === "classic" &&
+            game.round >= CONFIG.rounds
+        ) {
+            finishGame();
+            return;
+        }
+
+        if (
+            game.mode === "survival" &&
+            game.lives <= 0
+        ) {
+            finishGame();
+            return;
+        }
+
+        if (
+            game.mode === "timed" &&
+            Date.now() >= game.deadline
+        ) {
+            finishGame();
+            return;
+        }
+
+        let available = game.pool.filter(item =>
+            !game.used.has(`${item.category}:${item.id}`)
+        );
+
+        if (!available.length) {
+            game.used.clear();
+            available = game.pool;
+        }
+
+        game.item = random(available);
+
+        game.used.add(
+            `${game.item.category}:${game.item.id}`
+        );
+
+        game.round++;
+        game.history = [];
+        game.hints = 0;
+        game.active = true;
+
+        game.currentChallenge = pickChallenge(
+            game.item,
+            game.challenge
+        );
+
+        if (game.currentChallenge === "chronology") {
+            prepareChronology();
+        }
+
+        renderRound();
+    }
+
+    function prepareChronology() {
+        const pool = getPool(game.item.category)
+            .filter(item => Number(item.year));
+
+        const others = shuffle(pool.filter(item =>
+            item.id !== game.item.id &&
+            Number(item.year) !== Number(game.item.year)
+        ));
+
+        const second = others[0];
+
+        const third = others.find(item =>
+            second && Number(item.year) !== Number(second.year)
+        );
+
+        if (!second || !third || !Number(game.item.year)) {
+            game.currentChallenge = pickChallenge(
+                game.item,
+                "poster"
+            );
+
+            return;
+        }
+
+        game.chronology = shuffle([
+            game.item,
+            second,
+            third
+        ]);
+
+        game.expectedOrder = [...game.chronology]
+            .sort((a, b) => Number(a.year) - Number(b.year))
+            .map(item => item.title);
+    }
+
+    function currentChallenge() {
+        return game.mode === "daily"
+            ? game.challenge
+            : game.currentChallenge;
+    }
+
+    function renderRound() {
+        const item = game.item;
+        const challenge = currentChallenge();
+
+        text("game-category", CATEGORIES[item.category]);
+        text("game-mode", MODES[game.mode]);
+        text("round-number", game.round);
+        text("challenge-label", CHALLENGES[challenge]);
+
+        $("guess-input").value = "";
+        $("guess-input").disabled = false;
+        $("submit-guess").disabled = false;
+        $("guess-suggestions").hidden = true;
+        $("next-round").hidden = true;
+        $("guess-feedback").className = "";
+
+        text("guess-feedback", "");
+
+        $("guess-form").hidden = false;
+        $("choice-answers").hidden = true;
+
+        $("reveal-hint").disabled = false;
+        $("skip-guess").disabled = false;
+
+        renderMetrics();
+        renderAttempts();
+        renderVisual();
+        renderHints();
+        renderHistory();
+
+        if (challenge === "chronology") {
+            renderChronologyChoices();
+
+        } else if (
+            game.answerMode === "choice" ||
+            challenge === "year"
+        ) {
+            renderChoices();
+        }
+    }
+
+    function renderMetrics() {
+        text("game-score", game.score);
+        text("game-combo", game.combo);
+
+        $("game-lives").hidden =
+            game.mode !== "survival";
+
+        text("game-lives", `${game.lives} vies`);
+
+        $("game-timer").hidden =
+            game.mode !== "timed";
+    }
+
+    function renderAttempts() {
+        const container = $("attempt-indicators");
+
+        container.replaceChildren();
+
+        for (let i = 0; i < game.maxAttempts; i++) {
+            const entry = game.history[i];
+
+            const element = createElement(
+                "span",
+                "",
+                entry
+                    ? entry.correct
+                        ? "correct"
+                        : entry.skipped
+                            ? "skipped"
+                            : "wrong"
+                    : ""
+            );
+
+            element.setAttribute(
+                "aria-label",
+                `Tentative ${i + 1}`
+            );
+
+            container.append(element);
+        }
+    }
+
+    function renderVisual(reveal = false) {
+        const item = game.item;
+        const challenge = currentChallenge();
+        const image = $("mystery-image");
+        const mysteryText = $("mystery-text");
+        const container = $("mystery-visual");
+
+        const progress = Math.min(
+            1,
+            (game.history.length + game.hints) /
+                Math.max(1, game.maxAttempts - 1)
+        );
+
+        const difficulty = DIFFICULTIES[game.difficulty];
+
+        const blur = reveal
+            ? 0
+            : Math.max(0, difficulty.blur * (1 - progress));
+
+        image.hidden = true;
+        mysteryText.hidden = true;
+
+        image.style.filter = "";
+        image.style.transform = "";
+        image.style.imageRendering = "";
+
+        $("mystery-overlay").style.background = "transparent";
+
+        container.classList.toggle(
+            "is-landscape",
+            challenge === "backdrop"
+        );
+
+        if (reveal) {
+            image.src = imageUrl(item.poster_path);
+            image.hidden = !item.poster_path;
+
+            if (!item.poster_path) {
+                mysteryText.hidden = false;
+                mysteryText.textContent = item.title;
+            }
+
+        } else if (challenge === "synopsis") {
+            mysteryText.hidden = false;
+            mysteryText.textContent = redactTitle(
+                item.overview,
+                item
+            );
+
+        } else if (challenge === "cast") {
+            mysteryText.hidden = false;
+
+            mysteryText.textContent = item.cast
+                .slice(0, Math.min(5, 2 + game.history.length))
+                .join(" · ");
+
+        } else if (challenge === "year") {
+            mysteryText.hidden = false;
+            mysteryText.textContent = item.title;
+
+        } else if (challenge === "chronology") {
+            mysteryText.hidden = false;
+
+            mysteryText.textContent = game.chronology
+                .map(item => item.title)
+                .join(" • ");
+
+        } else {
+            const path = challenge === "backdrop"
+                ? item.backdrop_path
+                : item.poster_path;
+
+            image.hidden = false;
+
+            if (challenge === "pixel") {
+                image.src = path
+                    ? `https://image.tmdb.org/t/p/w92${path}`
+                    : "";
+
+                image.style.imageRendering = "pixelated";
+                image.style.filter = `blur(${blur / 3}px)`;
+
+            } else {
+                image.src = imageUrl(path);
+                image.style.filter = `blur(${blur}px)`;
+            }
+
+            image.style.transform = "scale(1.05)";
+        }
+
+        text(
+            "challenge-instruction",
+            challenge === "year"
+                ? "Retrouve son année de sortie."
+                : challenge === "chronology"
+                    ? "Classe les œuvres de la plus ancienne à la plus récente."
+                    : "Les indices rendent le défi progressivement plus facile."
+        );
+
+        const bar = $("reveal-progress");
+        bar.replaceChildren();
+
+        for (let i = 0; i < 6; i++) {
+            bar.append(
+                createElement(
+                    "span",
+                    "",
+                    reveal || i / 5 <= progress
+                        ? "active"
+                        : ""
+                )
+            );
+        }
+    }
+
+    function redactTitle(value, item) {
+        let result = String(value || "");
+
+        aliases(item)
+            .filter(title => title.length >= 4)
+            .forEach(title => {
+                const escaped = title.replace(
+                    /[.*+?^${}()|[\]\\]/g,
+                    "\\$&"
+                );
+
+                result = result.replace(
+                    new RegExp(escaped, "gi"),
+                    "████"
+                );
+            });
+
+        return result;
+    }
+
+    function hintList() {
+        const item = game.item;
+
+        return [
+            item.genres?.length
+                ? `Genre : ${item.genres.join(", ")}`
+                : null,
+
+            currentChallenge() !== "year" && item.year
+                ? `Année : ${item.year}`
+                : null,
+
+            item.country
+                ? `Pays : ${item.country}`
+                : null,
+
+            item.cast?.length
+                ? `Casting : ${item.cast.slice(0, 2).join(", ")}`
+                : null,
+
+            item.overview
+                ? `Synopsis : ${redactTitle(item.overview, item)}`
+                : null
+        ].filter(Boolean);
+    }
+
+    function renderHints() {
+        const container = $("revealed-hints");
+        const hints = hintList();
+
+        container.replaceChildren();
+
+        hints.slice(0, game.hints).forEach(hint => {
+            container.append(createElement("div", hint));
+        });
+
+        $("reveal-hint").disabled =
+            !game.active ||
+            game.hints >= hints.length;
+    }
+
+    function revealHint() {
+        if (!game?.active) return;
+
+        if (game.hints >= hintList().length) return;
+
+        game.hints++;
+
+        renderHints();
+        renderVisual();
+
+        if (game.mode === "daily") {
+            saveDailyProgress();
+        }
+    }
+
+    function renderHistory() {
+        const container = $("guess-history");
+
+        container.replaceChildren();
+
+        game.history.forEach(entry => {
+            const prefix = entry.correct
+                ? "✓"
+                : entry.skipped
+                    ? "—"
+                    : "✗";
+
+            container.append(
+                createElement(
+                    "div",
+                    `${prefix} ${entry.value}`,
+                    entry.correct ? "correct" : "wrong"
+                )
+            );
+        });
+    }
+
+    function renderSuggestions() {
+        const input = $("guess-input");
+        const container = $("guess-suggestions");
+
+        container.replaceChildren();
+
+        if (!game?.active) {
+            container.hidden = true;
+            return;
+        }
+
+        const query = normalize(input.value);
+
+        if (query.length < 2) {
+            container.hidden = true;
+            return;
+        }
+
+        const matches = getPool(game.item.category)
+            .filter(item =>
+                aliases(item).some(title =>
+                    normalize(title).includes(query)
+                )
+            )
+            .sort((a, b) =>
+                a.title.localeCompare(b.title, "fr")
+            )
+            .slice(0, 8);
+
+        matches.forEach(item => {
+            const button = createElement(
+                "button",
+                `${item.title}${item.year ? ` (${item.year})` : ""}`
+            );
+
+            button.type = "button";
+            button.setAttribute("role", "option");
+
+            button.addEventListener("click", () => {
+                input.value = item.title;
+                container.hidden = true;
+                input.focus();
+            });
+
+            container.append(button);
+        });
+
+        container.hidden = !matches.length;
+    }
+
+    function renderChoices() {
+        const container = $("choice-answers");
+        const item = game.item;
+
+        $("guess-form").hidden = true;
+        container.hidden = false;
+        container.replaceChildren();
+
+        let options;
+
+        if (currentChallenge() === "year") {
+            const year = Number(item.year);
+
+            options = shuffle([
+                year,
+                year - 2,
+                year + 3,
+                year - 5
+            ]).map(String);
+
+        } else {
+            const others = shuffle(
+                getPool(item.category).filter(other =>
+                    other.id !== item.id &&
+                    !matchesTitle(other.title, item)
+                )
+            );
+
+            const titles = [...new Set(
+                others.map(other => other.title)
+            )].slice(0, 3);
+
+            options = shuffle([item.title, ...titles]);
+        }
+
+        options.forEach(value => {
+            const button = createElement("button", value);
+
+            button.type = "button";
+
+            button.addEventListener("click", () => {
+                submitGuess(value);
+                button.disabled = true;
+            });
+
+            container.append(button);
+        });
+    }
+
+    function renderChronologyChoices() {
+        const container = $("choice-answers");
+
+        $("guess-form").hidden = true;
+        container.hidden = false;
+        container.replaceChildren();
+
+        let selected = [];
+
+        game.chronology.forEach(item => {
+            const button = createElement("button", item.title);
+
+            button.type = "button";
+
+            button.addEventListener("click", () => {
+                if (!game.active) return;
+
+                selected.push(item.title);
+                button.disabled = true;
+
+                button.textContent =
+                    `${selected.length}. ${item.title}`;
+
+                if (selected.length === 3) {
+                    const correct = selected.every(
+                        (title, index) =>
+                            title === game.expectedOrder[index]
+                    );
+
+                    submitGuess(
+                        selected.join(" → "),
+                        false,
+                        correct
+                    );
+
+                    if (game.active) {
+                        renderChronologyChoices();
+                    }
+                }
+            });
+
+            container.append(button);
+        });
+    }
+
+    function submitGuess(
+        value,
+        skipped = false,
+        forcedCorrect = null
+    ) {
+        if (!game?.active || game.finished) return;
+
+        if (!skipped && !String(value).trim()) return;
+
+        let correct = false;
+
+        if (!skipped) {
+            if (forcedCorrect !== null) {
+                correct = forcedCorrect;
+
+            } else if (currentChallenge() === "year") {
+                correct = Number(value) === Number(game.item.year);
+
+            } else {
+                correct = matchesTitle(value, game.item);
+            }
+        }
+
+        game.history.push({
+            value: skipped ? "Tentative passée" : String(value),
+            correct,
+            skipped
+        });
+
+        $("guess-input").value = "";
+        $("guess-suggestions").hidden = true;
+
+        renderAttempts();
+        renderHistory();
+
+        if (correct) {
+            finishRound(true);
+            return;
+        }
+
+        if (game.history.length >= game.maxAttempts) {
+            finishRound(false);
+            return;
+        }
+
+        feedback(
+            skipped
+                ? "Tentative passée. Un indice est débloqué."
+                : "Ce n'est pas la bonne réponse.",
+            skipped ? "info" : "wrong"
+        );
+
+        if (game.hints < hintList().length) {
+            game.hints++;
+        }
+
+        renderHints();
+        renderVisual();
+
+        if (game.mode === "daily") {
+            saveDailyProgress();
+        }
+    }
+
+    function feedback(message, type) {
+        const element = $("guess-feedback");
+
+        element.textContent = message;
+        element.className = type;
+    }
+
+    function finishRound(won) {
+        if (!game?.active) return;
+
+        game.active = false;
+
+        const attempts = game.history.length;
+
+        let points = 0;
+
+        if (won) {
+            game.combo++;
+
+            const base = Math.max(
+                10,
+                100 -
+                    (attempts - 1) * 15 -
+                    game.hints * 8
+            );
+
+            const multiplier = game.mode === "daily"
+                ? 1
+                : DIFFICULTIES[game.difficulty].multiplier;
+
+            points = Math.round(
+                base * multiplier +
+                Math.max(0, game.combo - 1) * 5
+            );
+
+            game.score += points;
+
+            stats.wins++;
+            stats.categories[game.item.category].wins++;
+
+            if (attempts === 1 && game.hints === 0) {
+                stats.perfect++;
+            }
+
+        } else {
+            game.combo = 0;
+
+            if (game.mode === "survival") {
+                game.lives--;
+            }
+        }
+
+        stats.played++;
+        stats.categories[game.item.category].played++;
+
+        const result = {
+            id: game.item.id,
+            category: game.item.category,
+            title: game.item.title,
+            poster: game.item.poster_path,
+            won,
+            attempts,
+            hints: game.hints,
+            points,
+            history: [...game.history]
+        };
+
+        game.results.push(result);
+
+        renderMetrics();
+        renderVisual(true);
+
+        feedback(
+            won
+                ? `Bonne réponse : ${game.item.title} · +${points} pts`
+                : `La réponse était : ${game.item.title}`,
+            won ? "correct" : "wrong"
+        );
+
+        $("guess-input").disabled = true;
+        $("submit-guess").disabled = true;
+        $("reveal-hint").disabled = true;
+        $("skip-guess").disabled = true;
+
+        $("choice-answers")
+            .querySelectorAll("button")
+            .forEach(button => button.disabled = true);
+
+        if (game.mode === "daily") {
+            stats.daily[game.key] = {
+                ...result,
+                date: game.date,
+                completed: true
+            };
+
+            game.finished = true;
+        }
+
+        saveStorage();
+
+        $("next-round").hidden = false;
+
+        $("next-round").textContent =
+            game.mode === "daily" ||
+            (game.mode === "classic" &&
+                game.round >= CONFIG.rounds) ||
+            (game.mode === "survival" &&
+                game.lives <= 0)
+                ? "Voir mon résultat"
+                : "Manche suivante";
+    }
+
+    function saveDailyProgress() {
+        if (!game || game.mode !== "daily") return;
+
+        stats.daily[game.key] = {
+            date: game.date,
+            id: game.item.id,
+            category: game.category,
+            completed: false,
+            history: [...game.history],
+            hints: game.hints
+        };
+
+        saveStorage();
+    }
+
+    function stopTimer() {
+        clearInterval(timer);
+        timer = null;
+    }
+
+    function updateTimer() {
+        if (!game || game.mode !== "timed") return;
+
+        const seconds = Math.max(
+            0,
+            Math.ceil((game.deadline - Date.now()) / 1000)
+        );
+
+        text("game-timer", `${seconds}s`);
+
+        $("game-timer").classList.toggle(
+            "is-urgent",
+            seconds <= 10
+        );
+
+        if (seconds === 0) {
+            finishGame();
+        }
+    }
+
+    function finishGame() {
+        if (!game) return;
+
+        stopTimer();
+
+        game.active = false;
+        game.finished = true;
+
+        const key = [
+            game.mode,
+            game.category,
+            game.difficulty,
+            game.challenge,
+            game.answerMode
+        ].join(":");
+
+        stats.records[key] = Math.max(
+            stats.records[key] || 0,
+            game.score
+        );
+
+        saveStorage();
+
+        const wins = game.results.filter(
+            result => result.won
+        ).length;
+
+        text("result-title", "Partie terminée");
+        text("result-score", `${game.score} pts`);
+
+        text(
+            "result-description",
+            `${wins} œuvre(s) trouvée(s) sur ${game.results.length}.`
+        );
+
+        text(
+            "result-details",
+            `Record personnel : ${stats.records[key]} points`
+        );
+
+        $("result-poster").hidden = true;
+        $("play-again").hidden = false;
+
+        renderResultGrid(game.results.map(result => ({
+            correct: result.won
+        })));
+
+        $("share-result").dataset.message =
+            `CinéGuess — ${MODES[game.mode]}\n` +
+            `${game.score} points · ${wins} bonnes réponses\n` +
+            location.href.split("#")[0];
+
+        showScreen("cg-results");
+    }
+
+    function displayDailyResult(result) {
+        stopTimer();
+
+        text(
+            "result-title",
+            result.won ? "Défi réussi !" : "Défi terminé"
+        );
+
+        text("result-description", result.title);
+        text("result-score", `${result.points || 0} pts`);
+
+        text(
+            "result-details",
+            result.won
+                ? `Trouvé en ${result.attempts}/6 tentatives`
+                : "Rendez-vous demain pour un nouveau défi."
+        );
+
+        $("result-poster").hidden = !result.poster;
+
+        if (result.poster) {
+            $("result-poster").src = imageUrl(result.poster);
+        }
+
+        $("play-again").hidden = true;
+
+        renderResultGrid(result.history || []);
+
+        const squares = (result.history || [])
+            .map(entry => entry.correct ? "🟩" : "🟥")
+            .join("");
+
+        $("share-result").dataset.message =
+            `CinéGuess — ${CATEGORIES[result.category]}\n` +
+            `${result.date} · ${result.won ? result.attempts : "X"}/6\n` +
+            `${squares}\n` +
+            location.href.split("#")[0];
+
+        showScreen("cg-results");
+    }
+
+    function renderResultGrid(results) {
+        const container = $("result-grid");
+
+        container.replaceChildren();
+
+        results.forEach(result => {
+            container.append(
+                createElement(
+                    "span",
+                    "",
+                    result.correct ? "correct" : "wrong"
+                )
+            );
+        });
+    }
+
+    async function shareResult() {
+        const message = $("share-result").dataset.message;
+
+        if (!message) return;
+
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: "CinéGuess",
+                    text: message
+                });
+
+            } else {
+                await navigator.clipboard.writeText(message);
+
+                text("share-result", "Résultat copié !");
+
+                setTimeout(() => {
+                    text("share-result", "Partager mon résultat");
+                }, 2000);
+            }
+
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                window.prompt("Copie ton résultat :", message);
+            }
+        }
+    }
+
+    function renderStats() {
+        const summary = $("stats-summary");
+        summary.replaceChildren();
+
+        [
+            `Œuvres trouvées : ${stats.wins}`,
+            `Manches terminées : ${stats.played}`,
+            `Série quotidienne : ${getStreak()} jour(s)`,
+            `Réussite : ${
+                stats.played
+                    ? Math.round(stats.wins / stats.played * 100)
+                    : 0
+            } %`
+        ].forEach(value => {
+            summary.append(createElement("div", value));
+        });
+
+        const categories = $("category-stats");
+        categories.replaceChildren();
+
+        Object.entries(stats.categories).forEach(([key, value]) => {
+            categories.append(
+                createElement(
+                    "div",
+                    `${CATEGORIES[key]} : ${value.wins}/${value.played}`
+                )
+            );
+        });
+
+        const records = $("personal-records");
+        records.replaceChildren();
+
+        Object.entries(stats.records)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 15)
+            .forEach(([key, score]) => {
+                const [mode, category, difficulty, challenge] =
+                    key.split(":");
+
+                records.append(
+                    createElement(
+                        "div",
+                        `${MODES[mode]} · ${CATEGORIES[category]} · ` +
+                        `${difficulty} · ${CHALLENGES[challenge] || challenge}` +
+                        ` : ${score} pts`
+                    )
+                );
+            });
+
+        if (!records.children.length) {
+            records.append(
+                createElement("div", "Aucun record enregistré.")
+            );
+        }
+
+        const tripleCrown = Object.entries(stats.daily)
+            .some(([key, result]) => {
+                if (!result.won) return false;
+
+                const date = key.slice(0, 10);
+
+                return ["movie", "tv", "anime"].every(category =>
+                    stats.daily[dailyKey(category, date)]?.won
+                );
+            });
+
+        const achievements = [
+            ["Premier clap", "Trouver une œuvre", stats.wins >= 1],
+            ["Œil de lynx", "Réussir sans indice", stats.perfect >= 1],
+            ["Cinéphile", "Trouver 100 films", stats.categories.movie.wins >= 100],
+            ["Sérivore", "Trouver 50 séries", stats.categories.tv.wins >= 50],
+            ["Otaku", "Trouver 50 animés", stats.categories.anime.wins >= 50],
+            ["Fidèle", "Jouer 7 jours de suite", getStreak() >= 7],
+            ["Triple couronne", "Réussir les trois défis du jour", tripleCrown],
+            ["Légende", "Trouver 500 œuvres", stats.wins >= 500]
+        ];
+
+        const achievementGrid = $("achievements-grid");
+        achievementGrid.replaceChildren();
+
+        achievements.forEach(([name, description, unlocked]) => {
+            const card = createElement(
+                "div",
+                "",
+                unlocked ? "unlocked" : "locked"
+            );
+
+            card.append(
+                createElement("strong", `${unlocked ? "✓" : "○"} ${name}`),
+                createElement("p", description)
+            );
+
+            achievementGrid.append(card);
+        });
+
+        const history = $("daily-history");
+        history.replaceChildren();
+
+        Object.entries(stats.daily)
+            .filter(([, result]) => result.completed)
+            .sort((a, b) => b[0].localeCompare(a[0]))
+            .slice(0, 30)
+            .forEach(([key, result]) => {
+                history.append(
+                    createElement(
+                        "div",
+                        `${key.slice(0, 10)} · ` +
+                        `${CATEGORIES[result.category]} · ` +
+                        `${result.won ? "Réussi" : "Échec"}`
+                    )
+                );
+            });
+    }
+
+    function goHome() {
+        stopTimer();
+
+        if (game?.active && game.mode !== "daily") {
+            if (!confirm("Abandonner la partie en cours ?")) {
+                if (game.mode === "timed") {
+                    timer = setInterval(updateTimer, 200);
+                }
+
+                return;
+            }
+        }
+
+        game = null;
+
+        renderHome();
+        showScreen("cg-home");
+    }
+
+    function bindEvents() {
+        document.querySelectorAll('[data-action="daily"]')
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    startDaily(button.dataset.category);
+                });
+            });
+
+        document.querySelectorAll("[data-mode]")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    pendingMode = button.dataset.mode;
+                    $("settings-dialog").showModal();
+                });
+            });
+
+        $("settings-form").addEventListener("submit", event => {
+            event.preventDefault();
+
+            $("settings-dialog").close();
+
+            startFree({
+                mode: pendingMode,
+                category: $("category-select").value,
+                challenge: $("challenge-select").value,
+                difficulty: $("difficulty-select").value,
+                answerMode: $("answer-select").value
+            });
+        });
+
+        $("close-settings").addEventListener("click", () => {
+            $("settings-dialog").close();
+        });
+
+        $("guess-form").addEventListener("submit", event => {
+            event.preventDefault();
+            submitGuess($("guess-input").value);
+        });
+
+        $("guess-input").addEventListener(
+            "input",
+            renderSuggestions
+        );
+
+        $("guess-input").addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                $("guess-suggestions").hidden = true;
+            }
+
+            if (event.key === "ArrowDown") {
+                const first = $("guess-suggestions")
+                    .querySelector("button");
+
+                if (first && !$("guess-suggestions").hidden) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        document.addEventListener("click", event => {
+            if (!event.target.closest(".cg-search-wrapper")) {
+                $("guess-suggestions").hidden = true;
+            }
+        });
+
+        $("reveal-hint").addEventListener("click", revealHint);
+
+        $("skip-guess").addEventListener("click", () => {
+            submitGuess("", true);
+        });
+
+        $("next-round").addEventListener("click", () => {
+            if (!game) return;
+
+            if (game.mode === "daily") {
+                displayDailyResult(stats.daily[game.key]);
+            } else {
+                nextRound();
+            }
+        });
+
+        $("leave-game").addEventListener("click", goHome);
+        $("back-home").addEventListener("click", goHome);
+
+        $("play-again").addEventListener("click", () => {
+            if (lastSettings) {
+                startFree(lastSettings);
+            } else {
+                goHome();
+            }
+        });
+
+        $("share-result").addEventListener("click", shareResult);
+
+        $("open-stats").addEventListener("click", () => {
+            renderStats();
+            $("stats-dialog").showModal();
+        });
+
+        $("close-stats").addEventListener("click", () => {
+            $("stats-dialog").close();
+        });
+
+        $("retry-loading").addEventListener("click", loadDatabase);
+
+        $("mystery-image").addEventListener("error", () => {
+            $("mystery-image").hidden = true;
+            $("mystery-text").hidden = false;
+
+            text(
+                "mystery-text",
+                "Image indisponible. Utilise les indices."
+            );
+        });
+    }
+
+    function init() {
+        if (!$("cineguess")) return;
+
+        bindEvents();
+        updateCountdown();
+
+        let currentDate = dateKey();
+
+        setInterval(() => {
+            updateCountdown();
+
+            if (dateKey() !== currentDate) {
+                currentDate = dateKey();
+                loadDatabase();
+            }
+        }, 1000);
+
+        loadDatabase();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
     } else {
-      submitGuess();
-    }
-  } else if (e.key === 'Escape') {
-    acList.classList.remove('show');
-  }
-}
-
-function selectAc(i) {
-  movieInput.value = acItems[i];
-  acList.classList.remove('show');
-  movieInput.focus();
-}
-
-// ============================================================
-// UI HELPERS
-// ============================================================
-function setFeedback(msg, type) {
-  feedbackLine.textContent = msg;
-  feedbackLine.className = 'feedback-line ' + type;
-}
-
-function updateScoreDisplay() {
-  scoreVal.textContent = score;
-}
-
-function updateLivesDisplay() {
-    const container = document.getElementById('livesDisplay');
-    if (!container) return;
-
-    // On récupère le nombre de vies total selon la difficulté choisie
-    const totalMaxLives = DIFFICULTIES[diff].lives;
-    let heartHTML = '';
-
-    for (let i = 0; i < totalMaxLives; i++) {
-        // Si l'index i est inférieur aux vies restantes (ex: 1 < 2), le cœur est plein
-        // Sinon, on lui donne la classe .lost
-        const isLost = i >= lives;
-        heartHTML += `<span class="life ${isLost ? 'lost' : ''}"><i class="fas fa-heart"></i></span>`;
+        init();
     }
 
-    container.innerHTML = heartHTML;
-}
-
-function floatScore(pts, positive) {
-  const el = document.createElement('div');
-  el.className = 'score-float';
-  el.style.color = positive ? '#3dd68c' : '#e84545';
-  el.textContent = positive ? `+${pts}` : `−${pts}`;
-  el.style.left = (window.innerWidth / 2) + 'px';
-  el.style.top = '80px';
-  document.body.appendChild(el);
-  el.style.animation = 'float-up 1.2s ease forwards';
-  setTimeout(() => el.remove(), 1300);
-}
-
-function showStreak(msg) {
-  streakBanner.textContent = msg;
-  streakBanner.classList.add('show');
-  setTimeout(() => streakBanner.classList.remove('show'), 2200);
-}
-
-function triggerConfetti() {
-  const colors = ['#f0c040','#3dd68c','#4d9fff','#e84545','#ffd966','#c084fc'];
-  for (let i = 0; i < 60; i++) {
-    const el = document.createElement('div');
-    el.className = 'confetto';
-    el.style.left = Math.random() * 100 + 'vw';
-    el.style.top = '-10px';
-    el.style.background = colors[Math.floor(Math.random() * colors.length)];
-    el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
-    el.style.animationDelay = (Math.random() * 0.8) + 's';
-    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-    el.style.width = el.style.height = (Math.random() * 6 + 5) + 'px';
-    el.style.setProperty('--dx', (Math.random() * 200 - 100) + 'px');
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 4000);
-  }
-}
-
-// ============================================================
-// LEADERBOARD (localStorage)
-// ============================================================
-const LB_KEY = 'cinaguess_lb';
-
-function readScores() {
-  try {
-    const scores = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
-    return Array.isArray(scores) ? scores.filter(e =>
-      Number.isFinite(e?.score) && typeof e.diff === 'string' &&
-      Object.hasOwn(DIFFICULTIES, e.diff) && typeof e.date === 'string'
-    ).slice(0, 10) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveScore() {
-  const lb = readScores();
-  lb.push({ score, diff, date: new Date().toLocaleDateString('fr-FR') });
-  lb.sort((a, b) => b.score - a.score);
-  try { localStorage.setItem(LB_KEY, JSON.stringify(lb.slice(0, 10))); } catch { /* Stockage indisponible */ }
-}
-
-function renderLeaderboard() {
-  const lb = readScores();
-  if (!lb.length) { $('lbDisplay').innerHTML = ''; return; }
-  const medals = ['🥇','🥈','🥉'];
-  $('lbDisplay').innerHTML = `
-    <div class="lb-list">
-      <h4>Meilleurs scores</h4>
-      ${lb.map((e, i) => `
-        <div class="lb-item">
-          <span class="lb-rank${i===0?' first':''}">${medals[i] || (i+1)+'.'}</span>
-          <span class="lb-date"></span>
-          <span class="lb-diff ${e.diff}">${DIFFICULTIES[e.diff].label}</span>
-          <span class="lb-score">${e.score} pts</span>
-        </div>
-      `).join('')}
-    </div>`;
-  $('lbDisplay').querySelectorAll('.lb-date').forEach((el, i) => { el.textContent = lb[i].date; });
-}
-
-// ============================================================
-// UTILS
-// ============================================================
-function normalize(s) {
-  return s.trim().toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9 ]/g, '');
-}
-
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function escapeRe(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// Close autocomplete on outside click
-document.addEventListener('click', e => {
-  if (!e.target.closest('#inputSection')) acList.classList.remove('show');
-});
-
-// Keyboard submit
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target === movieInput) return; // handled above
-});
-
-// ============================================================
-// INIT
-// ============================================================
-window.addEventListener('DOMContentLoaded', () => {
-  // Re-enable submit when round is active
-  const origSubmit = $('submitBtn');
-  origSubmit.addEventListener('click', submitGuess);
-
-  loadMovies();
-});
+})();
