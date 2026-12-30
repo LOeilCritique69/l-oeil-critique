@@ -620,6 +620,7 @@
 
 #guess-form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
 }
 
@@ -630,7 +631,12 @@
 }
 
 .cg-search-wrapper {
-    position: relative;
+    min-width: 0;
+}
+
+#guess-input,
+#submit-guess {
+    scroll-margin-top: calc(var(--header-total-h, 114px) + 12px);
 }
 
 #cineguess input,
@@ -655,12 +661,10 @@
 }
 
 #guess-suggestions {
-    position: absolute;
-    z-index: 20;
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
-    max-height: 300px;
+    /* La liste occupe sa place dans le formulaire et laisse le bouton accessible. */
+    margin-top: 6px;
+    max-height: 220px;
+    max-height: clamp(6rem, 26dvh, 220px);
     overflow-y: auto;
     border: 1px solid var(--cg-border);
     border-radius: 12px;
@@ -668,16 +672,22 @@
     box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
 }
 
-#guess-suggestions > * {
+#guess-suggestions > [role="option"] {
     display: block;
     width: 100%;
     text-align: left;
+    overflow-wrap: anywhere;
+    white-space: normal;
     padding: 12px 14px;
     border: none;
     border-radius: 0;
     border-bottom: 1px solid var(--cg-border);
     cursor: pointer;
     color: var(--cg-text);
+}
+
+#cineguess #guess-suggestions > :focus-visible {
+    outline-offset: -3px;
 }
 
 #guess-suggestions > *:hover,

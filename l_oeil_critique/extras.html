@@ -1,167 +1,262 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Extras – CinéGuess, SpideyTrack et calendrier | L’Œil Critique</title>
+    <meta name="description" content="Devine le film, la série et l’anime du jour avec CinéGuess, suis les trois Spider-Man sur Marveldle et consulte le calendrier des sorties en France.">
+    <meta name="theme-color" content="#101012">
 
-    <title>Extras – L'Œil Critique</title>
-
-    <meta name="description" content="Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.">
-    <meta name="keywords" content="jeux cinéma, devine le film, spideytrack, tracker marveldle, L'Œil Critique">
-
-    <meta property="og:title" content="Extras – L'Œil Critique">
-    <meta property="og:description" content="Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.">
+    <link rel="canonical" href="https://l-oeil-critique.netlify.app/l_oeil_critique/extras.html">
+    <meta property="og:title" content="Extras – CinéGuess, SpideyTrack et calendrier | L’Œil Critique">
+    <meta property="og:description" content="Trois défis par jour avec CinéGuess, le suivi de Marveldle et le calendrier des sorties en France.">
     <meta property="og:image" content="https://l-oeil-critique.netlify.app/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="fr_FR">
     <meta property="og:url" content="https://l-oeil-critique.netlify.app/l_oeil_critique/extras.html">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="assets/img/logo_chef_doeuvre_processed_copy.jpg" type="image/jpeg">
 
-    <link rel="canonical" href="https://l-oeil-critique.netlify.app/l_oeil_critique/extras.html">
-    <link rel="icon" href="assets/img/logo_chef_doeuvre_processed_copy.jpg" type="image/jpeg"/>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com"/>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
-
-    <link rel="stylesheet" href="css/chef_d_oeuvre.css"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/chef_d_oeuvre.css">
     <link rel="stylesheet" href="/l_oeil_critique/css/ads.css">
-
     <script defer src="/l_oeil_critique/assets/js/ads.js"></script>
 
     <style>
-        /* Carte temporairement indisponible */
-        .hub-nav__card--maintenance {
-            position: relative;
-            cursor: not-allowed;
-            opacity: 0.65;
-            filter: saturate(0.35);
-            border-style: dashed;
-        }
-
-        .hub-nav__card--maintenance:hover {
-            transform: none;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-
-        .maintenance-badge {
-            display: inline-flex;
+        /* L’en-tête fixe est déjà compensé sur body par la feuille commune. */
+        .extras { padding: clamp(1.25rem, 3.3vw, 3rem) 0 clamp(2rem, 5vw, 5rem); }
+        .extras .hub-nav__intro { margin-bottom: clamp(1.6rem, 3vw, 2.6rem); }
+        .extras .hub-nav__title {
+            display: flex;
             align-items: center;
-            gap: 7px;
-            width: fit-content;
-            margin-bottom: 12px;
-            padding: 5px 9px;
-            border: 1px solid var(--line-on-ink-strong);
-            border-radius: 4px;
-            color: var(--brass-light);
-            background: var(--ink-2);
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            justify-content: center;
+            gap: 1.2rem;
+            color: var(--paper);
+            font-size: clamp(2.4rem, 5vw, 3.7rem);
+            letter-spacing: -.035em;
+            line-height: 1.1;
+            text-transform: none;
+            margin: 0;
         }
-
-        .maintenance-badge::before {
+        .extras .hub-nav__title::before,
+        .extras .hub-nav__title::after {
             content: "";
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--brass);
+            width: clamp(2.5rem, 7vw, 5rem);
+            border-top: 1px solid var(--line-on-ink-strong);
         }
-
-        .maintenance-description {
+        .extras .hub-nav__grid { gap: clamp(.9rem, 1.75vw, 1.4rem); }
+        .extras .hub-nav__card {
+            --accent: var(--brass-light);
+            --tint: #362d20;
+            --pad: clamp(1.25rem, 2vw, 1.65rem);
+            padding: 0 var(--pad) var(--pad);
+            justify-content: flex-start;
+            min-width: 0;
+        }
+        .extras .hub-nav__card--series { --accent: #ff9a8f; --tint: #3a2024; }
+        .extras .hub-nav__card--tierlist { --accent: #a7c7f5; --tint: #1d2c3f; }
+        .extras .hub-nav__card:is(:hover, :focus-visible) { border-color: var(--accent); }
+        .extras-illustration {
+            color: var(--accent);
+            background: radial-gradient(ellipse at 50% 25%, var(--tint), transparent 80%);
+            height: clamp(8rem, 12vw, 10.25rem);
+            margin: 0 calc(-1 * var(--pad)) 1.1rem;
+            border-bottom: 1px solid var(--line-on-ink);
+            display: grid;
+            place-items: center;
+        }
+        .extras-illustration svg {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linejoin: round;
+            stroke-linecap: round;
+        }
+        .extras .hub-nav__eyebrow {
+            color: var(--accent);
+            font: 500 .72rem/1.5 var(--font-mono);
+            letter-spacing: .12em;
+            opacity: 1;
+            margin: 0 0 .45rem;
+        }
+        .extras .hub-nav__card-title {
+            font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+            line-height: 1.15;
+            letter-spacing: -.025em;
+            margin: 0 0 .6rem;
+        }
+        .extras-description {
             color: var(--paper-soft);
-            font-size: 0.85rem;
-            line-height: 1.5;
-            margin-top: 10px;
+            font: 400 .96rem/1.58 var(--font-body);
+            margin-bottom: 1.5rem;
+            text-wrap: pretty;
+        }
+        .extras .hub-nav__cta {
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--line-on-ink);
+            color: var(--accent);
+            font: 600 .94rem/1.3 var(--font-body);
+        }
+        .extras .arrow { font-size: 1.3rem; line-height: 1; }
+        @media (max-width: 900px) {
+            .extras { max-width: 38rem; padding-top: .75rem; }
+            .extras .hub-nav__card { min-height: 0; padding: 1.15rem; }
+            .extras-illustration {
+                position: absolute;
+                inset: 0 0 auto auto;
+                width: 6rem;
+                height: 5rem;
+                margin: 0;
+                border: 0;
+            }
+            .extras-illustration svg { width: 100%; }
+            .extras .hub-nav__eyebrow, .extras .hub-nav__card-title { margin-right: 5.1rem; }
+            .extras-description { margin-bottom: .95rem; font-size: .92rem; }
+            .extras .hub-nav__cta { padding-top: .85rem; }
+        }
+        @media (max-width: 360px) {
+            .extras-illustration { display: none; }
+            .extras .hub-nav__eyebrow, .extras .hub-nav__card-title { margin-right: 0; }
         }
     </style>
 </head>
-
 <body>
-
 <main id="contenu">
-
-    <section class="hub-nav container"
-             style="padding-top: calc(var(--header-h) + 3rem);">
-
+    <section class="hub-nav container extras" aria-labelledby="titre-extras">
         <div class="hub-nav__intro">
-            <h1 class="hub-nav__title">Extras</h1>
-            <p class="hub-nav__subtitle">
-                Les à-côtés du site : jeux, trackers et calendrier autour du cinéma.
-            </p>
+            <h1 class="hub-nav__title" id="titre-extras">Extras</h1>
         </div>
 
         <div class="hub-nav__grid">
-
-            <!-- DEVINE LE FILM — MAINTENANCE -->
-            <div class="hub-nav__card hub-nav__card--films hub-nav__card--maintenance"
-                 aria-disabled="true">
-
-                <div>
-                    <span class="maintenance-badge">
-                        En maintenance
-                    </span>
-
-                    <span class="hub-nav__eyebrow">Jeu</span>
-
-                    <h3 class="hub-nav__card-title">
-                        Devine Le Film
-                    </h3>
-
-                    <p class="maintenance-description">
-                        Le jeu est temporairement indisponible.
-                        Des améliorations techniques sont en cours.
-                    </p>
+            <a class="hub-nav__card hub-nav__card--films" href="devine-le-film.html">
+                <div class="extras-illustration" aria-hidden="true">
+                    <svg viewBox="0 0 220 140" focusable="false">
+                        <g opacity=".32" stroke-width="1">
+                            <circle cx="110" cy="70" r="59" stroke-dasharray="1 5"/>
+                            <path d="M22 84h21m-10 6h14m119-32h25m-20 6h10M61 35l-8-7m3 13-9-3m119 64 8 7m-2-14 8 3"/>
+                        </g>
+                        <g transform="rotate(-10 110 70)">
+                            <rect x="69" y="52" width="86" height="55" rx="4" fill="currentColor" fill-opacity=".08"/>
+                            <path d="M69 64h86M81 52l9 12m8-12 9 12m8-12 9 12m8-12 9 12"/>
+                            <g transform="rotate(-13 69 52)">
+                                <rect x="69" y="40" width="86" height="12" rx="2"/>
+                                <path d="M81 52l9-12m8 12 9-12m8 12 9-12m8 12 9-12"/>
+                            </g>
+                            <path d="M105 79c0-9 15-9 15-1 0 6-8 5-8 11" stroke-width="3.2"/>
+                            <circle cx="112" cy="96" r="1.6" fill="currentColor"/>
+                            <path d="M77 98h17m36 0h17" opacity=".5"/>
+                        </g>
+                        <path d="M176 33q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8ZM47 57v9m-4-4.5h8"/>
+                    </svg>
                 </div>
-
+                <span class="hub-nav__eyebrow" id="cineguess-etat">Jeu quotidien</span>
+                <h2 class="hub-nav__card-title">CinéGuess</h2>
+                <p class="extras-description">Devine le film, la série et l’anime du jour. Tu as six essais par titre.</p>
                 <span class="hub-nav__cta">
-                    Indisponible actuellement
+                    <span id="cineguess-action">Jouer à CinéGuess</span>
+                    <span class="arrow" aria-hidden="true">→</span>
                 </span>
-
-            </div>
-
-            <!-- SPIDEYTRACK -->
-            <a class="hub-nav__card hub-nav__card--series"
-               href="https://spideytrack-oc.netlify.app/marveldle.html">
-
-                <div>
-                    <span class="hub-nav__eyebrow">Tracker</span>
-                    <h3 class="hub-nav__card-title">SpideyTrack</h3>
-                </div>
-
-                <span class="hub-nav__cta">
-                    Suivi quotidien des 3 Spider-Men sur Marveldle
-                    <span class="arrow">→</span>
-                </span>
-
             </a>
 
-            <!-- CALENDRIER -->
-            <a class="hub-nav__card hub-nav__card--tierlist"
-               href="pages/calendrier.html">
-
-                <div>
-                    <span class="hub-nav__eyebrow">Agenda</span>
-                    <h3 class="hub-nav__card-title">Calendrier</h3>
+            <a class="hub-nav__card hub-nav__card--series" href="https://spideytrack-oc.netlify.app/marveldle.html">
+                <div class="extras-illustration" aria-hidden="true">
+                    <svg viewBox="0 0 220 140" focusable="false">
+                        <g transform="translate(110 70)">
+                            <circle r="59" opacity=".35" stroke-width="1" stroke-dasharray="1 5"/>
+                            <g opacity=".6" stroke-width="1.25">
+                                <path d="M-70 0H70M0-57V57M-41-41 41 41M-41 41 41-41"/>
+                                <path id="toile" d="M0-50Q12-29 36-36 29-12 50 0 29 12 36 36 12 29 0 50-12 29-36 36-29 12-50 0-29-12-36-36-12-29 0-50Z"/>
+                                <use href="#toile" transform="scale(.68)" stroke-width="1.9"/>
+                                <use href="#toile" transform="scale(.36)" stroke-width="3.4"/>
+                            </g>
+                            <path d="M-34 0 0-18 25 25" stroke-width="2.1"/>
+                            <g fill="currentColor">
+                                <circle cx="-34" r="3.4"/><circle cy="-18" r="3.4"/><circle cx="25" cy="25" r="3.4"/>
+                            </g>
+                            <circle cx="25" cy="25" r="8"/>
+                            <g opacity=".7"><path d="M-78-24v-10h10m136 0h10v10m0 48v10H68m-136 0h-10V24"/></g>
+                        </g>
+                    </svg>
                 </div>
-
+                <span class="hub-nav__eyebrow">Suivi quotidien</span>
+                <h2 class="hub-nav__card-title">SpideyTrack</h2>
+                <p class="extras-description">Suis les apparitions des trois Spider‑Man dans les défis de Marveldle.</p>
                 <span class="hub-nav__cta">
-                    Retrouver les prochaines sorties cinéma et séries
-                    <span class="arrow">→</span>
+                    Voir le suivi
+                    <span class="arrow" aria-hidden="true">↗</span>
                 </span>
-
             </a>
 
+            <a class="hub-nav__card hub-nav__card--tierlist" href="pages/calendrier.html">
+                <div class="extras-illustration" aria-hidden="true">
+                    <svg viewBox="0 0 220 140" focusable="false">
+                        <g opacity=".35" stroke-width="1">
+                            <circle cx="110" cy="70" r="59" stroke-dasharray="1 5"/>
+                            <path d="M30 78h20m-10 6h15m118-14h19m-22 6h12M55 47l-7-5m13-1-4-7m99 70 8 7m-2-14 8 3"/>
+                        </g>
+                        <g transform="rotate(8 110 70)">
+                            <rect x="68" y="33" width="84" height="76" rx="7" fill="currentColor" fill-opacity=".08"/>
+                            <path d="M68 54h84M87 26v14m46-14v14" stroke-width="2.2"/>
+                            <g stroke-width="3">
+                                <path d="M81 67h5m13 0h5m13 0h5m13 0h5M81 81h5m13 0h5m31 0h5M81 95h5m13 0h5m13 0h5m13 0h5"/>
+                            </g>
+                            <path d="m116 81 2.7 2.7 5.3-6.2" stroke-width="2"/>
+                            <circle cx="120" cy="81" r="9"/>
+                        </g>
+                        <path d="M171 32q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8ZM51 97v8m-4-4h8"/>
+                    </svg>
+                </div>
+                <span class="hub-nav__eyebrow">Agenda</span>
+                <h2 class="hub-nav__card-title">Calendrier</h2>
+                <p class="extras-description">Retrouve les dates de sortie des films, séries, animés et jeux vidéo en France.</p>
+                <span class="hub-nav__cta">
+                    Consulter les sorties
+                    <span class="arrow" aria-hidden="true">→</span>
+                </span>
+            </a>
         </div>
-
     </section>
-
 </main>
 
-<script src="assets/js/main.js"></script>
 <script src="assets/js/header.js"></script>
-
+<script>
+    // Afficher la progression sans télécharger le catalogue ni écrire dans la sauvegarde du jeu.
+    (() => {
+        const label = document.getElementById("cineguess-etat");
+        const action = document.getElementById("cineguess-action");
+        function actualiserProgression() {
+            label.textContent = "Jeu quotidien";
+            action.textContent = "Jouer à CinéGuess";
+            try {
+                const daily = JSON.parse(localStorage.getItem("cineguess_v2"))?.daily;
+                if (!daily) return;
+                const date = new Intl.DateTimeFormat("sv-SE", {
+                    timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit"
+                }).format(new Date());
+                const defis = ["movie", "tv", "anime"].map(type => daily[date + ":" + type]);
+                const total = defis.filter(d => d?.completed === true).length;
+                if (total) label.textContent = "Défis du jour · " + total + "/3";
+                if (total === 3) action.textContent = "Ouvrir CinéGuess";
+                else if (defis.some(d => d?.completed === false)) action.textContent = "Reprendre la partie";
+                else if (total) action.textContent = "Continuer les défis";
+            } catch {
+                // Sans sauvegarde accessible, le lien reste utilisable.
+            }
+        }
+        window.addEventListener("pageshow", actualiserProgression);
+        window.addEventListener("storage", event => {
+            if (event.key === "cineguess_v2" || event.key === null) actualiserProgression();
+        });
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) actualiserProgression();
+        });
+    })();
+</script>
 </body>
 </html>
