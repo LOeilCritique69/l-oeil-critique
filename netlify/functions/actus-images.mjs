@@ -47,7 +47,7 @@ function findImage(html,base){
 async function inspect(url){
  const signal=AbortSignal.timeout(2400);
  for(let i=0;i<3 && url;i++){
-  const r=await fetch(url,{signal,redirect:'manual',headers:{Accept:'text/html','User-Agent':'LOeilCritique/1.0 (+https://www.l-oeil-critique.com/)'}});
+  const r=await fetch(url,{signal,redirect:'manual',headers:{Accept:'text/html','User-Agent':'LOeilCritique/1.0 (+https://l-oeil-critique.netlify.app/)'}});
   if(r.status>=300&&r.status<400&&r.headers.get('location')){
    await r.body?.cancel();url=source(new URL(r.headers.get('location'),url).href);continue;
   }

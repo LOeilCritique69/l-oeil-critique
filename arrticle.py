@@ -2,6 +2,7 @@ import os
 import json
 import re
 from datetime import datetime
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -105,8 +106,9 @@ def normalize_image_path(img_src):
         return DEFAULT_LOGO
 
     if img_src.startswith(("http://", "https://")):
-        if "l-oeil-critique.com/l_oeil_critique/" in img_src:
-            return "/l_oeil_critique/" + img_src.split("l-oeil-critique.com/l_oeil_critique/", 1)[1]
+        parts = urlsplit(img_src)
+        if parts.hostname in {"l-oeil-critique.netlify.app", "www.l-oeil-critique.com", "l-oeil-critique.com"} and parts.path.startswith("/l_oeil_critique/"):
+            return parts.path + ("?" + parts.query if parts.query else "") + ("#" + parts.fragment if parts.fragment else "")
         return img_src
 
     while img_src.startswith("../"):

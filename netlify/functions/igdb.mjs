@@ -1,6 +1,6 @@
 let cachedToken=null;
 let tokenExpires=0;
-const ORIGIN="https://www.l-oeil-critique.com";
+const ORIGIN="https://l-oeil-critique.netlify.app";
 const headers={"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"};
 async function getToken(){
   if(cachedToken&&Date.now()<tokenExpires)return cachedToken;

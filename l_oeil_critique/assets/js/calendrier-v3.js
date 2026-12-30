@@ -1187,7 +1187,7 @@ async function generateMonthPoster(triggerBtn){
     ctx.textAlign="center";
     ctx.fillStyle="rgba(242,237,226,0.55)";
     ctx.font="400 20px 'IBM Plex Mono', monospace";
-    ctx.fillText("WWW.L-OEIL-CRITIQUE.COM  •  AGENDA CULTUREL",W/2,H-72);
+    ctx.fillText("L-OEIL-CRITIQUE.NETLIFY.APP  •  AGENDA CULTUREL",W/2,H-72);
 
     const a=document.createElement("a");
     a.download=`programme-${norm(MOIS[targetM])}-${targetY}-loeil-critique.png`;

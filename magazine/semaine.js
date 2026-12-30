@@ -52,7 +52,7 @@ function calendar(x){
   'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',
   'DTSTART;VALUE=DATE:'+digits(x.date),'DTEND;VALUE=DATE:'+digits(add(x.date,1)),
   'SUMMARY:'+text(x.title),'DESCRIPTION:'+text([x.label,x.platform].filter(Boolean).join(' · ')),
-  'URL:https://www.l-oeil-critique.com'+url(x),'TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
+  'URL:https://l-oeil-critique.netlify.app'+url(x),'TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={calendar,entries,add,matchVideo};return}
 function download(x){

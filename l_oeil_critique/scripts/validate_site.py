@@ -12,7 +12,10 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SITE = "https://www.l-oeil-critique.com/"
+SITE = "https://l-oeil-critique.netlify.app/"
+LEGACY_HOSTS = {"www.l-oeil-critique.com", "l-oeil-critique.com"}
+DIRECTORY_INDEXES = {"index.html": SITE, "series/index.html": SITE + "series/"}
+LEGACY_URL = re.compile(r"https?://(?:www\.)?l-oeil-critique\.com(?=[/:?#\"\'\s]|$)", re.I)
 PREFIX = "l_oeil_critique/"
 INDEX = PREFIX + "assets/data/articles_index.json"
 NOTIFICATIONS = PREFIX + "assets/data/notifications.json"
@@ -107,8 +110,9 @@ class Audit:
         where = f"{source}:{line}" if line else source
         try:
             target = urlsplit(urljoin(SITE + base, url))
-            if target.hostname not in ("www.l-oeil-critique.com", "l-oeil-critique.com",
-                                       "l-oeil-critique.netlify.app"):
+            if target.hostname in LEGACY_HOSTS:
+                self.error(where, "ancien domaine public : utiliser Netlify")
+            elif target.hostname != urlsplit(SITE).hostname:
                 return None
         except ValueError:
             self.error(where, "URL mal formée")
@@ -125,6 +129,8 @@ class Audit:
         return path
 
     def html(self, path, text):
+        if LEGACY_URL.search(text):
+            self.error(path, "URL absolue vers l’ancien domaine")
         page = Page()
         page.feed(text)
         page.close()
@@ -140,7 +146,7 @@ class Audit:
             self.reviews[path] = f"{match[1]}/{match[2]}" if match else None
         if path == PREFIX + "movies/movies.html":  # Catalogue hors sitemap.
             return
-        canonical = SITE if path == "index.html" else SITE + path
+        canonical = DIRECTORY_INDEXES.get(path, SITE + path)
         for key in ("title", "description", "canonical", "og:url", "og:title", "og:description", "og:image"):
             values = page.meta[key]
             if len(values) != 1 or not values[0].strip():
@@ -193,15 +199,15 @@ class Audit:
             self.link("sitemap.xml", url)
         published = {unquote(url) for url in seen}
         for path in sorted(self.pages - {PREFIX + "movies/movies.html"}):
-            if (SITE if path == "index.html" else SITE + path) not in published:
+            if DIRECTORY_INDEXES.get(path, SITE + path) not in published:
                 self.error("sitemap.xml", f"page manquante : {path}")
 
     def run(self):
         data = {}
         for path in sorted(self.files | {"index.html", "sitemap.xml", INDEX, NOTIFICATIONS}):
-            if not (path.startswith(PREFIX) or path in ("index.html", "sitemap.xml", "package.json")):
+            if not (path.startswith(PREFIX) or path in ("index.html", "series/index.html", "sitemap.xml", "package.json", "robots.txt")):
                 continue
-            if "/assets/js/sheets/" in path or not path.endswith((".html", ".css", ".json", ".webmanifest", ".xml")):
+            if "/assets/js/sheets/" in path or not path.endswith((".html", ".css", ".json", ".webmanifest", ".xml", ".txt")):
                 continue
             try:
                 text = (ROOT / path).read_text(encoding="utf-8-sig")
@@ -210,6 +216,9 @@ class Audit:
                 elif path.endswith(".css"):
                     for url in css_urls(text):
                         self.link(path, url, path)
+                elif path == "robots.txt":
+                    if re.findall(r"^Sitemap:\s*(\S+)\s*$", text, re.M | re.I) != [SITE + "sitemap.xml"]:
+                        self.error(path, "sitemap absent ou domaine incorrect")
                 elif path == "sitemap.xml":
                     data[path] = text
                 elif path.endswith((".json", ".webmanifest")):

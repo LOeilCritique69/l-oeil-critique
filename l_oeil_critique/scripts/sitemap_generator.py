@@ -11,11 +11,12 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 from typing import List
+from urllib.parse import quote
 from xml.sax.saxutils import escape
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_FILE = REPO_ROOT / "sitemap.xml"
-SITE_URL = "https://www.l-oeil-critique.com"
+SITE_URL = "https://l-oeil-critique.netlify.app"
 EXCLUDED_DIRS = {".git", ".github", ".venv", "venv", "node_modules", "__pycache__", "site-packages", "assets", "css", "scripts", "movies"}
 EXCLUDED_PATH_SNIPPETS = ("site-packages", "/site-packages/", "/Lib/site-packages/", "/playwright/driver/", "/__pycache__")
 EXCLUDED_FILES = {"robots.txt", "sitemap.xml"}
@@ -36,9 +37,9 @@ def is_public_html(path: Path) -> bool:
         return False
 
     rel = path.relative_to(REPO_ROOT).as_posix()
-    if rel == "index.html":
-        return True
-    return rel.startswith("l_oeil_critique/")
+    if rel not in {"index.html", "series/index.html"} and not rel.startswith("l_oeil_critique/"):
+        return False
+    return bool(re.search(r"<head(?:\s|>)", path.read_text(encoding="utf-8-sig"), re.I))
 
 
 def get_git_mtime(path: Path) -> str:
@@ -57,14 +58,14 @@ def get_git_mtime(path: Path) -> str:
 
 def build_url(path: Path) -> str:
     rel = path.relative_to(REPO_ROOT).as_posix()
-    if rel == "index.html":
-        return SITE_URL + "/"
-    return SITE_URL + "/" + rel.replace("\\", "/")
+    if rel in {"index.html", "series/index.html"}:
+        rel = rel.removesuffix("index.html")
+    return SITE_URL + "/" + quote(rel)
 
 
 def generate_sitemap() -> str:
     urls = []
-    public_roots = [REPO_ROOT / "l_oeil_critique", REPO_ROOT / "index.html"]
+    public_roots = [REPO_ROOT / "l_oeil_critique", REPO_ROOT / "index.html", REPO_ROOT / "series/index.html"]
     html_files = []
     for root in public_roots:
         if root.is_file():

@@ -16,7 +16,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 REPO_ROOT = Path(__file__).resolve().parent
-SITE_URL = "https://www.l-oeil-critique.com"
+SITE_URL = "https://l-oeil-critique.netlify.app"
 DEFAULT_IMAGE = "/l_oeil_critique/assets/img/logo_chef_doeuvre_processed_copy.jpg"
 META_OR_LINK = re.compile(r"""<(?:meta|link)\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I)
 EXCLUDED_DIRS = {
@@ -39,8 +39,8 @@ def clean_text(text: Optional[str]) -> str:
 
 def to_site_url(path: Path) -> str:
     relative = path.relative_to(REPO_ROOT).as_posix()
-    if relative == "index.html":
-        return SITE_URL + "/"
+    if relative in {"index.html", "series/index.html"}:
+        return SITE_URL + "/" + relative.removesuffix("index.html")
     return f"{SITE_URL}/{quote(relative)}"
 
 
@@ -79,7 +79,7 @@ def get_page_image(soup: BeautifulSoup, canonical: str) -> str:
         url = urlsplit(urljoin(canonical, src))
         if url.scheme not in ("http", "https"):
             continue
-        if url.hostname not in ("www.l-oeil-critique.com", "l-oeil-critique.netlify.app"):
+        if url.hostname not in ("l-oeil-critique.netlify.app", "www.l-oeil-critique.com", "l-oeil-critique.com"):
             return url.geturl()
         relative = unquote(url.path).lstrip("/")
         if relative.startswith("assets/"):
@@ -253,7 +253,7 @@ def inject_head_metadata(path: Path) -> bool:
             data["url"] = canonical
             replacement = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
         elif path.name == "calendrier.html" and "@graph" in data:
-            replacement = raw.replace("https://l-oeil-critique.netlify.app/", SITE_URL + "/")
+            replacement = re.sub(r"https?://(?:www\.)?l-oeil-critique\.com(?=/)", SITE_URL, raw, flags=re.I)
         else:
             continue
         if replacement != raw:
